@@ -1,7 +1,7 @@
 #include <QFile>
 #include "pussy.h"
 
-#define PUSSY_COUNT 10
+#define PUSSY_COUNT 10UL
 
 Pussy gPussy;
 
@@ -12,7 +12,8 @@ Pussy::Pussy()
 
 const char *Pussy::get()
 {
-    int index = PUSSY_COUNT * rand() / RAND_MAX;
+    unsigned long long rnd = PUSSY_COUNT * static_cast<unsigned long long>(rand());
+    unsigned long long index = rnd / RAND_MAX;
 
     if( index < 1 ) {
         index = 1;
