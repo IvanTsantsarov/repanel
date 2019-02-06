@@ -28,13 +28,14 @@ void Logger::appendToFile(const QString &str, Type type)
     }
 
     QString head = QString("[%1]").arg(QDateTime::currentDateTime().toString("HH:mm:ss"));
-    QString all = QString("%1%2%3\n").arg(head).arg(typeStr).arg(str);
+
+    QString all = QString("%1%2%3").arg(head).arg(typeStr).arg(str);
+    qDebug() << all;
+    all.append("\n");
     if( !mFile->write(all.toUtf8()) )
         qDebug() << "*** Error writing into log file:" << mFile->fileName();
     else
         mFile->flush();
-
-    qDebug() << all;
 }
 
 Logger::Logger()
