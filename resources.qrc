@@ -10,5 +10,6 @@
         <file>res/pussy/3</file>
         <file>res/pussy/2</file>
         <file>res/pussy/1</file>
+        <file>res/config.ini</file>
     </qresource>
 </RCC>

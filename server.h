@@ -2,19 +2,28 @@
 #define SERVER_H
 
 #include <QObject>
+#include "httpserver/httprequesthandler.h"
 
 class QTcpServer;
 class QNetworkSession;
+
+class RequestHandler : public HttpRequestHandler
+{
+    void service(HttpRequest& request, HttpResponse& response);
+
+public:
+    RequestHandler( QObject* parent = nullptr);
+};
 
 class Server : public QObject
 {
     Q_OBJECT
 
-    QTcpServer *mServer = nullptr;
     QNetworkSession *mSession = nullptr;
+    // RequestHandler* mRequestHandler = nullptr;
 
 public:
-    Server();
+    Server(QObject *parent = nullptr);
     void listen();
 };
 

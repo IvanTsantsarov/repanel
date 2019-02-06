@@ -20,7 +20,18 @@ SOURCES += \
     server.cpp \
     logger.cpp \
     settings.cpp \
-    pussy.cpp
+    pussy.cpp \
+    httpserver/httpconnectionhandler.cpp \
+    httpserver/httpconnectionhandlerpool.cpp \
+    httpserver/httpcookie.cpp \
+    httpserver/httpglobal.cpp \
+    httpserver/httplistener.cpp \
+    httpserver/httprequest.cpp \
+    httpserver/httprequesthandler.cpp \
+    httpserver/httpresponse.cpp \
+    httpserver/httpsession.cpp \
+    httpserver/httpsessionstore.cpp \
+    httpserver/staticfilecontroller.cpp
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
@@ -33,7 +44,32 @@ HEADERS += \
     settings.h \
     version.h \
     pussy.h \
-    macros.h
+    macros.h \
+    QtWebApp/httpserver/httpconnectionhandler.h \
+    QtWebApp/httpserver/httpconnectionhandlerpool.h \
+    QtWebApp/httpserver/httpcookie.h \
+    QtWebApp/httpserver/httpglobal.h \
+    QtWebApp/httpserver/httplistener.h \
+    QtWebApp/httpserver/httprequest.h \
+    QtWebApp/httpserver/httprequesthandler.h \
+    QtWebApp/httpserver/httpresponse.h \
+    QtWebApp/httpserver/httpsession.h \
+    QtWebApp/httpserver/httpsessionstore.h \
+    QtWebApp/httpserver/staticfilecontroller.h \
+    httpserver/httpconnectionhandler.h \
+    httpserver/httpconnectionhandlerpool.h \
+    httpserver/httpcookie.h \
+    httpserver/httpglobal.h \
+    httpserver/httplistener.h \
+    httpserver/httprequest.h \
+    httpserver/httprequesthandler.h \
+    httpserver/httpresponse.h \
+    httpserver/httpsession.h \
+    httpserver/httpsessionstore.h \
+    httpserver/staticfilecontroller.h
 
 RESOURCES += \
     resources.qrc
+
+DISTFILES += \
+    QtWebApp/httpserver/httpserver.pri

@@ -1,8 +1,11 @@
 #include <QCoreApplication>
 
+#include "server.h"
 #include "logger.h"
+#include "settings.h"
 #include "version.h"
 #include "pussy.h"
+
 
 
 void doCommand(const QString& cmd)
@@ -33,7 +36,7 @@ int main(int argc, char *argv[])
 {
     QCoreApplication a(argc, argv);
 
-    gPussy.get();
+    gConf.init();
 
     if( argc > 1) {
 
@@ -52,6 +55,10 @@ int main(int argc, char *argv[])
     printf("===============\n");
     printf("Repanel v.%d\n", VERSION);
     printf("===============\n");
+
+    Server server(&a);
+
+    server.listen();
 
     while( !a.closingDown() )
     {

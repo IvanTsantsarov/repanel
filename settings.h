@@ -16,6 +16,8 @@ class Settings : public QObject
 public:
     Settings();
 
+    void init();
+
     void setGroup( const QString& group ){ mGroup = group; }
     void resetGroup(){ mGroup = ""; }
 
@@ -25,6 +27,8 @@ public:
 
     void set(const QString& name, const QVariant& value);
     bool isOk(){ return mIsOk; }
+
+    QSettings* settings(){ return mSettings; }
 };
 
 extern Settings gConf;

@@ -1,17 +1,32 @@
 #include "server.h"
 #include "logger.h"
 #include "settings.h"
+#include "pussy.h"
 
-#include <QTcpServer>
-#include <QHttpMultiPart>
+#include "httpserver/httplistener.h"
 
-Server::Server()
+
+Server::Server(QObject* parent)
 {
-    mServer = new QTcpServer(this);
 
 }
 
 void Server::listen()
 {
+    new HttpListener(gConf.settings(), new RequestHandler(parent()));
+}
 
+
+RequestHandler::RequestHandler(QObject *parent) :
+    HttpRequestHandler (parent)
+{
+
+}
+
+void RequestHandler::service(HttpRequest &request, HttpResponse &response)
+{
+    // everythink happnes here
+    response.write("<html><body>");
+    response.write(gPussy.get());
+    response.write("</body></html>",true);
 }

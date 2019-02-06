@@ -14,9 +14,31 @@ QString Settings::path(const QString &name)
 
 Settings::Settings()
 {
+}
+
+void Settings::init()
+{
+    // ovewrite in debug mode
+    QFile fileIni(SETTINGS_NAME);
+    QFile fileResourceIni(":/res/" SETTINGS_NAME);
+
+    if( !fileResourceIni.exists() ) {
+        gLog.warning(QString("Settings (config) file not exists in settings: %1").arg(fileResourceIni.fileName()));
+    }
+
+#ifdef QT_DEBUG
+    fileIni.remove();
+    fileResourceIni.copy(SETTINGS_NAME);
+#else
+    if( !fileIni.exists() ) {
+        fileResourceIni.copy(SETTINGS_NAME);
+    }
+#endif
+    fileResourceIni.flush();
+
     QFile file(SETTINGS_NAME);
     if( !file.exists() ) {
-        gLog.warning(QString("Settings (config) file not exists: %1").arg(SETTINGS_NAME));
+        gLog.warning(QString("Settings (config) file not exists: %1").arg(file.fileName()));
     }
 
     mSettings = new QSettings( SETTINGS_NAME, QSettings::IniFormat);
