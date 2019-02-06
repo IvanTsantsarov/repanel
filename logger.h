@@ -19,6 +19,7 @@ class Logger
         };
 
     void appendToFile(const QString &str, Type type);
+    QFile* mStdOut = nullptr;
 public:
 
 
@@ -33,6 +34,8 @@ public:
 	unsigned int msec();
     unsigned int msecReal();
     QFile* mFile = nullptr;
+
+    QString updateCommands();
 };
 
 extern Logger gLog;

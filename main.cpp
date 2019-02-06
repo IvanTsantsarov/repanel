@@ -5,6 +5,20 @@
 #include "pussy.h"
 
 
+void doCommand(const QString& cmd)
+{
+    if( cmd.isEmpty() ) {
+        return;
+    }
+
+    if( cmd == "pussy" ) {
+        printf("%s", gPussy.get());
+    } else
+    if( cmd == "exit" || cmd == "quit" ) {
+        exit(0);
+    }
+}
+
 void printHelp()
 {
     printf("Usage:repanel [command]\n");
@@ -39,5 +53,12 @@ int main(int argc, char *argv[])
     printf("Repanel v.%d\n", VERSION);
     printf("===============\n");
 
-    return a.exec();
+    while( !a.closingDown() )
+    {
+        a.processEvents();
+        doCommand(gLog.updateCommands());
+    }
+
+
+    return 0;
 }

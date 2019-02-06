@@ -51,6 +51,9 @@ Logger::Logger()
     mFile = new QFile(fileName);
     if( !mFile->open(QIODevice::WriteOnly))
         qDebug() << "Error opening log file:" << fileName;
+
+    mStdOut = new QFile;
+    mStdOut->open(stdout, QIODevice::ReadOnly);
 }
 
 Logger::~Logger()
@@ -82,4 +85,11 @@ void Logger::debug(const QString &txt)
 void Logger::ctrl(const QString &txt)
 {
     appendToFile(txt, Type::CTRL);
+}
+
+QString Logger::updateCommands()
+{
+   QByteArray ba = mStdOut->readAll();
+   ba.replace('\n', '\0');
+   return QString::fromUtf8( ba );
 }
