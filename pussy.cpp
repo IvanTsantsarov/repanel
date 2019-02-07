@@ -1,5 +1,8 @@
 #include <QFile>
+#include <QTime>
+
 #include "pussy.h"
+#include "macros.h"
 
 #define PUSSY_COUNT 10UL
 
@@ -12,6 +15,8 @@ Pussy::Pussy()
 
 const char *Pussy::get()
 {
+    srand( UINT(QTime::currentTime().msec()) );
+
     unsigned long long rnd = PUSSY_COUNT * static_cast<unsigned long long>(rand());
     unsigned long long index = rnd / RAND_MAX;
 

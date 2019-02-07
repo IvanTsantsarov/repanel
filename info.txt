@@ -1,0 +1,8 @@
+"top" command usage
+~~~~~~~~~~~~~~~~~
+top -b -p{ffmpeg pid 0} -p{ffmpeg pid 1} -p{ffmpeg pid 0}...
+
+top -b -n 1 -p 0
+
+
+

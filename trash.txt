@@ -1,0 +1,13 @@
+#include <QMap>
+QMap<QProcess*, Process*> mProcesses;
+
+connect( mProcess,  reinterpret_cast<void(QProcess::*)()>(&QProcess::readAllStandardOutput),
+        [=]() {
+
+
+});
+
+
+QObjectUserData data;
+setUserData(1, &data);
+mProcess = new QProcess();

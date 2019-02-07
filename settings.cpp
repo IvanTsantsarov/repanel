@@ -3,8 +3,6 @@
 #include "settings.h"
 #include "logger.h"
 
-#define SETTINGS_NAME "config.ini"
-
 Settings gConf;
 
 QString Settings::path(const QString &name)

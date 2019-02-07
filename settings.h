@@ -3,6 +3,7 @@
 
 #include <QObject>
 
+#define SETTINGS_NAME "config.ini"
 
 class QSettings;
 class Settings : public QObject

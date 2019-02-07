@@ -31,7 +31,11 @@ SOURCES += \
     httpserver/httpresponse.cpp \
     httpserver/httpsession.cpp \
     httpserver/httpsessionstore.cpp \
-    httpserver/staticfilecontroller.cpp
+    httpserver/staticfilecontroller.cpp \
+    os.cpp \
+    process.cpp \
+    manager.cpp \
+    process_top.cpp
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
@@ -66,10 +70,16 @@ HEADERS += \
     httpserver/httpresponse.h \
     httpserver/httpsession.h \
     httpserver/httpsessionstore.h \
-    httpserver/staticfilecontroller.h
+    httpserver/staticfilecontroller.h \
+    os.h \
+    process.h \
+    manager.h \
+    process_top.h
 
 RESOURCES += \
     resources.qrc
 
 DISTFILES += \
-    QtWebApp/httpserver/httpserver.pri
+    QtWebApp/httpserver/httpserver.pri \
+    info.txt \
+    trash.txt

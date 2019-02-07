@@ -1,0 +1,37 @@
+#ifndef PROCESS_H
+#define PROCESS_H
+
+#include <QProcess>
+
+class Process : public QObject
+{
+    Q_OBJECT
+
+    QProcess* mProcess = nullptr;
+
+    QString mCmd;
+    uint mRestartTimout;
+
+protected:
+    bool mIsVerbose = false;
+public:
+
+    Process(const QString &cmd, uint restartTimout, QObject *parent = nullptr);
+    void setVerbose(bool is){ mIsVerbose = is; }
+    virtual ~Process();
+    QProcess* process(){ return mProcess; }
+    bool keepAlive(){ return 0 != mRestartTimout; }
+    void setCmd(const QString& cmd){ mCmd = cmd; }
+    void setRestartTimout(uint msec){ mRestartTimout = msec; }
+protected:
+    virtual void onStdout(const QString& out) = 0;
+
+protected slots:
+    virtual void onRestart();
+
+private slots:
+    void onReadyReadStdout();
+    void onReadyReadError();
+};
+
+#endif // PROCESS_H
