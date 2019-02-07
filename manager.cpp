@@ -45,6 +45,7 @@ void Manager::printHelp()
     gLog.print( "  exit: Quits programs", c );
     gLog.print( "  help: Print this help", c );
     gLog.print( "  pussy: Yet another sweety", c );
+    gLog.print( "  top: Show cpu usage and mem free", c );
 }
 
 
@@ -57,19 +58,22 @@ void Manager::onCommand(const QString& cmd)
     gLog.ctrl(cmd);
 
     if( cmd == "conf" ) {
-        QFile fileResourceIni(":/res/" SETTINGS_NAME);
+        QFile fileResourceIni(SETTINGS_NAME);
         fileResourceIni.open(QIODevice::ReadOnly);
-        qDebug() << QString::fromUtf8( fileResourceIni.readAll() );
-    }else
+        gLog.print( QString::fromUtf8( fileResourceIni.readAll()), Logger::Color::FG_GREEN );
+    } else
     if( cmd == "exit" ) {
         QCoreApplication* a = static_cast<QCoreApplication*>(parent());
         a->quit();
-    }else
+    } else
     if( cmd == "help" ) {
         printHelp();
     } else
     if( cmd == "pussy" ) {
         gLog.print(gPussy.get(), Logger::Color::FG_RED_BR);
+    } else
+    if( cmd == "top" ) {
+      gLog.print(mProcessTop->string(), Logger::Color::FG_GREEN);
     } else {
         qDebug() << "Unknown command: " << cmd;
     }

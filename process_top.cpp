@@ -56,6 +56,4 @@ void ProcessTop::onStdout(const QString &out)
     QTextStream(&valueStr) >> memFree;
 
     mMemFree = INT(100 * memFree / memAll);
-
-    gLog.print(string(), Logger::Color::FG_DEFAULT);
 }
