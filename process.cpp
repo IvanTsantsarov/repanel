@@ -4,10 +4,11 @@
 #include "macros.h"
 
 
-Process::Process(const QString& cmd, uint restartTimout, QObject *parent ):
+Process::Process(const QString& cmd, uint restartTimout, int verbose, QObject *parent ):
     QObject(parent),
     mCmd(cmd),
-    mRestartTimout(restartTimout)
+    mRestartTimout(restartTimout),
+    mVerbose(verbose)
 {
     mProcess = new QProcess();
 
@@ -17,7 +18,7 @@ Process::Process(const QString& cmd, uint restartTimout, QObject *parent ):
     connect(mProcess, static_cast<void(QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),
             [=](int exitCode, QProcess::ExitStatus exitStatus){
 
-        if( mIsVerbose ) {
+        if( mVerbose ) {
             gLog.info(QString("%1 finished with code %3 and status %4")
                       .arg(describe())
                       .arg(exitCode)
@@ -48,6 +49,10 @@ Process::Process(const QString& cmd, uint restartTimout, QObject *parent ):
                    .arg(errorString) );
     });
 
+    if( mVerbose ) {
+        gLog.info( QString("Starting %1...").arg(describe()) );
+    }
+
     mProcess->start(cmd);
 }
 
@@ -64,6 +69,10 @@ void Process::terminate(bool noRestart, uint timeoutToKill)
 {
     if( noRestart ) {
         mRestartTimout = 0;
+    }
+
+    if( mVerbose ) {
+        gLog.info( QString("Terminating %1...").arg(describe()) );
     }
 
     mProcess->terminate();
@@ -86,12 +95,21 @@ QString Process::describe()
 
 void Process::onRestart()
 {
+    if( mVerbose ) {
+        gLog.info( QString("Restarting %1...").arg(describe()) );
+    }
+
     mProcess->start(mCmd);
 }
 
 void Process::onKill()
 {
     if( isAlive() ) {
+
+        if( mVerbose ) {
+            gLog.warning( QString("%1 not terminated for %2 msec. Trying to kill...").arg(describe()).arg(mTimeToKill));
+        }
+
         mProcess->kill();
         QTimer::singleShot(INT(mTimeToKill), this, SLOT(onUndead()));
     }
@@ -111,6 +129,8 @@ void Process::onReadyReadStdout()
 
 void Process::onReadyReadError()
 {
-    gLog.error(QString::fromUtf8(mProcess->readAllStandardError()));
+    if( mVerbose) {
+        gLog.error(QString::fromUtf8(mProcess->readAllStandardError()));
+    }
 }
 

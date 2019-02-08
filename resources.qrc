@@ -13,5 +13,6 @@
         <file>res/config.ini</file>
         <file>res/channels.ini</file>
         <file>res/groups.ini</file>
+        <file>res/logo.txt</file>
     </qresource>
 </RCC>

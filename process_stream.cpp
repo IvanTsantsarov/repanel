@@ -2,8 +2,8 @@
 #include "channel.h"
 #include "process_stream.h"
 
-ProcessStream::ProcessStream(const QString &terminalCmd, Channel *channel) :
-    Process(terminalCmd, 1),
+ProcessStream::ProcessStream(const QString &terminalCmd, Channel *channel, int verbose) :
+    Process(terminalCmd, 2000, verbose),
     mChanel(channel)
 {
      Q_ASSERT(channel);
@@ -16,5 +16,5 @@ QString ProcessStream::describe()
 
 void ProcessStream::onStdout(const QString &out)
 {
-    gLog.print(out);
+    // gLog.print(out);
 }

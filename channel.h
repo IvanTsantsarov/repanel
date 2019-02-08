@@ -39,13 +39,15 @@ class Channel : public UnitId
     ProcessStream* mStream = nullptr;
 
 public:
-    Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group);
-    Channel(int _section);
+    Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, int _verbose);
+    Channel(int _section, int _verbose);
 
     QString source(){ return mSource; }
     QString sourceBk(){ return mSourceBack; }
     int group(){ return mGroup; }
     void save(int _section);
+
+    ProcessStream* stream(){ return mStream; }
 };
 
 

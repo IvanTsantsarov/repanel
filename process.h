@@ -14,11 +14,11 @@ class Process : public QObject
     uint mTimeToKill;
 
 protected:
-    bool mIsVerbose = false;
+    int mVerbose = false;
 public:
 
-    Process(const QString &cmd, uint restartTimout, QObject *parent = nullptr);
-    void setVerbose(bool is){ mIsVerbose = is; }
+    Process(const QString &cmd, uint restartTimout, int verbose, QObject *parent = nullptr);
+    void setVerbose(int v){ mVerbose = v; }
     virtual ~Process();
     QProcess* process(){ return mProcess; }
     bool keepAlive(){ return 0 != mRestartTimout; }

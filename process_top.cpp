@@ -7,9 +7,9 @@
 #define PROCESS_TOP_CMD "top -b -p "
 
 ProcessTop::ProcessTop(QObject *parent) :
-    Process ( PROCESS_TOP_CMD "999999", 1000, parent)
+    Process ( PROCESS_TOP_CMD "999999", 1000, 1, parent)
 {
-    mIsVerbose = false;
+
 
 }
 

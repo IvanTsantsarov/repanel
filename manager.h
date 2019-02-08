@@ -2,6 +2,7 @@
 #define MANAGER_H
 
 #include <QObject>
+#include <QDateTime>
 #include <QTimer>
 #include <QMap>
 
@@ -14,6 +15,7 @@ class Group;
 class Manager : public QObject
 {
     Q_OBJECT
+    QDateTime mStart;
     QFile* mStdOut = nullptr;
 
     Server* mServerPanel = nullptr;
@@ -24,6 +26,8 @@ class Manager : public QObject
     QMap<int, Channel*> mChannels;
     QMap<int, Group*> mGroups;
 
+    int mVerbose = 0;
+
 public:
     explicit Manager(QObject *parent = nullptr);
     ~Manager();
@@ -32,7 +36,10 @@ public:
 
     void onCommand(const QString &cmd);
     void printHelp();
+    QString timeUp();
 
+    int verbose(){ return mVerbose;}
+    void setVerbose(int v);
 
 signals:
 
