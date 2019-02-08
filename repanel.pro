@@ -17,7 +17,6 @@ DEFINES += QT_DEPRECATED_WARNINGS
 
 SOURCES += \
         main.cpp \
-    server.cpp \
     logger.cpp \
     settings.cpp \
     pussy.cpp \
@@ -37,7 +36,9 @@ SOURCES += \
     manager.cpp \
     process_top.cpp \
     process_stream.cpp \
-    channel.cpp
+    channel.cpp \
+    server_panel.cpp \
+    server_stream.cpp
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
@@ -45,7 +46,6 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 !isEmpty(target.path): INSTALLS += target
 
 HEADERS += \
-    server.h \
     logger.h \
     settings.h \
     version.h \
@@ -78,7 +78,9 @@ HEADERS += \
     manager.h \
     process_top.h \
     process_stream.h \
-    channel.h
+    channel.h \
+    server_panel.h \
+    server_stream.h
 
 RESOURCES += \
     resources.qrc

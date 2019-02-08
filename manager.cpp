@@ -2,7 +2,7 @@
 
 #include "manager.h"
 #include "pussy.h"
-#include "server.h"
+#include "server_panel.h"
 #include "settings.h"
 #include "logger.h"
 #include "process_top.h"
@@ -18,7 +18,7 @@ Manager::Manager(QObject *parent) : QObject(parent)
     mStart = QDateTime::currentDateTime();
 
     mProcessTop = new ProcessTop(this);
-    mServerPanel = new Server(this);
+    mServerPanel = new ServerPanel(this);
 
     mStdOut = new QFile;
     mStdOut->open(stdout, QIODevice::ReadOnly);
@@ -64,6 +64,8 @@ void Manager::init()
         Group* group = new Group(i);
         mGroups[group->id()] = group;
     }
+
+    mServerPanel->listen();
 }
 
 void Manager::printHelp()

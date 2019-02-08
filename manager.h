@@ -7,7 +7,7 @@
 #include <QMap>
 
 class QFile;
-class Server;
+class ServerPanel;
 class ProcessTop;
 class Channel;
 class Group;
@@ -18,7 +18,7 @@ class Manager : public QObject
     QDateTime mStart;
     QFile* mStdOut = nullptr;
 
-    Server* mServerPanel = nullptr;
+    ServerPanel* mServerPanel = nullptr;
     ProcessTop* mProcessTop  = nullptr;
 
     QTimer mTimerUpdate;

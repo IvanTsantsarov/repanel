@@ -118,6 +118,9 @@ private slots:
 
     /** Cleanup after the thread is closed */
     void thread_done();
+
+public:
+    QTcpSocket* getSocket(){ return socket; }
 };
 
 #endif // HTTPCONNECTIONHANDLER_H

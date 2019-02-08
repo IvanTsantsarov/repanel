@@ -1,5 +1,5 @@
-#ifndef SERVER_H
-#define SERVER_H
+#ifndef SERVER_PANEL_H
+#define SERVER_PANEL_H
 
 #include <QObject>
 #include "httpserver/httprequesthandler.h"
@@ -7,15 +7,15 @@
 class QTcpServer;
 class QNetworkSession;
 
-class RequestHandler : public HttpRequestHandler
+class RequestHandlerPanel : public HttpRequestHandler
 {
     void service(HttpRequest& request, HttpResponse& response);
 
 public:
-    RequestHandler( QObject* parent = nullptr);
+    RequestHandlerPanel( QObject* parent = nullptr);
 };
 
-class Server : public QObject
+class ServerPanel : public QObject
 {
     Q_OBJECT
 
@@ -23,7 +23,7 @@ class Server : public QObject
     // RequestHandler* mRequestHandler = nullptr;
 
 public:
-    Server(QObject *parent = nullptr);
+    ServerPanel(QObject *parent = nullptr);
     void listen();
 };
 
