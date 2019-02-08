@@ -3,10 +3,13 @@
 
 #include <QObject>
 #include <QTimer>
+#include <QMap>
 
 class QFile;
 class Server;
 class ProcessTop;
+class Channel;
+class Group;
 
 class Manager : public QObject
 {
@@ -18,9 +21,14 @@ class Manager : public QObject
 
     QTimer mTimerUpdate;
 
+    QMap<int, Channel*> mChannels;
+    QMap<int, Group*> mGroups;
+
 public:
     explicit Manager(QObject *parent = nullptr);
     ~Manager();
+
+    void init();
 
     void onCommand(const QString &cmd);
     void printHelp();

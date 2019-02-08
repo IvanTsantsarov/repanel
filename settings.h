@@ -2,8 +2,11 @@
 #define SETTINGS_H
 
 #include <QObject>
+#include <QVariant>
 
 #define SETTINGS_NAME "config.ini"
+#define CHANNELS_NAME "channels.ini"
+#define GROUPS_NAME "groups.ini"
 
 class QSettings;
 class Settings : public QObject
@@ -11,16 +14,17 @@ class Settings : public QObject
     Q_OBJECT
 
     QSettings* mSettings;
-    QString mGroup;
+    QString mSection;
     QString path(const QString& name);
     bool mIsOk = true;
+    QString mName;
 public:
     Settings();
 
-    void init();
+    void init(const QString &name, bool restoreFromResouces);
 
-    void setGroup( const QString& group ){ mGroup = group; }
-    void resetGroup(){ mGroup = ""; }
+    void setSection( const QString& section ){ mSection = section; }
+    void resetSection(){ mSection = ""; }
 
     int Int( const QString& name );
     unsigned int UInt( const QString& name );
@@ -30,8 +34,11 @@ public:
     bool isOk(){ return mIsOk; }
 
     QSettings* settings(){ return mSettings; }
+    QString toString();
 };
 
 extern Settings gConf;
+extern Settings gChannels;
+extern Settings gGroups;
 
 #endif // SETTINGS_H

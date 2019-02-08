@@ -11,3 +11,14 @@ connect( mProcess,  reinterpret_cast<void(QProcess::*)()>(&QProcess::readAllStan
 QObjectUserData data;
 setUserData(1, &data);
 mProcess = new QProcess();
+
+/*
+    // uncomment this to see 25% CPU usage :D :D :D
+    while( !a.closingDown() )
+    {
+        a.processEvents();
+    }
+
+    return 0;
+*/
+

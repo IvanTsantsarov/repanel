@@ -4,42 +4,48 @@
 #include "logger.h"
 
 Settings gConf;
+Settings gChannels;
+Settings gGroups;
 
 QString Settings::path(const QString &name)
 {
-    return QString("%1/%2").arg(mGroup).arg(name);
+    return QString("%1/%2").arg(mSection).arg(name);
 }
 
 Settings::Settings()
 {
 }
 
-void Settings::init()
+void Settings::init(const QString& name, bool restoreFromResouces)
 {
-    // ovewrite in debug mode
-    QFile fileIni(SETTINGS_NAME);
-    QFile fileResourceIni(":/res/" SETTINGS_NAME);
+    mName = name;
 
-    if( !fileResourceIni.exists() ) {
-        gLog.warning(QString("Settings (config) file not exists in settings: %1").arg(fileResourceIni.fileName()));
+    if( restoreFromResouces ) {
+        // ovewrite in debug mode
+        QFile fileIni(name);
+        QFile fileResourceIni( QString(":/res/%1").arg(name) );
+
+        if( !fileResourceIni.exists() ) {
+            gLog.warning(QString("Settings (config) file not exists in settings: %1").arg(fileResourceIni.fileName()));
+        }
+
+    #ifdef QT_DEBUG
+        fileIni.remove();
+        fileResourceIni.copy(name);
+    #else
+        if( !fileIni.exists() ) {
+            fileResourceIni.copy(SETTINGS_NAME);
+        }
+    #endif
+        fileResourceIni.flush();
+
+        QFile file(name);
+        if( !file.exists() ) {
+            gLog.warning(QString("Settings (config) file not exists: %1").arg(file.fileName()));
+        }
     }
 
-#ifdef QT_DEBUG
-    fileIni.remove();
-    fileResourceIni.copy(SETTINGS_NAME);
-#else
-    if( !fileIni.exists() ) {
-        fileResourceIni.copy(SETTINGS_NAME);
-    }
-#endif
-    fileResourceIni.flush();
-
-    QFile file(SETTINGS_NAME);
-    if( !file.exists() ) {
-        gLog.warning(QString("Settings (config) file not exists: %1").arg(file.fileName()));
-    }
-
-    mSettings = new QSettings( SETTINGS_NAME, QSettings::IniFormat);
+    mSettings = new QSettings( name, QSettings::IniFormat );
 }
 
 int Settings::Int(const QString &name)
@@ -69,4 +75,11 @@ QString Settings::String(const QString &name)
 void Settings::set(const QString &name, const QVariant &value)
 {
     mSettings->setValue(path(name), value);
+}
+
+QString Settings::toString()
+{
+    QFile file(mName);
+    file.open(QIODevice::ReadOnly);
+    return QString::fromUtf8( file.readAll() );
 }

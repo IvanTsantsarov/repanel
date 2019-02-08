@@ -18,9 +18,8 @@ Process::Process(const QString& cmd, uint restartTimout, QObject *parent ):
             [=](int exitCode, QProcess::ExitStatus exitStatus){
 
         if( mIsVerbose ) {
-            gLog.info(QString("Process %1 (%2) finished with code %3 and status %4")
-                      .arg(mProcess->program())
-                      .arg(mProcess->processId())
+            gLog.info(QString("%1 finished with code %3 and status %4")
+                      .arg(describe())
                       .arg(exitCode)
                       .arg(exitStatus) );
         }
@@ -43,9 +42,8 @@ Process::Process(const QString& cmd, uint restartTimout, QObject *parent ):
         case QProcess::UnknownError: errorString = "Unknown error"; break;
         }
 
-        gLog.error(QString("Process %1 (%2) error %2:%3")
-                   .arg(mProcess->program())
-                   .arg(mProcess->processId())
+        gLog.error(QString("%1 error %2:%3")
+                   .arg(describe())
                    .arg(errorCode)
                    .arg(errorString) );
     });
@@ -61,9 +59,49 @@ Process::~Process()
     mProcess = nullptr;
 }
 
+
+void Process::terminate(bool noRestart, uint timeoutToKill)
+{
+    if( noRestart ) {
+        mRestartTimout = 0;
+    }
+
+    mProcess->terminate();
+
+    mTimeToKill = timeoutToKill;
+    QTimer::singleShot(INT(mTimeToKill), this, SLOT(onKill()));
+}
+
+bool Process::isAlive()
+{
+    return mProcess->state() != QProcess::NotRunning;
+}
+
+QString Process::describe()
+{
+    return QString("Process \"%1\" (%2)")
+            .arg(mProcess->pid())
+            .arg(mProcess->program());
+}
+
 void Process::onRestart()
 {
     mProcess->start(mCmd);
+}
+
+void Process::onKill()
+{
+    if( isAlive() ) {
+        mProcess->kill();
+        QTimer::singleShot(INT(mTimeToKill), this, SLOT(onUndead()));
+    }
+}
+
+void Process::onUndead()
+{
+    gLog.error( QString("%1 can't die for timeout of %3 msec")
+                .arg(describe())
+                .arg(mTimeToKill) );
 }
 
 void Process::onReadyReadStdout()

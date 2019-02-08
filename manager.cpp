@@ -7,6 +7,8 @@
 #include "settings.h"
 #include "logger.h"
 #include "process_top.h"
+#include "channel.h"
+
 
 #define UPDATE_TIMEOUT 500
 
@@ -34,6 +36,23 @@ Manager::~Manager()
     mStdOut = nullptr;
 }
 
+void Manager::init()
+{
+    // Load channels
+    int channelsCount = gChannels.Int("count");
+    for( int i = 0; i < channelsCount; i ++) {
+        Channel* channel = new Channel(i);
+        mChannels[channel->id()] = channel;
+    }
+
+    // Load groups
+    int groupsCount = gGroups.Int("count");
+    for( int i = 0; i < groupsCount; i ++) {
+        Group* group = new Group(i);
+        mGroups[group->id()] = group;
+    }
+}
+
 void Manager::printHelp()
 {
     Logger::Color c = Logger::Color::FG_BLUE_BR;
@@ -58,9 +77,7 @@ void Manager::onCommand(const QString& cmd)
     gLog.ctrl(cmd);
 
     if( cmd == "conf" ) {
-        QFile fileResourceIni(SETTINGS_NAME);
-        fileResourceIni.open(QIODevice::ReadOnly);
-        gLog.print( QString::fromUtf8( fileResourceIni.readAll()), Logger::Color::FG_GREEN );
+        gLog.print( gConf.toString(), Logger::Color::FG_GREEN );
     } else
     if( cmd == "exit" ) {
         QCoreApplication* a = static_cast<QCoreApplication*>(parent());

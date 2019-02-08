@@ -35,7 +35,9 @@ SOURCES += \
     os.cpp \
     process.cpp \
     manager.cpp \
-    process_top.cpp
+    process_top.cpp \
+    process_stream.cpp \
+    channel.cpp
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
@@ -74,7 +76,9 @@ HEADERS += \
     os.h \
     process.h \
     manager.h \
-    process_top.h
+    process_top.h \
+    process_stream.h \
+    channel.h
 
 RESOURCES += \
     resources.qrc
@@ -82,4 +86,6 @@ RESOURCES += \
 DISTFILES += \
     QtWebApp/httpserver/httpserver.pri \
     info.txt \
-    trash.txt
+    trash.txt \
+    res/samples/1.mp4 \
+    res/samples/2.mp4

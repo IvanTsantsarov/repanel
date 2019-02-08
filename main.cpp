@@ -10,19 +10,13 @@ int main(int argc, char *argv[])
 {
     QCoreApplication a(argc, argv);
 
-    gConf.init();
+    gConf.init(SETTINGS_NAME, true);
+    gChannels.init(CHANNELS_NAME, true);
+    gGroups.init(GROUPS_NAME, true);
 
     Manager manager(&a);
 
-/*
-    // uncomment this to see 25% CPU usage :D :D :D
-    while( !a.closingDown() )
-    {
-        a.processEvents();
-    }
-
-    return 0;
-*/
+    manager.init();
 
     return a.exec();
 }

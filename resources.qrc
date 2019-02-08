@@ -11,5 +11,7 @@
         <file>res/pussy/2</file>
         <file>res/pussy/1</file>
         <file>res/config.ini</file>
+        <file>res/channels.ini</file>
+        <file>res/groups.ini</file>
     </qresource>
 </RCC>
