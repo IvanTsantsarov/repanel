@@ -25,6 +25,8 @@ void RequestHandlerStream::service(HttpRequest &request, HttpResponse &response)
     /// TODO: Debug it!
     if( request.getMethod() == "GET") {
 
+        response.setStream(true);
+
         response.setHeader("Connection:", "keep-alive");
         response.setHeader("Pragma:", "no-cache");
         response.setHeader("Content-Type", "application/octet-stream");
@@ -34,6 +36,7 @@ void RequestHandlerStream::service(HttpRequest &request, HttpResponse &response)
         int channelId = request.getPath().replace("/", "").toInt();
 
         QTcpSocket* socket = response.getSocket();
+
         if( !mChannelManager->channel(channelId)->clientsCount() ) {
             mChannelManager->addClient( channelId,
                                         socket->peerAddress().toString(),

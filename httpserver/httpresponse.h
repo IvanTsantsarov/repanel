@@ -135,8 +135,12 @@ private:
     */
     void writeHeaders();
 
+    bool mIsStream = false;
+
 public:
+    // ijh
     QTcpSocket* getSocket(){ return socket; }
+    void setStream(bool is){ mIsStream = is; }
 
 };
 

@@ -22,3 +22,9 @@ mProcess = new QProcess();
     return 0;
 */
 
+
+// move to main thread
+QThread* mainThread = QCoreApplication::instance()->thread();
+if( mSocket->thread() != mainThread ) {
+    mSocket->moveToThread(mainThread);
+}

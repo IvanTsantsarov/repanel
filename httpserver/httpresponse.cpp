@@ -103,7 +103,7 @@ void HttpResponse::write(QByteArray data, bool lastPart)
     {
         // If the whole response is generated with a single call to write(), then we know the total
         // size of the response and therefore can set the Content-Length header automatically.
-        if (lastPart)
+        if (lastPart && !mIsStream)
         {
            // Automatically set the Content-Length header
            headers.insert("Content-Length",QByteArray::number(data.size()));

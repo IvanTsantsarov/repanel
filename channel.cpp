@@ -77,16 +77,17 @@ void Channel::addClient(Client *c)
 
 void Channel::removeClient(Client *c)
 {
-    // mClients.removeOne(c); // trash comment
-    // delete c; // trash comment
+    mClients.removeOne(c); // trash comment
+    // delete c; // trash comment, but crashing - maybe it's from another thread
 }
 
 void Channel::sendStream(const QByteArray &data)
 {
     foreach(Client* c, mClients) {
-        if( !c->sendStream(data) ) {
-            gLog.info( QString("Client from channel %1 dropped").arg(mId) );
-            removeClient(c);
+        c->sendStream(data);
+        if( c->errorSending() ) {
+            // gLog.info( QString("Client from channel %1 dropped").arg(mId) );
+            //removeClient(c);
         }
     }
 }
