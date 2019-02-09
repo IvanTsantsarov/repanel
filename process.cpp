@@ -58,7 +58,20 @@ Process::Process(const QString& cmd, uint restartTimout, int verbose, QObject *p
 
 Process::~Process()
 {
-    mRestartTimout = 0;
+    if( isAlive() ) {
+
+        if( mRestartTimout ) {
+            gLog.info( QString("Waiting for %1 to finish job...").arg(describe()) );
+            mRestartTimout = 0;
+            mProcess->waitForFinished(2000);
+            if( isAlive() ) {
+                gLog.info( QString("Process %1 not finished. Terminating...").arg(describe()) );
+                terminate(true, 3000);
+                mProcess->waitForFinished(4000);
+            }
+        }
+    }
+
 
     delete mProcess;
     mProcess = nullptr;
@@ -124,7 +137,11 @@ void Process::onUndead()
 
 void Process::onReadyReadStdout()
 {
-    onStdout(QString::fromUtf8(mProcess->readAllStandardOutput()));
+    if( mIsBinaryStdout ) {
+        onStdoutBin( mProcess->readAllStandardOutput() );
+    }else {
+        onStdout(QString::fromUtf8(mProcess->readAllStandardOutput()));
+    }
 }
 
 void Process::onReadyReadError()

@@ -6,14 +6,18 @@
 
 class QTcpServer;
 class QNetworkSession;
+class ChannelManager;
 
 class RequestHandlerStream : public HttpRequestHandler
 {
+    ChannelManager* mChannelManager = nullptr;
     void service(HttpRequest& request, HttpResponse& response);
 
 public:
-    RequestHandlerStream( QObject* parent = nullptr);
+    RequestHandlerStream( ChannelManager* manager, QObject* parent = nullptr);
 };
+
+
 
 
 class ServerStream : public QObject
@@ -23,8 +27,10 @@ class ServerStream : public QObject
     QNetworkSession *mSession = nullptr;
     // RequestHandler* mRequestHandler = nullptr;
 
+    ChannelManager* mChannelManager = nullptr;
+
 public:
-    ServerStream(QObject *parent = nullptr);
+    ServerStream(ChannelManager* manager, QObject *parent = nullptr);
     void listen();
 
 };

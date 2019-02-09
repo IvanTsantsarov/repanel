@@ -28,6 +28,7 @@ public:
 
 
 class ProcessStream;
+class Client;
 
 class Channel : public UnitId
 {
@@ -38,6 +39,8 @@ class Channel : public UnitId
 
     ProcessStream* mStream = nullptr;
 
+    QList<Client*> mClients;
+
 public:
     Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, int _verbose);
     Channel(int _section, int _verbose);
@@ -47,7 +50,15 @@ public:
     int group(){ return mGroup; }
     void save(int _section);
 
+    QString path(){ return QString("/%1").arg(mId); }
+
     ProcessStream* stream(){ return mStream; }
+
+    void addClient(Client* c);
+    void removeClient(Client* c);
+
+    int clientsCount(){ return mClients.count(); }
+    void sendStream(const QByteArray& data);
 };
 
 
@@ -66,5 +77,21 @@ public:
     void save(int _section);
 };
 
+class QTcpSocket;
+
+class ChannelManager
+{
+    QMap<int, Channel*> mChannels;
+    QMap<int, Group*> mGroups;
+
+public:
+    void init(int verbose);
+    void setVerbose(int verbose);
+
+    Channel* channel(int id){ return mChannels[id]; }
+    Group* group(int id){ return mGroups[id]; }
+
+    bool addClient(int channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket);
+};
 
 #endif // CHANNEL_H

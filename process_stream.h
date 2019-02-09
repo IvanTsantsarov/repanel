@@ -11,10 +11,10 @@ class ProcessStream : public Process
 public:
     ProcessStream(const QString& terminalCmd, Channel* channel, int verbose);
     QString describe();
-    Channel* channel();
+    Channel* channel(){ return mChanel; }
 
 protected:
-    void onStdout(const QString& out);
+    void onStdoutBin(const QByteArray& data);
 
 };
 

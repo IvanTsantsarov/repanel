@@ -6,7 +6,8 @@ ProcessStream::ProcessStream(const QString &terminalCmd, Channel *channel, int v
     Process(terminalCmd, 2000, verbose),
     mChanel(channel)
 {
-     Q_ASSERT(channel);
+    Q_ASSERT(channel);
+    setBinaryStdout(true);
 }
 
 QString ProcessStream::describe()
@@ -14,7 +15,7 @@ QString ProcessStream::describe()
     return QString("%1 Channel=%2 (%3)").arg(Process::describe()).arg(mChanel->id()).arg(mChanel->name());
 }
 
-void ProcessStream::onStdout(const QString &out)
+void ProcessStream::onStdoutBin(const QByteArray &data)
 {
-    // gLog.print(out);
+    mChanel->sendStream(data);
 }

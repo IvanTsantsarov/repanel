@@ -3,6 +3,7 @@
 #include "manager.h"
 #include "pussy.h"
 #include "server_panel.h"
+#include "server_stream.h"
 #include "settings.h"
 #include "logger.h"
 #include "process_top.h"
@@ -17,8 +18,12 @@ Manager::Manager(QObject *parent) : QObject(parent)
 {
     mStart = QDateTime::currentDateTime();
 
+    mChannelManager = new ChannelManager;
+
     mProcessTop = new ProcessTop(this);
+
     mServerPanel = new ServerPanel(this);
+    mServerStream = new ServerStream(mChannelManager, this);
 
     mStdOut = new QFile;
     mStdOut->open(stdout, QIODevice::ReadOnly);
@@ -37,6 +42,9 @@ Manager::~Manager()
 
     delete mStdOut;
     mStdOut = nullptr;
+
+    delete mChannelManager;
+    mChannelManager = nullptr;
 }
 
 void Manager::init()
@@ -50,22 +58,10 @@ void Manager::init()
 
     f.close();
 
-    // Load channels
-    int channelsCount = gChannelsConfig.Int("count");
-    for( int i = 0; i < channelsCount; i ++) {
-        Channel* channel = new Channel(i, mVerbose);
-        mChannels[channel->id()] = channel;
-    }
-
-
-    // Load groups
-    int groupsCount = gGroupsConfig.Int("count");
-    for( int i = 0; i < groupsCount; i ++) {
-        Group* group = new Group(i);
-        mGroups[group->id()] = group;
-    }
+    mChannelManager->init(mVerbose);
 
     mServerPanel->listen();
+    mServerStream->listen();
 }
 
 void Manager::printHelp()
@@ -99,10 +95,7 @@ QString Manager::timeUp()
 void Manager::setVerbose(int v)
 {
     mVerbose = v;
-
-    for( ChannelsMap::iterator it = mChannels.begin(); it != mChannels.end(); it ++ ) {
-        it.value()->stream()->setVerbose(mVerbose);
-    }
+    mChannelManager->setVerbose(mVerbose);
 }
 
 

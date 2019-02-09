@@ -13,11 +13,14 @@ class Process : public QObject
     uint mRestartTimout;
     uint mTimeToKill;
 
+    bool mIsBinaryStdout = false;
 protected:
     int mVerbose = false;
+
 public:
 
     Process(const QString &cmd, uint restartTimout, int verbose, QObject *parent = nullptr);
+    void setBinaryStdout(bool is){ mIsBinaryStdout = is; }
     void setVerbose(int v){ mVerbose = v; }
     virtual ~Process();
     QProcess* process(){ return mProcess; }
@@ -28,7 +31,8 @@ public:
     bool isAlive();
     virtual QString describe();
 protected:
-    virtual void onStdout(const QString& out) = 0;
+    virtual void onStdout(const QString& ) { }
+    virtual void onStdoutBin(const QByteArray& ) { }
 
 protected slots:
     virtual void onRestart();

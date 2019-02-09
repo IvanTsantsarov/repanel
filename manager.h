@@ -8,8 +8,9 @@
 
 class QFile;
 class ServerPanel;
+class ServerStream;
 class ProcessTop;
-class Channel;
+class ChannelManager;
 class Group;
 
 class Manager : public QObject
@@ -18,13 +19,14 @@ class Manager : public QObject
     QDateTime mStart;
     QFile* mStdOut = nullptr;
 
+    ChannelManager* mChannelManager = nullptr;
+
     ServerPanel* mServerPanel = nullptr;
+    ServerStream* mServerStream = nullptr;
+
     ProcessTop* mProcessTop  = nullptr;
 
     QTimer mTimerUpdate;
-
-    QMap<int, Channel*> mChannels;
-    QMap<int, Group*> mGroups;
 
     int mVerbose = 0;
 

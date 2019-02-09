@@ -4,10 +4,10 @@
 #include <QObject>
 #include <QVariant>
 
-#define SETTINGS_NAME "config.ini"
-#define CHANNELS_NAME "channels.ini"
-#define GROUPS_NAME "groups.ini"
-#define STREAMS_NAME "streams.ini"
+#define PANEL_CONFIG_NAME "panel.ini"
+#define CHANNELS_CONFIG_NAME "channels.ini"
+#define GROUPS_CONFIG_NAME "groups.ini"
+#define STREAMS_CONFIG_NAME "streams.ini"
 
 class QSettings;
 class Settings : public QObject
