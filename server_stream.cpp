@@ -70,7 +70,7 @@ SocketReader::SocketReader(ChannelManager *manager, QTcpSocket *socket, int maxR
 
 void SocketReader::onDisconnect()
 {
-    gLog.info( QString("Disconnected from %1").arg(mClient->channelId()) );
+    gLog.info( QString("Disconnected from channel %1").arg(mClient->channelId()) );
     mChannelManager->removeClient(mClient);
 
     mSocket->deleteLater();
@@ -106,7 +106,8 @@ void SocketReader::readyRead()
     }
 
     bool isInt = false;
-    int channelId = line.mid(3, index-3).trimmed().replace("/", "").toInt(&isInt);
+    QString path = line.mid(3, index-3).trimmed();
+    int channelId = path.replace("/", "").toInt(&isInt);
 
     // parse header
     mHeaders.clear();
@@ -118,6 +119,7 @@ void SocketReader::readyRead()
 
     mClient = mChannelManager->addClient( channelId, mSocket->peerAddress().toString(), agent, mSocket);
     if( !mClient ) {
+        gLog.error(QString("Cannot add client with channel ID: %1, %2").arg(channelId).arg(path));
         return;
     }
 
@@ -161,7 +163,7 @@ QString SocketReader::createResponceHeaders()
     setHeader("Pragma", "no-cache" );
     setHeader("Transfer-Encoding", "chunked" );
     setHeader("Server", "Repanel");
-    setHeader("Host", "me.com");
+    setHeader("Host", "repanel.com");
 
     return QString( "HTTP/1.1 200 OK\n%1\n").arg(headersToString());
 }
