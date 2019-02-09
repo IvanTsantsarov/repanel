@@ -28,3 +28,39 @@ QThread* mainThread = QCoreApplication::instance()->thread();
 if( mSocket->thread() != mainThread ) {
     mSocket->moveToThread(mainThread);
 }
+
+void RequestHandlerStream::service(HttpRequest &request, HttpResponse &response)
+{
+    /// TODO: Debug it!
+    if( request.getMethod() == "GET") {
+
+        response.setStream(true);
+
+        response.setHeader("Connection:", "keep-alive");
+        response.setHeader("Pragma:", "no-cache");
+        response.setHeader("Content-Type", "application/octet-stream");
+        response.setHeader("Accept-Ranges:", "bytes");
+        response.setHeader("Transfer-Encoding", "chunked" );
+
+        int channelId = request.getPath().replace("/", "").toInt();
+
+        QTcpSocket* socket = response.getSocket();
+
+        if( !mChannelManager->channel(channelId)->clientsCount() ) {
+            mChannelManager->addClient( channelId,
+                                        socket->peerAddress().toString(),
+                                        request.getHeader("User-Agent"),
+                                        socket);
+        }
+    }
+}
+
+
+GET /25 HTTP/1.1
+Host: 127.0.0.1:3000
+User-Agent: Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:65.0) Gecko/20100101 Firefox/65.0
+Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8
+Accept-Language: en-US,en;q=0.5
+Accept-Encoding: gzip, deflate
+Connection: keep-alive
+Upgrade-Insecure-Requests: 1

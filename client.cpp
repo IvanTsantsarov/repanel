@@ -4,6 +4,25 @@
 #include "logger.h"
 
 
+void Client::sendSocket(const QByteArray &data)
+{
+    if( !data.size() ) {
+        return;
+    }
+
+    if( !mSocket || !mSocket->isValid() || !mSocket->isWritable()) {
+        mErrorSending = true;
+        return;
+    }
+
+    mErrorSending = mSocket->write(data) != data.size();
+    mSocket->flush();
+
+    if( mErrorSending ) {
+        gLog.error( QString("Client::onTimerStream():  %1").arg(mSocket->errorString()) );
+    };
+}
+
 Client::Client( const QString &_ip, const QString& _agent, QTcpSocket *_socket ) :
     mIp(_ip), mAgent(_agent), mSocket(_socket)
 {
@@ -20,7 +39,8 @@ Client::~Client()
 
 void Client::sendStream(const QByteArray &data)
 {
-    mStreamData.append( data );
+    // mStreamData.append( data );
+    sendSocket(data);
 }
 
 void Client::kick()
@@ -32,21 +52,5 @@ void Client::kick()
 
 void Client::onTimerStream()
 {
-    if( !mStreamData.size() ) {
-        return;
-    }
-
-    if( !mSocket || !mSocket->isValid() || !mSocket->isWritable()) {
-        mErrorSending = true;
-        return;
-    }
-
-    mErrorSending = mSocket->write(mStreamData) != mStreamData.size();
-    mSocket->flush();
-
-    if( mErrorSending ) {
-        gLog.error( QString("Client::onTimerStream():  %1").arg(mSocket->errorString()) );
-    };
-
     mStreamData.clear();
 }

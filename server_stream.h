@@ -2,36 +2,52 @@
 #define SERVER_STREAM_H
 
 #include <QObject>
-#include "httpserver/httprequesthandler.h"
+#include <QMap>
 
+class QTcpSocket;
 class QTcpServer;
 class QNetworkSession;
 class ChannelManager;
 
-class RequestHandlerStream : public HttpRequestHandler
+
+class SocketReader : public QObject
 {
+    Q_OBJECT
+
+    QTcpSocket* mSocket = nullptr;
+    int mMaxRequestSize = 0;
     ChannelManager* mChannelManager = nullptr;
-    void service(HttpRequest& request, HttpResponse& response);
+
+    void abort();
+    bool isSocketOk();
+    QMap<QString, QString> mHeaders;
+    bool parseHeader(const QString& line);
+    void setHeader(const QString& key, const QString& value){ mHeaders[key.trimmed()] = value.trimmed(); }
+    QString headersToString();
 
 public:
-    RequestHandlerStream( ChannelManager* manager, QObject* parent = nullptr);
+    SocketReader( ChannelManager* manager, QTcpSocket* socket, int maxRequestSize);
+
+
+private slots:
+    void readyRead();
 };
-
-
 
 
 class ServerStream : public QObject
 {
     Q_OBJECT
 
-    QNetworkSession *mSession = nullptr;
-    // RequestHandler* mRequestHandler = nullptr;
-
+    int mMaxRequestSize = 0;
     ChannelManager* mChannelManager = nullptr;
+    QTcpServer* mServer = nullptr;
 
 public:
     ServerStream(ChannelManager* manager, QObject *parent = nullptr);
     void listen();
+
+private slots:
+    void onNewConnection();
 
 };
 

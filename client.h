@@ -19,6 +19,7 @@ class Client : public QObject
     QByteArray mStreamData;
     bool mIsData = false;
     QTimer mTimerStream;
+    void sendSocket(const QByteArray& data);
 public:
     Client(const QString& _ip, const QString& _agent, QTcpSocket* _socket);
     ~Client();

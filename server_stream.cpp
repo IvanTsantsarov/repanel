@@ -1,47 +1,144 @@
+#include <QTcpServer>
+#include <QTcpSocket>
+
 #include "server_stream.h"
 #include "logger.h"
 #include "settings.h"
 #include "channel.h"
-#include "httpserver/httplistener.h"
 
 ServerStream::ServerStream(ChannelManager *manager, QObject *parent)
     : QObject(parent), mChannelManager(manager)
 {
+
 }
 
 void ServerStream::listen()
 {
-    new HttpListener(gStreamsConfig.settings(), new RequestHandlerStream(mChannelManager, this));
-}
+    mServer = new QTcpServer(this);
+    connect( mServer, SIGNAL(newConnection()), this, SLOT(onNewConnection()) );
+    QString ip = gStreamsConfig.String("host");
+    int port = gStreamsConfig.Int("port");
+    mMaxRequestSize = gStreamsConfig.Int("maxRequestSize");
 
-RequestHandlerStream::RequestHandlerStream(ChannelManager* manager, QObject *parent) :
-    HttpRequestHandler (parent),
-    mChannelManager(manager)
-{
-}
+    gLog.info( QString("Stream server listening on %1:%2 ").arg(ip).arg(port) );
 
-void RequestHandlerStream::service(HttpRequest &request, HttpResponse &response)
-{
-    /// TODO: Debug it!
-    if( request.getMethod() == "GET") {
-
-        response.setStream(true);
-
-        response.setHeader("Connection:", "keep-alive");
-        response.setHeader("Pragma:", "no-cache");
-        response.setHeader("Content-Type", "application/octet-stream");
-        response.setHeader("Accept-Ranges:", "bytes");
-        response.setHeader("Transfer-Encoding", "chunked" );
-
-        int channelId = request.getPath().replace("/", "").toInt();
-
-        QTcpSocket* socket = response.getSocket();
-
-        if( !mChannelManager->channel(channelId)->clientsCount() ) {
-            mChannelManager->addClient( channelId,
-                                        socket->peerAddress().toString(),
-                                        request.getHeader("User-Agent"),
-                                        socket);
-        }
+    QHostAddress address;
+    if( ip.isEmpty() ) {
+        address = QHostAddress::Any;
+    }else {
+        address = QHostAddress(ip);
     }
+
+    mServer->listen( address, static_cast<quint16>(port) );
 }
+
+void ServerStream::onNewConnection()
+{
+    QTcpSocket* socket = mServer->nextPendingConnection();
+    gLog.info( QString("New connection from %1 ").arg(socket->peerAddress().toString()) );
+    new SocketReader(mChannelManager, socket, mMaxRequestSize);
+}
+
+
+void SocketReader::abort()
+{
+    gLog.info("Socket closed");
+
+    if( mSocket && mSocket->isOpen() ) {
+        mSocket->close();
+    }
+
+    deleteLater();
+}
+
+bool SocketReader::isSocketOk()
+{
+    return mSocket && mSocket->isValid() && mSocket->isOpen() && mSocket->isWritable();
+}
+
+
+SocketReader::SocketReader(ChannelManager *manager, QTcpSocket *socket, int maxRequestSize)
+{
+    mChannelManager = manager;
+    mMaxRequestSize = maxRequestSize;
+    mSocket = socket;
+    connect( mSocket, SIGNAL(readyRead()), this, SLOT(readyRead()) );
+}
+
+void SocketReader::readyRead()
+{
+    // only first request
+    disconnect( this, SLOT(readyRead()) );
+
+    if( mSocket->bytesAvailable() > mMaxRequestSize ) {
+        gLog.error("Wrong request size.");
+        abort();
+        return;
+    }
+
+    QString line = QString::fromUtf8( mSocket->readLine(mMaxRequestSize) );
+
+    if( line.left(3) != "GET") {
+        gLog.error("Missing GET.");
+        abort();
+        return;
+    }
+
+    int index = line.indexOf("HTTP", Qt::CaseInsensitive);
+    if( index < 0) {
+        gLog.error("Missing HTTP.");
+        abort();
+    }
+
+    bool isInt = false;
+    int channelId = line.mid(3, index-3).trimmed().replace("/", "").toInt(&isInt);
+
+    // parse header
+    mHeaders.clear();
+    while( mSocket->bytesAvailable( )) {
+        parseHeader(mSocket->readLine());
+    }
+
+    QString agent = mHeaders["User-Agent"];
+
+    if( !mChannelManager->addClient( channelId, mSocket->peerAddress().toString(), agent, mSocket) ) {
+        gLog.error("Adding client.");
+        abort();
+        return;
+    }
+
+    gLog.info("Client added. Responding...");
+
+    mHeaders.clear();
+    setHeader("Connection", "keep-alive");
+    setHeader("Pragma", "no-cache");
+    setHeader("Content-Type", "application/octet-stream");
+    setHeader("Accept-Ranges", "bytes");
+    setHeader("Transfer-Encoding", "chunked" );
+
+    QString responce = QString( "HTTP/1.1 200 OK\r\n%10\r\n\r\n").arg(headersToString());
+    mSocket->write(headersToString().toUtf8());
+}
+
+bool SocketReader::parseHeader(const QString &line)
+{
+    int index = line.indexOf(':');
+    if( index < 0 ) {
+        return false;
+    }
+
+    QString key = line.left(index);
+    QString value = line.right(line.length() - index - 1).trimmed();
+    mHeaders[key] = value;
+    return true;
+}
+
+QString SocketReader::headersToString()
+{
+    QString result;
+    foreach(QString key, mHeaders.keys()) {
+        result.append( QString("%1 : %2\r\n").arg(key).arg(mHeaders[key]) );
+    }
+    return result;
+}
+
