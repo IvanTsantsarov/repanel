@@ -11,6 +11,7 @@ class Client
     QString mAgent;
     QTcpSocket* mSocket = nullptr;
     bool mErrorSending = false;
+    bool mIsDeleting = false;
 public:
     Client(const QString& _ip, const QString& _agent, QTcpSocket* _socket);
     ~Client();
