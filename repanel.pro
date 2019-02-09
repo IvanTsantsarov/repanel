@@ -51,17 +51,6 @@ HEADERS += \
     version.h \
     pussy.h \
     macros.h \
-    QtWebApp/httpserver/httpconnectionhandler.h \
-    QtWebApp/httpserver/httpconnectionhandlerpool.h \
-    QtWebApp/httpserver/httpcookie.h \
-    QtWebApp/httpserver/httpglobal.h \
-    QtWebApp/httpserver/httplistener.h \
-    QtWebApp/httpserver/httprequest.h \
-    QtWebApp/httpserver/httprequesthandler.h \
-    QtWebApp/httpserver/httpresponse.h \
-    QtWebApp/httpserver/httpsession.h \
-    QtWebApp/httpserver/httpsessionstore.h \
-    QtWebApp/httpserver/staticfilecontroller.h \
     httpserver/httpconnectionhandler.h \
     httpserver/httpconnectionhandlerpool.h \
     httpserver/httpcookie.h \
@@ -86,7 +75,6 @@ RESOURCES += \
     resources.qrc
 
 DISTFILES += \
-    QtWebApp/httpserver/httpserver.pri \
     info.txt \
     trash.txt \
     res/samples/1.mp4 \

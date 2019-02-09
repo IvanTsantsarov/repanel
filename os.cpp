@@ -23,7 +23,7 @@ OS::OS()
 void OS::init()
 {
     // super user password for executing linux commands
-    mSuPass = gConf.String("rootPass");
+    mSuPass = gPanelConfig.String("rootPass");
 }
 
 void OS::chmod(QString path, QString mode, bool isRoot)

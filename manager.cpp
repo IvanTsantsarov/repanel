@@ -41,7 +41,7 @@ Manager::~Manager()
 
 void Manager::init()
 {
-    mVerbose = gConf.Int("verbose");
+    mVerbose = gPanelConfig.Int("verbose");
 
     QFile f(":/res/logo.txt");
     f.open(QIODevice::ReadOnly);
@@ -51,7 +51,7 @@ void Manager::init()
     f.close();
 
     // Load channels
-    int channelsCount = gChannels.Int("count");
+    int channelsCount = gChannelsConfig.Int("count");
     for( int i = 0; i < channelsCount; i ++) {
         Channel* channel = new Channel(i, mVerbose);
         mChannels[channel->id()] = channel;
@@ -59,7 +59,7 @@ void Manager::init()
 
 
     // Load groups
-    int groupsCount = gGroups.Int("count");
+    int groupsCount = gGroupsConfig.Int("count");
     for( int i = 0; i < groupsCount; i ++) {
         Group* group = new Group(i);
         mGroups[group->id()] = group;
@@ -115,7 +115,7 @@ void Manager::onCommand(const QString& cmd)
     gLog.ctrl(cmd);
 
     if( cmd == "conf" ) {
-        gLog.print( gConf.toString(), Logger::Color::FG_GREEN );
+        gLog.print( gPanelConfig.toString(), Logger::Color::FG_GREEN );
     } else
     if( cmd == "exit" ) {
         QCoreApplication* a = static_cast<QCoreApplication*>(parent());

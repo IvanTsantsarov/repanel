@@ -7,6 +7,7 @@
 #define SETTINGS_NAME "config.ini"
 #define CHANNELS_NAME "channels.ini"
 #define GROUPS_NAME "groups.ini"
+#define STREAMS_NAME "streams.ini"
 
 class QSettings;
 class Settings : public QObject
@@ -37,8 +38,9 @@ public:
     QString toString();
 };
 
-extern Settings gConf;
-extern Settings gChannels;
-extern Settings gGroups;
+extern Settings gPanelConfig;
+extern Settings gChannelsConfig;
+extern Settings gGroupsConfig;
+extern Settings gStreamsConfig;
 
 #endif // SETTINGS_H

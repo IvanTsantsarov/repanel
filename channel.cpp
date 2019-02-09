@@ -38,7 +38,7 @@ void UnitId::save(int _section)
 
 
 Channel::Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, int _verbose) :
-    UnitId( _id, _name, &gChannels )
+    UnitId( _id, _name, &gChannelsConfig )
 {
     mSource = _source;
     mSourceBack = _sourceBack;
@@ -49,7 +49,7 @@ Channel::Channel(int _id, QString _name, QString _source, QString _sourceBack, Q
 }
 
 Channel::Channel(int _section, int _verbose) :
-    UnitId(_section, &gChannels)
+    UnitId(_section, &gChannelsConfig)
 {
     mSource = mSettings->String("src");
     mSourceBack = mSettings->String("srcbk");
@@ -70,12 +70,12 @@ void Channel::save(int _section)
 
 
 Group::Group(int _id, QString _name) :
-    UnitId(_id, _name, &gGroups)
+    UnitId(_id, _name, &gGroupsConfig)
 {
 }
 
 Group::Group(int _section) :
-    UnitId(_section, &gGroups)
+    UnitId(_section, &gGroupsConfig)
 {
 }
 

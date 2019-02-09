@@ -3,9 +3,10 @@
 #include "settings.h"
 #include "logger.h"
 
-Settings gConf;
-Settings gChannels;
-Settings gGroups;
+Settings gPanelConfig;
+Settings gChannelsConfig;
+Settings gGroupsConfig;
+Settings gStreamsConfig;
 
 QString Settings::path(const QString &name)
 {

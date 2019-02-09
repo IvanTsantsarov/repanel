@@ -4,13 +4,18 @@
 #include "httpserver/httplistener.h"
 
 ServerStream::ServerStream(QObject *parent)
+    : QObject(parent)
 {
-
 }
 
 void ServerStream::listen()
 {
-    new HttpListener(gConf.settings(), new RequestHandlerStream(parent()));
+    new HttpListener(gStreamsConfig.settings(), new RequestHandlerStream(parent()));
+}
+
+RequestHandlerStream::RequestHandlerStream(QObject *parent) :
+    HttpRequestHandler (parent)
+{
 }
 
 void RequestHandlerStream::service(HttpRequest &request, HttpResponse &response)
