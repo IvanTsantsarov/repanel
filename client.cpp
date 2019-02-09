@@ -18,11 +18,11 @@ void Client::sendSocket(const QByteArray &data)
     mSocket->write(data);
     // mErrorSending = mSocket->write(data) != data.size();
     //mSocket->flush();
-/*
+
     if( mSocket->error() ) {
-        gLog.error( QString("Client::sendSocket():  %1").arg(mSocket->errorString()) );
+        gLog.error( QString("Client::sendSocket():  %1, %2").arg(mSocket->error()).arg(mSocket->errorString()) );
     };
-*/
+
 }
 
 Client::Client(int _channelId, const QString &_ip, const QString& _agent, QTcpSocket *_socket ) :

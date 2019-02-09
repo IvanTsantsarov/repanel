@@ -35,7 +35,7 @@ void Settings::init(const QString& name, bool restoreFromResouces)
         fileResourceIni.copy(name);
     #else
         if( !fileIni.exists() ) {
-            fileResourceIni.copy(SETTINGS_NAME);
+            fileResourceIni.copy(name);
         }
     #endif
         fileResourceIni.flush();
