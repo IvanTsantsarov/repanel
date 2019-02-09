@@ -3,6 +3,7 @@
 
 #include "server_stream.h"
 #include "logger.h"
+#include "client.h"
 #include "settings.h"
 #include "channel.h"
 
@@ -16,6 +17,7 @@ void ServerStream::listen()
 {
     mServer = new QTcpServer(this);
     connect( mServer, SIGNAL(newConnection()), this, SLOT(onNewConnection()) );
+
     QString ip = gStreamsConfig.String("host");
     int port = gStreamsConfig.Int("port");
     mMaxRequestSize = gStreamsConfig.Int("maxRequestSize");
@@ -63,12 +65,25 @@ SocketReader::SocketReader(ChannelManager *manager, QTcpSocket *socket, int maxR
     mMaxRequestSize = maxRequestSize;
     mSocket = socket;
     connect( mSocket, SIGNAL(readyRead()), this, SLOT(readyRead()) );
+    connect(mSocket, SIGNAL(disconnected()), this, SLOT(onDisconnect()));
 }
+
+void SocketReader::onDisconnect()
+{
+    gLog.info( QString("Disconnected from %1").arg(mClient->channelId()) );
+    mChannelManager->removeClient(mClient);
+
+    mSocket->deleteLater();
+    mSocket = nullptr;
+
+    deleteLater();
+}
+
 
 void SocketReader::readyRead()
 {
     // only first request
-    disconnect( this, SLOT(readyRead()) );
+    // disconnect( this, SLOT(readyRead()) );
 
     if( mSocket->bytesAvailable() > mMaxRequestSize ) {
         gLog.error("Wrong request size.");
@@ -101,23 +116,16 @@ void SocketReader::readyRead()
 
     QString agent = mHeaders["User-Agent"];
 
-    if( !mChannelManager->addClient( channelId, mSocket->peerAddress().toString(), agent, mSocket) ) {
-        gLog.error("Adding client.");
-        abort();
+    mClient = mChannelManager->addClient( channelId, mSocket->peerAddress().toString(), agent, mSocket);
+    if( !mClient ) {
         return;
     }
 
     gLog.info("Client added. Responding...");
 
-    mHeaders.clear();
-    setHeader("Connection", "keep-alive");
-    setHeader("Pragma", "no-cache");
-    setHeader("Content-Type", "application/octet-stream");
-    setHeader("Accept-Ranges", "bytes");
-    setHeader("Transfer-Encoding", "chunked" );
-
-    QString responce = QString( "HTTP/1.1 200 OK\r\n%10\r\n\r\n").arg(headersToString());
-    mSocket->write(headersToString().toUtf8());
+    QString responce = createResponceHeaders();
+    mSocket->write(responce.toUtf8());
+    mSocket->flush();
 }
 
 bool SocketReader::parseHeader(const QString &line)
@@ -137,8 +145,24 @@ QString SocketReader::headersToString()
 {
     QString result;
     foreach(QString key, mHeaders.keys()) {
-        result.append( QString("%1 : %2\r\n").arg(key).arg(mHeaders[key]) );
+        result.append( QString("%1: %2\n").arg(key).arg(mHeaders[key]) );
     }
     return result;
+}
+
+QString SocketReader::createResponceHeaders()
+{
+    mHeaders.clear();
+
+    setHeader("Content-Type", "application/octet-stream");
+    setHeader("Accept-Ranges", "bytes");
+    setHeader("Connection", "keep-alive" );
+    setHeader("Cashe-Control", "no-cache" );
+    setHeader("Pragma", "no-cache" );
+    setHeader("Transfer-Encoding", "chunked" );
+    setHeader("Server", "Repanel");
+    setHeader("Host", "me.com");
+
+    return QString( "HTTP/1.1 200 OK\n%1\n").arg(headersToString());
 }
 

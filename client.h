@@ -15,14 +15,17 @@ class Client : public QObject
     QTcpSocket* mSocket = nullptr;
     bool mErrorSending = false;
     bool mIsDeleting = false;
+    int mChannelId = -1;
 
     QByteArray mStreamData;
     bool mIsData = false;
     QTimer mTimerStream;
     void sendSocket(const QByteArray& data);
 public:
-    Client(const QString& _ip, const QString& _agent, QTcpSocket* _socket);
+    Client(int _channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket);
     ~Client();
+
+    int channelId(){ return mChannelId; }
     void sendStream(const QByteArray& data);
     bool errorSending(){ return mErrorSending; }
     void kick();

@@ -70,9 +70,10 @@ void Channel::save(int _section)
     mSettings->set("group", mGroup);
 }
 
-void Channel::addClient(Client *c)
+Client* Channel::addClient(Client *c)
 {
     mClients.append(c);
+    return c;
 }
 
 void Channel::removeClient(Client *c)
@@ -149,18 +150,28 @@ void ChannelManager::setVerbose(int verbose)
     }
 }
 
-bool ChannelManager::addClient(int channelId, const QString &_ip, const QString &_agent, QTcpSocket *_socket)
+Client* ChannelManager::addClient(int channelId, const QString &_ip, const QString &_agent, QTcpSocket *_socket)
 {
     Channel* ch = channel(channelId);
 
     if( !ch ) {
         gLog.error( QString("ChannelManager::addClient(): Channel with id=%1 not found").arg(channelId) );
-        return false;
+        return nullptr;
     }
 
     gLog.info( QString("Adding client (%1, %2) to channel %3")
                .arg(_ip).arg(_agent).arg(channelId));
 
-    ch->addClient( new Client(_ip, _agent, _socket ) );
-    return true;
+    return ch->addClient( new Client(channelId, _ip, _agent, _socket ) );
+}
+
+void ChannelManager::removeClient(Client *client)
+{
+    Q_ASSERT(client);
+
+    Channel* ch = mChannels[client->channelId()];
+
+    if( ch ) {
+        ch->removeClient(client);
+    }
 }

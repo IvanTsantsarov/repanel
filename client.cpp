@@ -10,21 +10,23 @@ void Client::sendSocket(const QByteArray &data)
         return;
     }
 
-    if( !mSocket || !mSocket->isValid() || !mSocket->isWritable()) {
+    if( !mSocket ) {
         mErrorSending = true;
         return;
     }
 
-    mErrorSending = mSocket->write(data) != data.size();
-    mSocket->flush();
-
-    if( mErrorSending ) {
-        gLog.error( QString("Client::onTimerStream():  %1").arg(mSocket->errorString()) );
+    mSocket->write(data);
+    // mErrorSending = mSocket->write(data) != data.size();
+    //mSocket->flush();
+/*
+    if( mSocket->error() ) {
+        gLog.error( QString("Client::sendSocket():  %1").arg(mSocket->errorString()) );
     };
+*/
 }
 
-Client::Client( const QString &_ip, const QString& _agent, QTcpSocket *_socket ) :
-    mIp(_ip), mAgent(_agent), mSocket(_socket)
+Client::Client(int _channelId, const QString &_ip, const QString& _agent, QTcpSocket *_socket ) :
+    mChannelId(_channelId), mIp(_ip), mAgent(_agent), mSocket(_socket)
 {
     connect( &mTimerStream, SIGNAL(timeout()), this, SLOT(onTimerStream()) );
     mTimerStream.start(10);

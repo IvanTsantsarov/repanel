@@ -17,7 +17,7 @@ QString ProcessStream::describe()
 
 void ProcessStream::onStdoutBin(const QByteArray &data)
 {
-    mChanel->sendStream(data); // trash comment
+    mChanel->sendStream(data);
 }
 
 void ProcessStream::onErrout(const QString &data)

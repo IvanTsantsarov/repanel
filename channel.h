@@ -54,7 +54,7 @@ public:
 
     ProcessStream* stream(){ return mStream; }
 
-    void addClient(Client* c);
+    Client* addClient(Client* c);
     void removeClient(Client* c);
 
     int clientsCount(){ return mClients.count(); }
@@ -91,7 +91,8 @@ public:
     Channel* channel(int id){ return mChannels[id]; }
     Group* group(int id){ return mGroups[id]; }
 
-    bool addClient(int channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket);
+    Client* addClient(int channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket);
+    void removeClient(Client* client);
 };
 
 #endif // CHANNEL_H

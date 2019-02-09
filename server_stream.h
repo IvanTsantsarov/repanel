@@ -8,7 +8,7 @@ class QTcpSocket;
 class QTcpServer;
 class QNetworkSession;
 class ChannelManager;
-
+class Client;
 
 class SocketReader : public QObject
 {
@@ -17,6 +17,7 @@ class SocketReader : public QObject
     QTcpSocket* mSocket = nullptr;
     int mMaxRequestSize = 0;
     ChannelManager* mChannelManager = nullptr;
+    Client* mClient = nullptr;
 
     void abort();
     bool isSocketOk();
@@ -25,12 +26,16 @@ class SocketReader : public QObject
     void setHeader(const QString& key, const QString& value){ mHeaders[key.trimmed()] = value.trimmed(); }
     QString headersToString();
 
+    QString createResponceHeaders();
+
+
 public:
     SocketReader( ChannelManager* manager, QTcpSocket* socket, int maxRequestSize);
 
 
 private slots:
     void readyRead();
+    void onDisconnect();
 };
 
 
