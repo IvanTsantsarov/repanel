@@ -34,6 +34,9 @@ protected:
     virtual void onStdout(const QString& ) { }
     virtual void onStdoutBin(const QByteArray& ) { }
 
+    virtual void onErrout(const QString& ) { }
+    virtual void onErroutBin(const QByteArray& ) { }
+
 protected slots:
     virtual void onRestart();
     virtual void onKill();
@@ -43,5 +46,7 @@ private slots:
     void onReadyReadStdout();
     void onReadyReadError();
 };
+
+
 
 #endif // PROCESS_H

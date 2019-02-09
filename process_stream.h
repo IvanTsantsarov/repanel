@@ -15,6 +15,7 @@ public:
 
 protected:
     void onStdoutBin(const QByteArray& data);
+    void onErrout(const QString& data);
 
 };
 

@@ -29,13 +29,16 @@ void RequestHandlerStream::service(HttpRequest &request, HttpResponse &response)
         response.setHeader("Pragma:", "no-cache");
         response.setHeader("Content-Type", "application/octet-stream");
         response.setHeader("Accept-Ranges:", "bytes");
+        response.setHeader("Transfer-Encoding", "chunked" );
 
         int channelId = request.getPath().replace("/", "").toInt();
 
         QTcpSocket* socket = response.getSocket();
-        mChannelManager->addClient( channelId,
-                                    socket->peerAddress().toString(),
-                                    request.getHeader("Agent-name"),
-                                    socket);
+        if( !mChannelManager->channel(channelId)->clientsCount() ) {
+            mChannelManager->addClient( channelId,
+                                        socket->peerAddress().toString(),
+                                        request.getHeader("User-Agent"),
+                                        socket);
+        }
     }
 }

@@ -15,7 +15,7 @@ Client::~Client()
 
 bool Client::sendStream(const QByteArray &data)
 {
-    if( !mSocket || mSocket->isWritable()) {
+    if( !mSocket || !mSocket->isValid() || !mSocket->isWritable()) {
         mErrorSending = true;
         return false;
     }

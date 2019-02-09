@@ -23,6 +23,7 @@ UnitId::UnitId(int _section, Settings *_settings)
 
     mSettings = _settings;
     mSettings->setSection(QSTR(_section));
+
     mId = mSettings->Int("id");
     mName = mSettings->String("name");
 }
@@ -76,8 +77,8 @@ void Channel::addClient(Client *c)
 
 void Channel::removeClient(Client *c)
 {
-    mClients.removeOne(c);
-    delete c;
+    // mClients.removeOne(c); // trash comment
+    // delete c; // trash comment
 }
 
 void Channel::sendStream(const QByteArray &data)
@@ -125,6 +126,7 @@ void ChannelManager::init(int verbose)
 {
     // Load channels
     int channelsCount = gChannelsConfig.Int("count");
+    gLog.info( QString("Loading %1 channels...").arg(channelsCount) );
     for( int i = 0; i < channelsCount; i ++) {
         Channel* channel = new Channel(i, verbose);
         mChannels[channel->id()] = channel;
@@ -132,6 +134,7 @@ void ChannelManager::init(int verbose)
 
     // Load groups
     int groupsCount = gGroupsConfig.Int("count");
+    gLog.info( QString("Loading %1 groups...").arg(groupsCount) );
     for( int i = 0; i < groupsCount; i ++) {
         Group* group = new Group(i);
         mGroups[group->id()] = group;
