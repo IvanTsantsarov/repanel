@@ -102,7 +102,11 @@ bool OS::runShellCmd(QString cmd, bool isRoot, QString* out, int *exitCode, bool
         QByteArray strErr = process1.readAllStandardError();
         buffer.append(strErr);
 
-        qDebug() << cmd << "\nexit:" << process1.exitCode() << "\nstdout:" << QString::fromUtf8(strOut) << "\nstderr:" << QString::fromUtf8(strErr);
+        QString str;
+        QTextStream ts(&str);
+
+        ts << cmd << "\nexit:" << process1.exitCode() << "\nstdout:" << QString::fromUtf8(strOut) << "\nstderr:" << QString::fromUtf8(strErr);
+        gLog.info(2, str);
 
 		if( out)
             *out = QString::fromUtf8(buffer);
