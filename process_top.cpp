@@ -15,14 +15,13 @@ ProcessTop::ProcessTop(QObject *parent) :
 
 QString ProcessTop::string()
 {
-    return QString("CPU: %1% MEM: %2%").arg(mCPU).arg(mMemFree);
+    return QString("CPU: %1% MEM: %2%").arg(mCPU).arg(mMemUsedPerc);
 }
 
 void ProcessTop::onStdout(const QString &out)
 {
     int start, end;
     QString valueStr;
-    quint64 memAll, memFree;
 
     start = out.indexOf("Cpu");
     if( start < 0) {
@@ -47,13 +46,19 @@ void ProcessTop::onStdout(const QString &out)
     start = out.indexOf(':', start ) + 1;
     end = out.indexOf("total", start) -1;
     valueStr = out.mid(start, end - start).trimmed();
-    QTextStream(&valueStr) >> memAll;
+    QTextStream(&valueStr) >> mMemAll;
 
     // Parce free memory
     start = out.indexOf(',', end + 1) + 1;
     end = out.indexOf("free", start) - 1;
     valueStr = out.mid(start, end - start).trimmed();
-    QTextStream(&valueStr) >> memFree;
+    QTextStream(&valueStr) >> mMemFree;
 
-    mMemFree = INT(100 * memFree / memAll);
+    // Parce free memory
+    start = out.indexOf(',', end + 1) + 1;
+    end = out.indexOf("used", start) - 1;
+    valueStr = out.mid(start, end - start).trimmed();
+    QTextStream(&valueStr) >> mMemUsed;
+
+    mMemUsedPerc = INT(100 * mMemUsed / mMemAll);
 }

@@ -5,7 +5,8 @@
 
 class ProcessTop : public Process
 {
-    int mCPU, mMemFree;
+    quint64 mMemAll, mMemFree, mMemUsed;
+    int mCPU, mMemUsedPerc;
 public:
     ProcessTop(QObject* parent = nullptr);
 
