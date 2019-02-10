@@ -30,6 +30,7 @@ public:
     int Int( const QString& name );
     unsigned int UInt( const QString& name );
     QString String( const QString& name );
+    bool Bool(const QString& name );
 
     void set(const QString& name, const QVariant& value);
     bool isOk(){ return mIsOk; }

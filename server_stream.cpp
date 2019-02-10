@@ -125,7 +125,7 @@ void SocketReader::readyRead()
     QString agent = mHeaders["User-Agent"];
 
     mClient = mChannelManager->addClient( channelId, mSocket->peerAddress().toString(), agent, mSocket);
-    mClient->setBuffered(true);
+    mClient->setBuffered( gStreamsConfig.Bool("buffered") );
     if( !mClient ) {
         gLog.error(1, QString("Cannot add client with channel ID: %1, %2").arg(channelId).arg(path));
         return;

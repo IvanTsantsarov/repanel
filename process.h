@@ -17,7 +17,7 @@ class Process : public QObject
 
 public:
 
-    Process(const QString &cmd, uint restartTimout, QObject *parent = nullptr);
+    Process(const QString &cmd, uint restartTimout, bool isStart, QObject *parent = nullptr);
     void setBinaryStdout(bool is){ mIsBinaryStdout = is; }
     virtual ~Process();
     QProcess* process(){ return mProcess; }

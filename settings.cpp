@@ -74,6 +74,12 @@ QString Settings::String(const QString &name)
     return mSettings->value(path(name)).toString();
 }
 
+bool Settings::Bool(const QString &name)
+{
+    bool value = mSettings->value(path(name)).toBool();
+    return value;
+}
+
 void Settings::set(const QString &name, const QVariant &value)
 {
     mSettings->setValue(path(name), value);

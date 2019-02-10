@@ -31,7 +31,6 @@ void Client::sendSocket(const QByteArray &data)
         gLog.error(0, QString("Client::sendSocket(): Data written (%1) not equal to buffer data (2)").arg(byteWritten).arg(dataSize) );
     }
 
-
     if( mSocket->error() ) {
         gLog.error(0, QString("Client::sendSocket():  %1, %2").arg(mSocket->error()).arg(mSocket->errorString()), COUNTER_CLIENT_SOCKET, mSocket->error() );
     };
@@ -57,6 +56,9 @@ void Client::kick()
 void Client::setBuffered(bool is)
 {
     mIsBuffered = is;
+
+    gLog.info( 1, QString("Client buffer is %1").arg(is? "ON" : "OFF") );
+
     if( is ) {
         connect( &mTimerStream, SIGNAL(timeout()), this, SLOT(onTimerStream()) );
         mTimerStream.start(100);

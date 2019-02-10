@@ -4,7 +4,7 @@
 #include "macros.h"
 
 
-Process::Process(const QString& cmd, uint restartTimout, QObject *parent ):
+Process::Process(const QString& cmd, uint restartTimout, bool isStart, QObject *parent ):
     QObject(parent),
     mCmd(cmd),
     mRestartTimout(restartTimout)
@@ -50,7 +50,9 @@ Process::Process(const QString& cmd, uint restartTimout, QObject *parent ):
 
     gLog.info( 2, QString("Starting %1...").arg(describe()) );
 
-    mProcess->start(cmd);
+    if( isStart ) {
+        mProcess->start(mCmd);
+    }
 }
 
 Process::~Process()

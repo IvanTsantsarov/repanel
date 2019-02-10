@@ -72,13 +72,19 @@ void Manager::printHelp()
     gLog.print( "Usage:repanel [command]", c );
     gLog.print( "Commands:", c );
     gLog.print( "~~~~~~~~~", c );
-    gLog.print( "  conf: Prints initial config file", c );
-    gLog.print( "  exit: Quits programs", c );
-    gLog.print( "  help: Print this help", c );
-    gLog.print( "  pussy: Yet another sweety", c );
-    gLog.print( "  top: Show cpu usage and mem free", c );
-    gLog.print( "  up: Time up", c );
-    gLog.print( "  v [level]: Set verbose level (0..3)", c );
+    gLog.print( " * channel [id]: Prints chanel info if [id] specified, or prints all channels", c );
+    gLog.print( " * client [id]: Prints client info if [id] specified, or prints all channels", c );
+    gLog.print( "   conf [1...4]: Prints config: 1-channels, 2-groups, 3-panel, 4-streams", c );
+    gLog.print( " * edc [id] [0..1]: Enable/disable channel", c );
+    gLog.print( "   exit: Quits programs", c );
+    gLog.print( "   help: Print this help", c );
+    gLog.print( "   pussy: Yet another sweety", c );
+    gLog.print( "   stream [id]: Print stream info", c );
+    gLog.print( "   top: Show cpu usage and mem free", c );
+    gLog.print( "   up: Time up", c );
+    gLog.print( "   verb [0..3]: Set verbose level", c );
+    gLog.print( "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", c );
+    gLog.print( " * - To be announced", c );
 }
 
 #define DAY_IN_SECONDS (60*60*24)
@@ -95,32 +101,44 @@ QString Manager::timeUp()
 
 
 
-void Manager::onCommand(const QString& cmd)
+void Manager::onCommand(const QString& str)
 {
-    if( cmd.isEmpty() ) {
+    if( str.isEmpty() ) {
         return;
     }
 
-    gLog.ctrl(0, cmd);
+    QStringList ls = str.split(" ");
+    QString cmd = ls.first();
+
+    gLog.ctrl(0, QString(">%1").arg(str) );
+    int argCount = ls.count() - 1;
+    QString str1;
+    int int1 = 0;
+
+    if( argCount ) {
+        str1 = ls.at(1);
+        QTextStream(&str1) >> int1;
+    }
 
     if( cmd == "conf" ) {
         gLog.print( gPanelConfig.toString(), Logger::Color::FG_GREEN );
-    } else
-    if( cmd == "exit" ) {
+    } else if( cmd == "exit" ) {
         QCoreApplication* a = static_cast<QCoreApplication*>(parent());
         a->quit();
-    } else
-    if( cmd == "help" ) {
+    } else if( cmd == "help" ) {
         printHelp();
-    } else
-    if( cmd == "pussy" ) {
+    } else if( cmd == "pussy" ) {
         gLog.print(gPussy.get(), Logger::Color::FG_RED_BR);
-    } else
-    if( cmd == "top" ) {
-      gLog.print(mProcessTop->string(), Logger::Color::FG_GREEN);
-    } else
-    if( cmd == "up" ) {
-      gLog.print(timeUp());
+    } else if( cmd == "top" ) {
+        gLog.print(mProcessTop->string(), Logger::Color::FG_GREEN);
+    } else if( cmd == "up" ) {
+        gLog.print(timeUp());
+    } else if( cmd == "verb" ) {
+        if( !argCount ) {
+            gLog.print( QString("Verbose level=%1").arg(gLog.verboseLevel()) );
+        } else {
+            gLog.setVerbose(int1);
+        }
     } else {
         qDebug() << "Unknown command: " << cmd;
     }

@@ -35,11 +35,12 @@ void UnitId::save(int _section)
     mSettings->set("name", mName);
 }
 
+
 //////////////////////////////////////////////////////////////////////
 /// Channel
 //////////////////////////////////////////////////////////////////////
 
-Channel::Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group) :
+Channel::Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool isEnabled) :
     UnitId( _id, _name, &gChannelsConfig )
 {
     mSource = _source;
@@ -47,7 +48,7 @@ Channel::Channel(int _id, QString _name, QString _source, QString _sourceBack, Q
     mCmd = _cmd;
     mGroup = _group;
 
-    mStream = new ProcessStream(mCmd, this);
+    mStream = new ProcessStream(mCmd, this, isEnabled);
 }
 
 Channel::Channel(int _section) :
@@ -58,7 +59,8 @@ Channel::Channel(int _section) :
     mCmd = mSettings->String("cmd");
     mGroup = mSettings->Int("group");
 
-    mStream = new ProcessStream(mCmd, this);
+    bool isEnabled = gChannelsConfig.Bool("enabled");
+    mStream = new ProcessStream(mCmd, this, isEnabled);
 }
 
 void Channel::save(int _section)

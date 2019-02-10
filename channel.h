@@ -24,6 +24,8 @@ public:
     bool isValid(){ return mId >= 0; }
 
     virtual void save(int _section);
+
+    virtual QString toJSon(){ return QString(); } /// TODO
 };
 
 
@@ -42,7 +44,7 @@ class Channel : public UnitId
     QList<Client*> mClients;
 
 public:
-    Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group);
+    Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool isEnabled);
     Channel(int _section);
 
     QString source(){ return mSource; }

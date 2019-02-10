@@ -84,7 +84,7 @@ void Logger::printVerbosed(int verbose, int registrantId, int msgId,
 {
     if( canVerbose(verbose) ) {
         if( counterHit(registrantId, msgId, txt) ) {
-            print(QSTR(registrantId), fg, bk, false);
+            print(QString(",%1 %2").arg(registrantId).arg(msgId), fg, bk, false);
         } else {
             print(txt, fg, bk, true);
         }

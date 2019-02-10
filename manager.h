@@ -34,7 +34,7 @@ public:
 
     void init();
 
-    void onCommand(const QString &cmd);
+    void onCommand(const QString &str);
     void printHelp();
     QString timeUp();
 
