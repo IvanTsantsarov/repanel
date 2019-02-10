@@ -39,7 +39,7 @@ void UnitId::save(int _section)
 /// Channel
 //////////////////////////////////////////////////////////////////////
 
-Channel::Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, int _verbose) :
+Channel::Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group) :
     UnitId( _id, _name, &gChannelsConfig )
 {
     mSource = _source;
@@ -47,10 +47,10 @@ Channel::Channel(int _id, QString _name, QString _source, QString _sourceBack, Q
     mCmd = _cmd;
     mGroup = _group;
 
-    mStream = new ProcessStream(mCmd, this, _verbose);
+    mStream = new ProcessStream(mCmd, this);
 }
 
-Channel::Channel(int _section, int _verbose) :
+Channel::Channel(int _section) :
     UnitId(_section, &gChannelsConfig)
 {
     mSource = mSettings->String("src");
@@ -58,7 +58,7 @@ Channel::Channel(int _section, int _verbose) :
     mCmd = mSettings->String("cmd");
     mGroup = mSettings->Int("group");
 
-    mStream = new ProcessStream(mCmd, this, _verbose);
+    mStream = new ProcessStream(mCmd, this);
 }
 
 void Channel::save(int _section)
@@ -120,42 +120,36 @@ void Group::save(int _section)
 /// Channel Manager
 //////////////////////////////////////////////////////////////////////
 
-void ChannelManager::init(int verbose)
+void ChannelManager::init()
 {
     // Load channels
     int channelsCount = gChannelsConfig.Int("count");
-    gLog.info( QString("Loading %1 channels...").arg(channelsCount) );
+    gLog.info(0, QString("Loading %1 channels...").arg(channelsCount) );
     for( int i = 0; i < channelsCount; i ++) {
-        Channel* channel = new Channel(i, verbose);
+        Channel* channel = new Channel(i);
         mChannels[channel->id()] = channel;
     }
 
     // Load groups
     int groupsCount = gGroupsConfig.Int("count");
-    gLog.info( QString("Loading %1 groups...").arg(groupsCount) );
+    gLog.info(0, QString("Loading %1 groups...").arg(groupsCount) );
     for( int i = 0; i < groupsCount; i ++) {
         Group* group = new Group(i);
         mGroups[group->id()] = group;
     }
 }
 
-void ChannelManager::setVerbose(int verbose)
-{
-    foreach( Channel* c, mChannels ) {
-        c->stream()->setVerbose(verbose);
-    }
-}
 
 Client* ChannelManager::addClient(int channelId, const QString &_ip, const QString &_agent, QTcpSocket *_socket)
 {
     Channel* ch = channel(channelId);
 
     if( !ch ) {
-        gLog.error( QString("ChannelManager::addClient(): Channel with id=%1 not found").arg(channelId) );
+        gLog.error(0, QString("ChannelManager::addClient(): Channel with id=%1 not found").arg(channelId) );
         return nullptr;
     }
 
-    gLog.info( QString("Adding client (%1, %2) to channel %3")
+    gLog.info(1, QString("Adding client (%1, %2) to channel %3")
                .arg(_ip).arg(_agent).arg(channelId));
 
     return ch->addClient( new Client(channelId, _ip, _agent, _socket ) );

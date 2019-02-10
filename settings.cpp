@@ -27,7 +27,7 @@ void Settings::init(const QString& name, bool restoreFromResouces)
         QFile fileResourceIni( QString(":/res/%1").arg(name) );
 
         if( !fileResourceIni.exists() ) {
-            gLog.warning(QString("Settings (config) file not exists in settings: %1").arg(fileResourceIni.fileName()));
+            gLog.warning(0, QString("Settings (config) file not exists in settings: %1").arg(fileResourceIni.fileName()));
         }
 
     #ifdef QT_DEBUG
@@ -42,7 +42,7 @@ void Settings::init(const QString& name, bool restoreFromResouces)
 
         QFile file(name);
         if( !file.exists() ) {
-            gLog.warning(QString("Settings (config) file not exists: %1").arg(file.fileName()));
+            gLog.warning(0, QString("Settings (config) file not exists: %1").arg(file.fileName()));
         }
     }
 
@@ -53,7 +53,7 @@ int Settings::Int(const QString &name)
 {
     int value = mSettings->value(path(name)).toInt(&mIsOk);
     if( !mIsOk) {
-        gLog.error(QString("Settings: %1, get int value: %2"));
+        gLog.error(0, QString("Settings: %1, get int value: %2"));
     }
     return value;
 }
@@ -62,7 +62,7 @@ unsigned int Settings::UInt(const QString &name)
 {
     unsigned int value = mSettings->value(path(name)).toUInt(&mIsOk);
     if( !mIsOk) {
-        gLog.error(QString("Settings: %1, get uint value: %2"));
+        gLog.error(0, QString("Settings: %1, get uint value: %2"));
     }
     return value;
 }

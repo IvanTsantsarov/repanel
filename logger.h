@@ -5,7 +5,7 @@
 #include <QMap>
 
 
-#define CLIENT_MSG_COUNTER 1
+#define COUNTER_CLIENT_SOCKET 1
 
 
 class QFile;
@@ -31,7 +31,19 @@ class Logger
 
     QFile* mFile = nullptr;
 
-    QMap<int, QMap<int, int>> mCounter;
+    struct CounterDesc
+    {
+        int mCount = 0;
+        QString mLastMsg;
+    };
+
+    typedef QMap<int, CounterDesc> CounterEntry;
+    typedef QMap<int, CounterEntry> CounterType;
+    CounterType mCounter;
+
+    QMap<int, QString> mCounterNames;
+
+    int mVerbose = 0;
 
 public:
     enum struct Color {
@@ -85,15 +97,20 @@ public:
 
     void print(const QString& txt, Logger::Color fg = Color::FG_DEFAULT, Logger::Color bk = Color::BG_DEFAULT);
 
-    bool error(const QString& txt, int errorCounter = -1, int errorNum = -1);
-    void warning(const QString& txt);
-    void info(const QString& txt);
-    void debug(const QString& txt);
-    void ctrl(const QString& txt);
+    void setVerbose(int verbose){ mVerbose = verbose; }
+    int verbose(){ return mVerbose;}
 
-    void registerCounter(int id);
-    bool isRegistered(int id);
-    bool reg(int id, int msgId);
+    bool error(int verbose, const QString& txt, int errorCounter = -1, int errorNum = -1);
+    void warning(int verbose, const QString& txt);
+    void info(int verbose, const QString& txt);
+    void debug(int verbose, const QString& txt);
+    void ctrl(int verbose, const QString& txt);
+
+    void counterRegister(int id, const QString &name);
+    bool counterHasRegistration(int id);
+    bool counterHit(int id, int msgId, const QString &msg);
+    QString counterPrintAll();
+    QString counterPrintKey(int key);
 };
 
 extern Logger gLog;

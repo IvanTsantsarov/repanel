@@ -23,7 +23,7 @@ void ServerStream::listen()
     int port = gStreamsConfig.Int("port");
     mMaxRequestSize = gStreamsConfig.Int("maxRequestSize");
 
-    gLog.info( QString("Stream server listening on %1:%2 ").arg(ip).arg(port) );
+    gLog.info(0, QString("Stream server listening on %1:%2 ").arg(ip).arg(port) );
 
     QHostAddress address;
     if( ip.isEmpty() ) {
@@ -44,15 +44,15 @@ void ServerStream::onNewConnection()
     socket->setSocketOption(QAbstractSocket::MulticastLoopbackOption, 0);
     Tools::printSocketOptions(socket);
 
-    gLog.info( QString("New connection from %1 ").arg(socket->peerAddress().toString()) );
-    gLog.info( Tools::printSocketOptions(socket) );
+    gLog.info(1, QString("New connection from %1 ").arg(socket->peerAddress().toString()) );
+    gLog.info(2, Tools::printSocketOptions(socket) );
     new SocketReader(mChannelManager, socket, mMaxRequestSize);
 }
 
 
 void SocketReader::abort()
 {
-    gLog.info("Socket closed");
+    gLog.info(2, QString("Client on channel %1 socket closed").arg(mClient ? mClient->channelId() : -1 ));
 
     if( mSocket && mSocket->isOpen() ) {
         mSocket->close();
@@ -78,7 +78,7 @@ SocketReader::SocketReader(ChannelManager *manager, QTcpSocket *socket, int maxR
 
 void SocketReader::onDisconnect()
 {
-    gLog.info( QString("Disconnected from channel %1").arg(mClient->channelId()) );
+    gLog.info(1, QString("Disconnected from channel %1").arg(mClient->channelId()) );
     mChannelManager->removeClient(mClient);
 
     mSocket->deleteLater();
@@ -94,7 +94,7 @@ void SocketReader::readyRead()
     // disconnect( this, SLOT(readyRead()) );
 
     if( mSocket->bytesAvailable() > mMaxRequestSize ) {
-        gLog.error("Wrong request size.");
+        gLog.error(2, "Http: Wrong request size.");
         abort();
         return;
     }
@@ -102,14 +102,14 @@ void SocketReader::readyRead()
     QString line = QString::fromUtf8( mSocket->readLine(mMaxRequestSize) );
 
     if( line.left(3) != "GET") {
-        gLog.error("Missing GET.");
+        gLog.error(2, "Http: Missing GET.");
         abort();
         return;
     }
 
     int index = line.indexOf("HTTP", Qt::CaseInsensitive);
     if( index < 0) {
-        gLog.error("Missing HTTP.");
+        gLog.error(2, "Http: Missing HTTP.");
         abort();
     }
 
@@ -126,12 +126,13 @@ void SocketReader::readyRead()
     QString agent = mHeaders["User-Agent"];
 
     mClient = mChannelManager->addClient( channelId, mSocket->peerAddress().toString(), agent, mSocket);
+    // mClient->setBuffered(true);
     if( !mClient ) {
-        gLog.error(QString("Cannot add client with channel ID: %1, %2").arg(channelId).arg(path));
+        gLog.error(1, QString("Cannot add client with channel ID: %1, %2").arg(channelId).arg(path));
         return;
     }
 
-    gLog.info("Client added. Responding...");
+    gLog.info(1, "Client added. Responding...");
 
     QString responce = createResponceHeaders();
     mSocket->write(responce.toUtf8());

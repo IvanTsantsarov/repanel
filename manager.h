@@ -28,8 +28,6 @@ class Manager : public QObject
 
     QTimer mTimerUpdate;
 
-    int mVerbose = 0;
-
 public:
     explicit Manager(QObject *parent = nullptr);
     ~Manager();
@@ -39,9 +37,6 @@ public:
     void onCommand(const QString &cmd);
     void printHelp();
     QString timeUp();
-
-    int verbose(){ return mVerbose;}
-    void setVerbose(int v);
 
 signals:
 

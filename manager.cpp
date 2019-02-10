@@ -52,8 +52,6 @@ Manager::~Manager()
 
 void Manager::init()
 {
-    mVerbose = gPanelConfig.Int("verbose");
-
     QFile f(":/res/logo.txt");
     f.open(QIODevice::ReadOnly);
     gLog.print( QString::fromUtf8(f.readAll()), Logger::Color::FG_YELLOW );
@@ -61,7 +59,7 @@ void Manager::init()
 
     f.close();
 
-    mChannelManager->init(mVerbose);
+    mChannelManager->init();
 
     mServerPanel->listen();
     mServerStream->listen();
@@ -95,11 +93,6 @@ QString Manager::timeUp()
             .arg(days).arg(t.hour()).arg(t.minute()).arg(t.second());
 }
 
-void Manager::setVerbose(int v)
-{
-    mVerbose = v;
-    mChannelManager->setVerbose(mVerbose);
-}
 
 
 void Manager::onCommand(const QString& cmd)
@@ -108,7 +101,7 @@ void Manager::onCommand(const QString& cmd)
         return;
     }
 
-    gLog.ctrl(cmd);
+    gLog.ctrl(0, cmd);
 
     if( cmd == "conf" ) {
         gLog.print( gPanelConfig.toString(), Logger::Color::FG_GREEN );

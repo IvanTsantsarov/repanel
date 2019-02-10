@@ -42,8 +42,8 @@ class Channel : public UnitId
     QList<Client*> mClients;
 
 public:
-    Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, int _verbose);
-    Channel(int _section, int _verbose);
+    Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group);
+    Channel(int _section);
 
     QString source(){ return mSource; }
     QString sourceBk(){ return mSourceBack; }
@@ -85,8 +85,7 @@ class ChannelManager
     QMap<int, Group*> mGroups;
 
 public:
-    void init(int verbose);
-    void setVerbose(int verbose);
+    void init();
 
     Channel* channel(int id){ return mChannels[id]; }
     Group* group(int id){ return mGroups[id]; }

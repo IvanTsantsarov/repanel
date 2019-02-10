@@ -63,7 +63,7 @@ bool OS::runShellCmd(QString cmd, bool isRoot, QString* out, int *exitCode, bool
 
         if(!process1.waitForStarted())
         {
-            gLog.error(QString("Process %1 waitForStarted() returns false!").arg(cmd));
+            gLog.error(1, QString("Process %1 waitForStarted() returns false!").arg(cmd));
 			return false;
         }
 
@@ -79,7 +79,7 @@ bool OS::runShellCmd(QString cmd, bool isRoot, QString* out, int *exitCode, bool
             *out = QString::fromUtf8(buffer);
 
         if( !retval)
-            gLog.error(QString("Process %1 waitForFinished() error: %2!").arg(cmd).arg(process1.errorString()));
+            gLog.error(1, QString("Process %1 waitForFinished() error: %2!").arg(cmd).arg(process1.errorString()));
 
         if( exitCode )
             *exitCode = process1.exitCode();
@@ -110,7 +110,7 @@ bool OS::runShellCmd(QString cmd, bool isRoot, QString* out, int *exitCode, bool
 
 	if( !retval )
 	{
-        gLog.error( QString("%1:%2").arg(cmd).arg(process2.errorString()));
+        gLog.error(1, QString("%1:%2").arg(cmd).arg(process2.errorString()));
 		return false;
 	}
 

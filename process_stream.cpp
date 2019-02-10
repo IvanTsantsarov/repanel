@@ -2,8 +2,8 @@
 #include "channel.h"
 #include "process_stream.h"
 
-ProcessStream::ProcessStream(const QString &terminalCmd, Channel *channel, int verbose) :
-    Process(terminalCmd, 2000, verbose),
+ProcessStream::ProcessStream(const QString &terminalCmd, Channel *channel) :
+    Process(terminalCmd, 2000),
     mChanel(channel)
 {
     Q_ASSERT(channel);

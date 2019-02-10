@@ -9,7 +9,7 @@ class ProcessStream : public Process
 {
     Channel* mChanel;
 public:
-    ProcessStream(const QString& terminalCmd, Channel* channel, int verbose);
+    ProcessStream(const QString& terminalCmd, Channel* channel);
     QString describe();
     Channel* channel(){ return mChanel; }
 

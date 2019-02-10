@@ -21,12 +21,16 @@ class Client : public QObject
     bool mIsData = false;
     QTimer mTimerStream;
     void sendSocket(const QByteArray& data);
+
+    bool mIsBuffered = false;
+
 public:
     Client(int _channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket);
     ~Client();
 
     int channelId(){ return mChannelId; }
     void sendStream(const QByteArray& data);
+    void setBuffered(bool is);
     void kick();
 
 private slots:

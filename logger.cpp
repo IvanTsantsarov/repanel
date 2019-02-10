@@ -53,6 +53,10 @@ Logger::Logger()
 Logger::~Logger()
 {
     mFile->close();
+
+    print("Messages counter:");
+    print("~~~~~~~~~~~~~~~~~");
+    print( counterPrintAll() );
 }
 
 void Logger::print(const QString& txt, Logger::Color fg, Logger::Color bk)
@@ -63,60 +67,99 @@ void Logger::print(const QString& txt, Logger::Color fg, Logger::Color bk)
     QTextStream(stdout) << all;
 }
 
-
-bool Logger::error(const QString& txt, int countId, int msgId)
+bool Logger::error(int verbose, const QString& txt, int countId, int msgId)
 {
     appendToFile(txt, Type::ERRO);
 
-    if( (countId >= 0) && !reg(countId, countId) ) {
+    if( (countId >= 0) && !counterHit(countId, countId, txt) ) {
         print(txt, Color::FG_RED);
     }
 
     return false;
 }
 
-void Logger::warning(const QString& txt)
+void Logger::warning(int verbose, const QString& txt)
 {
     appendToFile(txt, Type::WARN);
     print(txt, Color::FG_YELLOW);
 }
 
-void Logger::info(const QString& txt)
+void Logger::info(int verbose, const QString& txt)
 {
     appendToFile(txt, Type::INFO);
-    print(txt, Color::FG_GREEN);
-}
 
-void Logger::debug(const QString &txt)
-{
-    appendToFile(txt, Type::DEBG);
-    print(txt, Color::FG_MAGENTA);
-}
-
-void Logger::ctrl(const QString &txt)
-{
-    appendToFile(txt, Type::CTRL);
-    print(txt, Color::FG_CYAN);
-}
-
-void Logger::registerCounter(int id)
-{
-    if( !isRegistered(id) ) {
-        QMap<int, int> map;
-        mCounter[id] = map;
+    if( verbose >= mVerbose) {
+        print(txt, Color::FG_GREEN);
     }
 }
 
-bool Logger::isRegistered(int id)
+void Logger::debug(int verbose, const QString &txt)
+{
+    appendToFile(txt, Type::DEBG);
+
+    if( verbose >= mVerbose) {
+        print(txt, Color::FG_MAGENTA);
+    }
+}
+
+void Logger::ctrl(int verbose, const QString &txt)
+{
+    appendToFile(txt, Type::CTRL);
+
+    if( verbose >= mVerbose) {
+        print(txt, Color::FG_CYAN);
+    }
+}
+
+void Logger::counterRegister(int id, const QString& name)
+{
+    if( !counterHasRegistration(id) ) {
+        CounterEntry map;
+        mCounter[id] = map;
+        mCounterNames[id] = name;
+    }
+}
+
+bool Logger::counterHasRegistration(int id)
 {
     return mCounter.find(id) != mCounter.end();
 }
 
-bool Logger::reg(int id, int msgId)
+bool Logger::counterHit(int id, int msgId, const QString& msg)
 {
-    Q_ASSERT(isRegistered(id));
-    mCounter[id][msgId] ++;
-    return mCounter[id][msgId] > 1;
+    Q_ASSERT(counterHasRegistration(id));
+    CounterDesc& desc = mCounter[id][msgId];
+    desc.mCount ++;
+    desc.mLastMsg = msg;
+    return desc.mCount > 1;
+}
+
+QString Logger::counterPrintAll()
+{
+    QString result;
+    QTextStream ts(&result);
+
+    QList<int> keys = mCounter.keys();
+    foreach( int key, keys ) {
+        ts << mCounterNames[key] << "\n";
+        counterPrintKey(key);
+    }
+
+    return result;
+}
+
+QString Logger::counterPrintKey(int key)
+{
+    QString result;
+    QTextStream ts(&result);
+
+    CounterEntry& entry = mCounter[key];
+    QList<int> keysDesc = entry.keys();
+    foreach( int keyDesc , keysDesc ) {
+        CounterDesc& desc = entry[key];
+        ts << "  " << keyDesc << "(" << desc.mCount << ") : "<< desc.mLastMsg << "\n";
+    }
+
 }
 
 

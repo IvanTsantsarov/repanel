@@ -4,11 +4,10 @@
 #include "macros.h"
 
 
-Process::Process(const QString& cmd, uint restartTimout, int verbose, QObject *parent ):
+Process::Process(const QString& cmd, uint restartTimout, QObject *parent ):
     QObject(parent),
     mCmd(cmd),
-    mRestartTimout(restartTimout),
-    mVerbose(verbose)
+    mRestartTimout(restartTimout)
 {
     mProcess = new QProcess();
 
@@ -18,12 +17,12 @@ Process::Process(const QString& cmd, uint restartTimout, int verbose, QObject *p
     connect(mProcess, static_cast<void(QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),
             [=](int exitCode, QProcess::ExitStatus exitStatus){
 
-        if( mVerbose > 2 ) {
-            gLog.info(QString("%1 finished with code %3 and status %4")
-                      .arg(describe())
-                      .arg(exitCode)
-                      .arg(exitStatus) );
-        }
+
+        gLog.info(2, QString("%1 finished with code %3 and status %4")
+                  .arg(describe())
+                  .arg(exitCode)
+                  .arg(exitStatus) );
+
 
         if( mRestartTimout ) {
             QTimer::singleShot(INT(mRestartTimout), this, SLOT(onRestart()));
@@ -42,18 +41,14 @@ Process::Process(const QString& cmd, uint restartTimout, int verbose, QObject *p
         case QProcess::ReadError: errorString = "Read error"; break;
         case QProcess::UnknownError: errorString = "Unknown error"; break;
         }
+        gLog.error(0, QString("%1 error %2:%3")
+                   .arg(describe())
+                   .arg(errorCode)
+                   .arg(errorString) );
 
-        if( mVerbose ) {
-            gLog.error(QString("%1 error %2:%3")
-                       .arg(describe())
-                       .arg(errorCode)
-                       .arg(errorString) );
-        }
     });
 
-    if( mVerbose > 2 ) {
-        gLog.info( QString("Starting %1...").arg(describe()) );
-    }
+    gLog.info( 2, QString("Starting %1...").arg(describe()) );
 
     mProcess->start(cmd);
 }
@@ -63,15 +58,15 @@ Process::~Process()
     if( isAlive() ) {
 
         if( mRestartTimout ) {
-            if( mVerbose ) {
-                gLog.info( QString("Waiting for %1 to finish job...").arg(describe()) );
-            }
+
+            gLog.info(0, QString("Waiting for %1 to finish job...").arg(describe()) );
+
             mRestartTimout = 0;
             mProcess->waitForFinished(2000);
             if( isAlive() ) {
-                if( mVerbose ) {
-                    gLog.info( QString("Process %1 not finished. Terminating...").arg(describe()) );
-                }
+
+                gLog.info(0, QString("Process %1 not finished. Terminating...").arg(describe()) );
+
                 terminate(true, 3000);
                 mProcess->waitForFinished(4000);
             }
@@ -90,9 +85,7 @@ void Process::terminate(bool noRestart, uint timeoutToKill)
         mRestartTimout = 0;
     }
 
-    if( mVerbose ) {
-        gLog.info( QString("Terminating %1...").arg(describe()) );
-    }
+    gLog.info(0, QString("Terminating %1...").arg(describe()) );
 
     mProcess->terminate();
 
@@ -114,9 +107,9 @@ QString Process::describe()
 
 void Process::onRestart()
 {
-    if( mVerbose > 1 ) {
-        gLog.info( QString("Restarting %1...").arg(describe()) );
-    }
+
+    gLog.info( 2, QString("Restarting %1...").arg(describe()) );
+
 
     mProcess->start(mCmd);
 }
@@ -124,11 +117,7 @@ void Process::onRestart()
 void Process::onKill()
 {
     if( isAlive() ) {
-
-        if( mVerbose ) {
-            gLog.warning( QString("%1 not terminated for %2 msec. Trying to kill...").arg(describe()).arg(mTimeToKill));
-        }
-
+        gLog.warning(1, QString("%1 not terminated for %2 msec. Trying to kill...").arg(describe()).arg(mTimeToKill));
         mProcess->kill();
         QTimer::singleShot(INT(mTimeToKill), this, SLOT(onUndead()));
     }
@@ -136,11 +125,11 @@ void Process::onKill()
 
 void Process::onUndead()
 {
-    if( mVerbose ) {
-        gLog.error( QString("%1 can't die for timeout of %3 msec")
-                    .arg(describe())
-                    .arg(mTimeToKill) );
-    }
+
+    gLog.error(1, QString("%1 can't die for timeout of %3 msec")
+               .arg(describe())
+               .arg(mTimeToKill) );
+
 }
 
 void Process::onReadyReadStdout()
@@ -155,11 +144,7 @@ void Process::onReadyReadStdout()
 void Process::onReadyReadError()
 {
     QString str = QString::fromUtf8(mProcess->readAllStandardError());
-
-    if( mVerbose > 1 ) {
-        gLog.error(str);
-    }
-
+    gLog.error(1, str);
     onErrout(str);
 }
 
