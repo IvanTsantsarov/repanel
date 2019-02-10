@@ -59,42 +59,56 @@ Logger::~Logger()
     print( counterPrintAll() );
 }
 
-void Logger::print(const QString& txt, Logger::Color fg, Logger::Color bk)
+void Logger::print(const QString& txt, Logger::Color fg, Logger::Color bk, bool isNewLine)
 {
+
     // 033 is in octal!!!
-    QString colorString = QString("\033[%1;%2m").arg(INT(fg)).arg(INT(bk));
-    QString all = mIsColor ? QString("%1%2\n\033[%3m").arg(colorString).arg(txt).arg(INT(Color::FG_DEFAULT)) : txt;
+    QString colorString = QString("%1\033[%2;%3m")
+            .arg(!mIsLastNewLine && isNewLine ? "\n" : "")
+            .arg(INT(fg))
+            .arg(INT(bk));
+
+    QString all = mIsColor ? QString("%1%2%3\033[%4m")
+                             .arg(colorString).arg(txt)
+                             .arg(isNewLine ? "\n" : "")
+                             .arg(INT(Color::FG_DEFAULT))
+                           :
+                             QString("%1%2").arg(txt).arg(isNewLine ? "\n" : "");
+
+    mIsLastNewLine = isNewLine;
     QTextStream(stdout) << all;
 }
+
+void Logger::printVerbosed(int verbose, int registrantId, int msgId,
+                           const QString& txt, Logger::Color fg, Logger::Color bk)
+{
+    if( canVerbose(verbose) ) {
+        if( counterHit(registrantId, msgId, txt) ) {
+            print(QSTR(registrantId), fg, bk, false);
+        } else {
+            print(txt, fg, bk, true);
+        }
+    }
+}
+
 
 bool Logger::error(int verbose, const QString& txt, int registrantId, int msgId)
 {
     appendToFile(txt, Type::ERRO);
-
-
-        if( canVerbose(verbose) && (registrantId >= 0) && !counterHit(registrantId, msgId, txt) ) {
-            print(txt, Color::FG_RED);
-        }
-
+    printVerbosed(verbose, registrantId, msgId, txt, Color::FG_RED_BR, Color::BG_DEFAULT );
     return false;
 }
 
-void Logger::warning(int verbose, const QString& txt)
+void Logger::warning(int verbose, const QString& txt, int registrantId, int msgId)
 {
     appendToFile(txt, Type::WARN);
-
-    if( canVerbose(verbose) ) {
-        print(txt, Color::FG_YELLOW);
-    }
+    printVerbosed(verbose, registrantId, msgId, txt, Color::FG_YELLOW, Color::BG_DEFAULT );
 }
 
-void Logger::info(int verbose, const QString& txt)
+void Logger::info(int verbose, const QString& txt, int registrantId, int msgId)
 {
     appendToFile(txt, Type::INFO);
-
-    if( canVerbose(verbose) ) {
-        print(txt, Color::FG_GREEN);
-    }
+    printVerbosed(verbose, registrantId, msgId, txt, Color::FG_GREEN, Color::BG_DEFAULT );
 }
 
 void Logger::debug(int verbose, const QString &txt)
@@ -131,6 +145,11 @@ bool Logger::counterHasRegistration(int id)
 
 bool Logger::counterHit(int id, int msgId, const QString& msg)
 {
+    if( id < 0 ) {
+        // not verbosed msg
+        return false;
+    }
+
     Q_ASSERT(counterHasRegistration(id));
     CounterDesc& desc = mCounter[id][msgId];
     desc.mCount ++;
@@ -146,11 +165,11 @@ QString Logger::counterPrintAll()
     QList<int> keys = mCounter.keys();
 
     if( !keys.count() ) {
-        ts << "  No registrants.";
+        ts << "  No registrants/messages.";
     } else {
         foreach( int key, keys ) {
-            ts << mCounterNames[key] << "\n";
-            counterPrintKey(key);
+            ts << mCounterNames[key] << "=>\n"
+               << counterPrintKey(key);
         }
     }
 
@@ -169,7 +188,7 @@ QString Logger::counterPrintKey(int key)
     } else {
         foreach( int key, keys ) {
             CounterDesc& desc = entry[key];
-            ts << "  " << key << "(" << desc.mCount << ") : "<< desc.mLastMsg << "\n";
+            ts << "  " << desc.mCount << " (" << key << ") : "<< "\"" << desc.mLastMsg << "\"\n";
         }
     }
 

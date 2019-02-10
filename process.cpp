@@ -107,10 +107,7 @@ QString Process::describe()
 
 void Process::onRestart()
 {
-
     gLog.info( 2, QString("Restarting %1...").arg(describe()) );
-
-
     mProcess->start(mCmd);
 }
 
@@ -144,7 +141,7 @@ void Process::onReadyReadStdout()
 void Process::onReadyReadError()
 {
     QString str = QString::fromUtf8(mProcess->readAllStandardError());
-    gLog.error(1, str);
+    gLog.error(3, str);
     onErrout(str);
 }
 

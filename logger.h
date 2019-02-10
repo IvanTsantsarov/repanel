@@ -46,6 +46,8 @@ class Logger
     //
     int mVerbose = 0;
 
+    bool mIsLastNewLine = false;
+
 public:
     enum struct Color {
 
@@ -89,22 +91,30 @@ public:
 
         };
 
-
+public:
 
 	Logger();
     ~Logger();
 
     void enableColor(bool is){ mIsColor = is; }
 
-    void print(const QString& txt, Logger::Color fg = Color::FG_DEFAULT, Logger::Color bk = Color::BG_DEFAULT);
+    void print(const QString& txt,
+               Logger::Color fg = Color::FG_DEFAULT,
+               Logger::Color bk = Color::BG_DEFAULT,
+               bool isNewLine = true);
+
+    void printVerbosed(int verbose, int registrantId, int msgId,
+                       const QString& txt,
+                       Logger::Color fg = Color::FG_DEFAULT,
+                       Logger::Color bk = Color::BG_DEFAULT);
 
     void setVerbose(int verbose);
     int verboseLevel(){ return mVerbose;}
     bool canVerbose(int verbose){ return verbose <= mVerbose; }
 
     bool error(int verbose, const QString& txt, int registrantId = -1, int msgId = -1);
-    void warning(int verbose, const QString& txt);
-    void info(int verbose, const QString& txt);
+    void warning(int verbose, const QString& txt, int registrantId = -1, int msgId = -1);
+    void info(int verbose, const QString& txt, int registrantId = -1, int msgId = -1);
     void debug(int verbose, const QString& txt);
     void ctrl(int verbose, const QString& txt);
 

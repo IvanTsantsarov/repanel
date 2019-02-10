@@ -23,8 +23,6 @@ void ServerStream::listen()
     int port = gStreamsConfig.Int("port");
     mMaxRequestSize = gStreamsConfig.Int("maxRequestSize");
 
-    gLog.info(0, QString("Stream server listening on %1:%2 ").arg(ip).arg(port) );
-
     QHostAddress address;
     if( ip.isEmpty() ) {
         address = QHostAddress::Any;
@@ -32,6 +30,7 @@ void ServerStream::listen()
         address = QHostAddress(ip);
     }
 
+    gLog.info(0, QString("Stream server listening on ip: %1:%2").arg(address.toString()).arg(port) );
     mServer->listen( address, static_cast<quint16>(port) );
 }
 
@@ -126,7 +125,7 @@ void SocketReader::readyRead()
     QString agent = mHeaders["User-Agent"];
 
     mClient = mChannelManager->addClient( channelId, mSocket->peerAddress().toString(), agent, mSocket);
-    // mClient->setBuffered(true);
+    mClient->setBuffered(true);
     if( !mClient ) {
         gLog.error(1, QString("Cannot add client with channel ID: %1, %2").arg(channelId).arg(path));
         return;
