@@ -43,6 +43,7 @@ class Logger
 
     QMap<int, QString> mCounterNames;
 
+    //
     int mVerbose = 0;
 
 public:
@@ -97,10 +98,11 @@ public:
 
     void print(const QString& txt, Logger::Color fg = Color::FG_DEFAULT, Logger::Color bk = Color::BG_DEFAULT);
 
-    void setVerbose(int verbose){ mVerbose = verbose; }
-    int verbose(){ return mVerbose;}
+    void setVerbose(int verbose);
+    int verboseLevel(){ return mVerbose;}
+    bool canVerbose(int verbose){ return verbose <= mVerbose; }
 
-    bool error(int verbose, const QString& txt, int errorCounter = -1, int errorNum = -1);
+    bool error(int verbose, const QString& txt, int registrantId = -1, int msgId = -1);
     void warning(int verbose, const QString& txt);
     void info(int verbose, const QString& txt);
     void debug(int verbose, const QString& txt);
@@ -112,6 +114,8 @@ public:
     QString counterPrintAll();
     QString counterPrintKey(int key);
 };
+
+
 
 extern Logger gLog;
 

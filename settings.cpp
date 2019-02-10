@@ -52,6 +52,7 @@ void Settings::init(const QString& name, bool restoreFromResouces)
 int Settings::Int(const QString &name)
 {
     int value = mSettings->value(path(name)).toInt(&mIsOk);
+
     if( !mIsOk) {
         gLog.error(0, QString("Settings: %1, get int value: %2"));
     }

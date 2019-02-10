@@ -14,7 +14,6 @@ void Client::sendSocket(const QByteArray &data)
     }
 
     mSocket->write(data);
-    // mErrorSending = mSocket->write(data) != data.size();
     //mSocket->flush();
 
     if( mSocket->error() ) {

@@ -67,13 +67,14 @@ void Logger::print(const QString& txt, Logger::Color fg, Logger::Color bk)
     QTextStream(stdout) << all;
 }
 
-bool Logger::error(int verbose, const QString& txt, int countId, int msgId)
+bool Logger::error(int verbose, const QString& txt, int registrantId, int msgId)
 {
     appendToFile(txt, Type::ERRO);
 
-    if( (countId >= 0) && !counterHit(countId, countId, txt) ) {
-        print(txt, Color::FG_RED);
-    }
+
+        if( canVerbose(verbose) && (registrantId >= 0) && !counterHit(registrantId, msgId, txt) ) {
+            print(txt, Color::FG_RED);
+        }
 
     return false;
 }
@@ -81,14 +82,17 @@ bool Logger::error(int verbose, const QString& txt, int countId, int msgId)
 void Logger::warning(int verbose, const QString& txt)
 {
     appendToFile(txt, Type::WARN);
-    print(txt, Color::FG_YELLOW);
+
+    if( canVerbose(verbose) ) {
+        print(txt, Color::FG_YELLOW);
+    }
 }
 
 void Logger::info(int verbose, const QString& txt)
 {
     appendToFile(txt, Type::INFO);
 
-    if( verbose >= mVerbose) {
+    if( canVerbose(verbose) ) {
         print(txt, Color::FG_GREEN);
     }
 }
@@ -97,7 +101,7 @@ void Logger::debug(int verbose, const QString &txt)
 {
     appendToFile(txt, Type::DEBG);
 
-    if( verbose >= mVerbose) {
+    if( canVerbose(verbose) ) {
         print(txt, Color::FG_MAGENTA);
     }
 }
@@ -106,7 +110,7 @@ void Logger::ctrl(int verbose, const QString &txt)
 {
     appendToFile(txt, Type::CTRL);
 
-    if( verbose >= mVerbose) {
+    if( canVerbose(verbose) ) {
         print(txt, Color::FG_CYAN);
     }
 }
@@ -140,9 +144,14 @@ QString Logger::counterPrintAll()
     QTextStream ts(&result);
 
     QList<int> keys = mCounter.keys();
-    foreach( int key, keys ) {
-        ts << mCounterNames[key] << "\n";
-        counterPrintKey(key);
+
+    if( !keys.count() ) {
+        ts << "  No registrants.";
+    } else {
+        foreach( int key, keys ) {
+            ts << mCounterNames[key] << "\n";
+            counterPrintKey(key);
+        }
     }
 
     return result;
@@ -154,13 +163,22 @@ QString Logger::counterPrintKey(int key)
     QTextStream ts(&result);
 
     CounterEntry& entry = mCounter[key];
-    QList<int> keysDesc = entry.keys();
-    foreach( int keyDesc , keysDesc ) {
-        CounterDesc& desc = entry[key];
-        ts << "  " << keyDesc << "(" << desc.mCount << ") : "<< desc.mLastMsg << "\n";
+    QList<int> keys = entry.keys();
+    if( !keys.count() ) {
+        ts << "  No messages.";
+    } else {
+        foreach( int key, keys ) {
+            CounterDesc& desc = entry[key];
+            ts << "  " << key << "(" << desc.mCount << ") : "<< desc.mLastMsg << "\n";
+        }
     }
 
+    return result;
 }
 
 
-
+void Logger::setVerbose(int verbose)
+{
+    mVerbose = verbose;
+    gLog.print( QString("Verbose level:%1").arg(verbose), Color::FG_MAGENTA_BR );
+}
