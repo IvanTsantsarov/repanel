@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/">
+        <file>res/logo.txt</file>
         <file>res/pussy/6</file>
         <file>res/pussy/7</file>
         <file>res/pussy/8</file>
@@ -10,10 +11,11 @@
         <file>res/pussy/3</file>
         <file>res/pussy/2</file>
         <file>res/pussy/1</file>
-        <file>res/panel.ini</file>
-        <file>res/channels.ini</file>
-        <file>res/groups.ini</file>
-        <file>res/logo.txt</file>
-        <file>res/streams.ini</file>
+        <file>res/scripts/start.sh</file>
+        <file>res/conf/channels.ini</file>
+        <file>res/conf/panel.ini</file>
+        <file>res/conf/streams.ini</file>
+        <file>res/conf/groups.ini</file>
+        <file>res/scripts/update.sh</file>
     </qresource>
 </RCC>

@@ -3,12 +3,14 @@
 #include <QDebug>
 #include <QFile>
 #include <QProcess>
+#include <QCoreApplication>
 
 #include "os.h"
 #include "logger.h"
 #include "settings.h"
 
-
+#define SCRIPT_UPDATE "update.sh"
+#define SCRIPT_START "start.sh"
 
 #define UPDATE_SOUNDS_INTERVAL 1000
 
@@ -24,6 +26,33 @@ void OS::init()
 {
     // super user password for executing linux commands
     mSuPass = gPanelConfig.String("rootPass");
+
+    // copy update script in current directory
+    QFile fileUpdate(SCRIPT_UPDATE);
+    QFile fileResource(":/res/scripts/" SCRIPT_UPDATE);
+    if( !fileUpdate.remove() ) {
+        printf("Error: cannot remove " SCRIPT_UPDATE);
+    }
+
+    if( !fileResource.copy(SCRIPT_UPDATE) ) {
+        printf("Error: cannot copy " SCRIPT_UPDATE);
+    }
+
+    QFile fileStart(SCRIPT_START);
+    QFile fileResourceStart(":/res/scripts/" SCRIPT_START);
+    if( !fileStart.remove() ) {
+        printf("Error: cannot remove " SCRIPT_START);
+    }
+
+    if( !fileResourceStart.copy(SCRIPT_START) ) {
+        printf("Error: cannot remove " SCRIPT_START);
+    }
+
+#ifdef Q_OS_LINUX
+    runShellCmd("chmod a+x " SCRIPT_UPDATE);
+    runShellCmd("chmod a+x " SCRIPT_START);
+#endif
+
 }
 
 void OS::chmod(QString path, QString mode, bool isRoot)
@@ -117,9 +146,22 @@ bool OS::runShellCmd(QString cmd, bool isRoot, QString* out, int *exitCode, bool
     return true;
 }
 
-QProcess* OS::runProcess(QString cmd)
+QProcess* OS::runProcess(QString cmd, bool isDetached)
 {
     QProcess* process = new QProcess();
-    process->start(cmd);
+
+    if( isDetached ) {
+        process->startDetached(cmd);
+    } else {
+        process->start(cmd);
+    }
+
     return process;
+}
+
+void OS::restartApp()
+{
+    qApp->quit();
+    OS::runProcess( QString("./repanel &"), true );
+    // OS::runShellCmd( QString("bash ./%1 &").arg(SCRIPT_START), true );
 }

@@ -10,7 +10,7 @@
 #include "process_stream.h"
 #include "channel.h"
 #include "macros.h"
-
+#include "os.h"
 
 #define UPDATE_TIMEOUT 500
 
@@ -52,6 +52,8 @@ Manager::~Manager()
 
 void Manager::init()
 {
+    gOS.init();
+
     QFile f(":/res/logo.txt");
     f.open(QIODevice::ReadOnly);
     gLog.print( QString::fromUtf8(f.readAll()), Logger::Color::FG_YELLOW );
@@ -74,11 +76,13 @@ void Manager::printHelp()
     gLog.print( "~~~~~~~~~", c );
     gLog.print( " * channel [id]: Prints chanel info if [id] specified, or prints all channels", c );
     gLog.print( " * client [id]: Prints client info if [id] specified, or prints all channels", c );
+    gLog.print( "   cls: Clear screen", c );
     gLog.print( "   conf [1...4]: Prints config: 1-channels, 2-groups, 3-panel, 4-streams", c );
-    gLog.print( " * edc [id] [0..1]: Enable/disable channel", c );
+    gLog.print( "   edc [id] [0..1]: Enable/disable channel", c );
     gLog.print( "   exit: Quits programs", c );
     gLog.print( "   help: Print this help", c );
     gLog.print( "   pussy: Yet another sweety", c );
+    gLog.print( "   restart: Restart Repanel", c );
     gLog.print( "   stream [id]: Print stream info", c );
     gLog.print( "   top: Show cpu usage and mem free", c );
     gLog.print( "   up: Time up", c );
@@ -100,7 +104,6 @@ QString Manager::timeUp()
 }
 
 
-
 void Manager::onCommand(const QString& str)
 {
     if( str.isEmpty() ) {
@@ -108,7 +111,7 @@ void Manager::onCommand(const QString& str)
     }
 
     QStringList ls = str.split(" ");
-    QString cmd = ls.first();
+    QString cmd = ls.first().toLower();
 
     gLog.ctrl(0, QString(">%1").arg(str) );
     int argCount = ls.count() - 1;
@@ -120,15 +123,23 @@ void Manager::onCommand(const QString& str)
         QTextStream(&str1) >> int1;
     }
 
-    if( cmd == "conf" ) {
+    if( cmd == "cls" ) {
+
+        QString str;
+        for( int i = 0; i < 100; i ++ ) {
+            str += "\n\n\n\n\n\n\n\n\n\n\n\n\n\n";
+        }
+        gLog.print(str);
+    } else if( cmd == "conf" ) {
         gLog.print( gPanelConfig.toString(), Logger::Color::FG_GREEN );
     } else if( cmd == "exit" ) {
-        QCoreApplication* a = static_cast<QCoreApplication*>(parent());
-        a->quit();
+        qApp->quit();
     } else if( cmd == "help" ) {
         printHelp();
     } else if( cmd == "pussy" ) {
         gLog.print(gPussy.get(), Logger::Color::FG_RED_BR);
+    } else if( cmd == "restart" ) {
+        gOS.restartApp();
     } else if( cmd == "top" ) {
         gLog.print(mProcessTop->string(), Logger::Color::FG_GREEN);
     } else if( cmd == "up" ) {

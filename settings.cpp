@@ -24,7 +24,7 @@ void Settings::init(const QString& name, bool restoreFromResouces)
     if( restoreFromResouces ) {
         // ovewrite in debug mode
         QFile fileIni(name);
-        QFile fileResourceIni( QString(":/res/%1").arg(name) );
+        QFile fileResourceIni( QString(":/res/conf/%1").arg(name) );
 
         if( !fileResourceIni.exists() ) {
             gLog.warning(0, QString("Settings (config) file not exists in settings: %1").arg(fileResourceIni.fileName()));
