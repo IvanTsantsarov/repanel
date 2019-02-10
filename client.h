@@ -10,12 +10,12 @@ class Client : public QObject
 {
     Q_OBJECT
 
+    int mChannelId = -1;
     QString mIp;
     QString mAgent;
     QTcpSocket* mSocket = nullptr;
-    bool mErrorSending = false;
     bool mIsDeleting = false;
-    int mChannelId = -1;
+
 
     QByteArray mStreamData;
     bool mIsData = false;
@@ -27,7 +27,6 @@ public:
 
     int channelId(){ return mChannelId; }
     void sendStream(const QByteArray& data);
-    bool errorSending(){ return mErrorSending; }
     void kick();
 
 private slots:

@@ -86,10 +86,6 @@ void Channel::sendStream(const QByteArray &data)
 {
     foreach(Client* c, mClients) {
         c->sendStream(data);
-        if( c->errorSending() ) {
-            // gLog.info( QString("Client from channel %1 dropped").arg(mId) );
-            //removeClient(c);
-        }
     }
 }
 

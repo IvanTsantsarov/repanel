@@ -6,6 +6,7 @@
 #include "client.h"
 #include "settings.h"
 #include "channel.h"
+#include "tools.h"
 
 ServerStream::ServerStream(ChannelManager *manager, QObject *parent)
     : QObject(parent), mChannelManager(manager)
@@ -37,7 +38,14 @@ void ServerStream::listen()
 void ServerStream::onNewConnection()
 {
     QTcpSocket* socket = mServer->nextPendingConnection();
+
+    socket->setSocketOption(QAbstractSocket::LowDelayOption, 1);
+    socket->setSocketOption(QAbstractSocket::KeepAliveOption, 1);
+    socket->setSocketOption(QAbstractSocket::MulticastLoopbackOption, 0);
+    Tools::printSocketOptions(socket);
+
     gLog.info( QString("New connection from %1 ").arg(socket->peerAddress().toString()) );
+    gLog.info( Tools::printSocketOptions(socket) );
     new SocketReader(mChannelManager, socket, mMaxRequestSize);
 }
 

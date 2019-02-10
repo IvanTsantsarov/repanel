@@ -39,7 +39,8 @@ SOURCES += \
     channel.cpp \
     server_panel.cpp \
     server_stream.cpp \
-    client.cpp
+    client.cpp \
+    tools.cpp
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
@@ -71,7 +72,8 @@ HEADERS += \
     channel.h \
     server_panel.h \
     server_stream.h \
-    client.h
+    client.h \
+    tools.h
 
 RESOURCES += \
     resources.qrc

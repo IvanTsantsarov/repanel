@@ -64,11 +64,15 @@ void Logger::print(const QString& txt, Logger::Color fg, Logger::Color bk)
 }
 
 
-bool Logger::error(const QString& txt)
+bool Logger::error(const QString& txt, int countId, int msgId)
 {
     appendToFile(txt, Type::ERRO);
-    print(txt, Color::FG_RED);
-	return false;
+
+    if( (countId >= 0) && !reg(countId, countId) ) {
+        print(txt, Color::FG_RED);
+    }
+
+    return false;
 }
 
 void Logger::warning(const QString& txt)
@@ -94,5 +98,26 @@ void Logger::ctrl(const QString &txt)
     appendToFile(txt, Type::CTRL);
     print(txt, Color::FG_CYAN);
 }
+
+void Logger::registerCounter(int id)
+{
+    if( !isRegistered(id) ) {
+        QMap<int, int> map;
+        mCounter[id] = map;
+    }
+}
+
+bool Logger::isRegistered(int id)
+{
+    return mCounter.find(id) != mCounter.end();
+}
+
+bool Logger::reg(int id, int msgId)
+{
+    Q_ASSERT(isRegistered(id));
+    mCounter[id][msgId] ++;
+    return mCounter[id][msgId] > 1;
+}
+
 
 

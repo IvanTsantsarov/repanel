@@ -2,6 +2,11 @@
 #define LOGGER_H
 
 #include <QString>
+#include <QMap>
+
+
+#define CLIENT_MSG_COUNTER 1
+
 
 class QFile;
 class QTextStream;
@@ -23,6 +28,10 @@ class Logger
     void appendToFile(const QString &str, Type type );
 
     bool mIsColor = true;
+
+    QFile* mFile = nullptr;
+
+    QMap<int, QMap<int, int>> mCounter;
 
 public:
     enum struct Color {
@@ -76,17 +85,15 @@ public:
 
     void print(const QString& txt, Logger::Color fg = Color::FG_DEFAULT, Logger::Color bk = Color::BG_DEFAULT);
 
-    bool error(const QString& txt);
+    bool error(const QString& txt, int errorCounter = -1, int errorNum = -1);
     void warning(const QString& txt);
     void info(const QString& txt);
     void debug(const QString& txt);
     void ctrl(const QString& txt);
 
-
-
-	unsigned int msec();
-    unsigned int msecReal();
-    QFile* mFile = nullptr;
+    void registerCounter(int id);
+    bool isRegistered(int id);
+    bool reg(int id, int msgId);
 };
 
 extern Logger gLog;

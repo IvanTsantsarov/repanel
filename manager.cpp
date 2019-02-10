@@ -34,6 +34,9 @@ Manager::Manager(QObject *parent) : QObject(parent)
 
 Manager::~Manager()
 {
+    delete mServerStream;
+    mServerStream = nullptr;
+
     delete mServerPanel;
     mServerPanel = nullptr;
 

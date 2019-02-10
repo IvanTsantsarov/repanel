@@ -64,3 +64,46 @@ Accept-Language: en-US,en;q=0.5
 Accept-Encoding: gzip, deflate
 Connection: keep-alive
 Upgrade-Insecure-Requests: 1
+
+
+/*
+    ts <<
+    "LowDelayOption:" << s->socketOption(QAbstractSocket::LowDelayOption) << "\n"
+    "KeepAliveOption:" << s->socketOption(QAbstractSocket::) << "\n"
+    "MulticastTtlOption:" << s->socketOption(QAbstractSocket::) << "\n"
+    ":" << s->socketOption(QAbstractSocket::) << "\n"
+    ":" << s->socketOption(QAbstractSocket::) << "\n"
+    ":" << s->socketOption(QAbstractSocket::) << "\n"
+    ":" << s->socketOption(QAbstractSocket::) << "\n"
+    ":" << s->socketOption(QAbstractSocket::) << "\n"
+    ":" << s->socketOption(QAbstractSocket::) << "\n"
+    ":" << s->socketOption(QAbstractSocket::) << "\n"
+    ":" << s->socketOption(QAbstractSocket::) << "\n"
+    ":" << s->socketOption(QAbstractSocket::) << "\n"
+    ":" << s->socketOption(QAbstractSocket::) << "\n"
+    ":" << s->socketOption(QAbstractSocket::) << "\n"
+    ":" << s->socketOption(QAbstractSocket::) << "\n"
+    ":" << s->socketOption(QAbstractSocket::);
+*/
+
+
+/*
+int isEmpty(int id)
+{
+    return mCounter.find(id) != mCounter.end();
+}
+*/
+/*
+void registerErrorCounter(int id)
+{
+    Q_ASSERT( errorCounterEmpty(id) );
+
+    QMap<int, int> map;
+    mErrorCounter[id] = map;
+}
+    if( errorCounter > 0) {
+        Q_ASSERT( !errorCounterEmpty(errorCounter) );
+        mErrorCounter[errorCounter][errorNum] ++;
+    }
+
+*/
