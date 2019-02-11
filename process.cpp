@@ -100,6 +100,11 @@ bool Process::isAlive()
     return mProcess->state() != QProcess::NotRunning;
 }
 
+void Process::start()
+{
+    mProcess->start(mCmd);
+}
+
 QString Process::describe()
 {
     return QString("Process \"%1\" (%2)")

@@ -13,6 +13,8 @@ class ProcessTop;
 class ChannelManager;
 class Group;
 
+class ProcessNetwork;
+
 class Manager : public QObject
 {
     Q_OBJECT
@@ -25,6 +27,7 @@ class Manager : public QObject
     ServerStream* mServerStream = nullptr;
 
     ProcessTop* mProcessTop  = nullptr;
+    ProcessNetwork* mProcessNetwork  = nullptr;
 
     QTimer mTimerUpdate;
 

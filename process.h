@@ -26,6 +26,7 @@ public:
     void setRestartTimout(uint msec){ mRestartTimout = msec; }
     void terminate(bool noRestart, uint timeoutToKill = 3000);
     bool isAlive();
+    void start();
     virtual QString describe();
 protected:
     virtual void onStdout(const QString& ) { }

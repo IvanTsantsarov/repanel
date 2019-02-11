@@ -8,6 +8,7 @@
 #include "logger.h"
 #include "process_top.h"
 #include "process_stream.h"
+#include "process_network.h"
 #include "channel.h"
 #include "macros.h"
 #include "os.h"
@@ -21,6 +22,7 @@ Manager::Manager(QObject *parent) : QObject(parent)
     mChannelManager = new ChannelManager;
 
     mProcessTop = new ProcessTop(this);
+    mProcessNetwork = new ProcessNetwork(this);
 
     mServerPanel = new ServerPanel(this);
     mServerStream = new ServerStream(mChannelManager, this);
@@ -58,9 +60,18 @@ void Manager::init()
     f.open(QIODevice::ReadOnly);
     gLog.print( QString::fromUtf8(f.readAll()), Logger::Color::FG_YELLOW );
     gLog.print("Type \"help\" to see all commands...", Logger::Color::FG_CYAN);
-
     f.close();
 
+    QString interface = gPanelConfig.String("interface");
+
+    if( interface.isEmpty() ) {
+        gLog.error(0, QString("*** Critical! *** Network interface name missing in %1. Add \"interface\" field in config file! Aborting...")
+                    .arg(PANEL_CONFIG_NAME) );
+
+        exit(0);
+    }
+
+    mProcessNetwork->init(interface);
     mChannelManager->init();
 
     mServerPanel->listen();
@@ -81,6 +92,7 @@ void Manager::printHelp()
     gLog.print( "   edc [id] [0..1]: Enable/disable channel", c );
     gLog.print( "   exit: Quits programs", c );
     gLog.print( "   help: Print this help", c );
+    gLog.print( "   net: Print network speed", c );
     gLog.print( "   pussy: Yet another sweety", c );
     gLog.print( "   restart: Restart Repanel", c );
     gLog.print( "   stream [id]: Print stream info", c );
@@ -89,18 +101,6 @@ void Manager::printHelp()
     gLog.print( "   verb [0..3]: Set verbose level", c );
     gLog.print( "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", c );
     gLog.print( " * - To be announced", c );
-}
-
-#define DAY_IN_SECONDS (60*60*24)
-QString Manager::timeUp()
-{
-    qint64 sec = mStart.secsTo(QDateTime::currentDateTime());
-    qint64 days = sec / DAY_IN_SECONDS;
-    sec -= days * DAY_IN_SECONDS;
-    QTime t = QTime(0, 0).addSecs(INT(sec));
-
-    return QString("%1d:%2h:%3m:%4s")
-            .arg(days).arg(t.hour()).arg(t.minute()).arg(t.second());
 }
 
 
@@ -136,6 +136,8 @@ void Manager::onCommand(const QString& str)
         qApp->quit();
     } else if( cmd == "help" ) {
         printHelp();
+    } else if( cmd == "net" ) {
+        gLog.print( mProcessNetwork->string() );
     } else if( cmd == "pussy" ) {
         gLog.print(gPussy.get(), Logger::Color::FG_RED_BR);
     } else if( cmd == "restart" ) {
@@ -153,6 +155,18 @@ void Manager::onCommand(const QString& str)
     } else {
         qDebug() << "Unknown command: " << cmd;
     }
+}
+
+#define DAY_IN_SECONDS (60*60*24)
+QString Manager::timeUp()
+{
+    qint64 sec = mStart.secsTo(QDateTime::currentDateTime());
+    qint64 days = sec / DAY_IN_SECONDS;
+    sec -= days * DAY_IN_SECONDS;
+    QTime t = QTime(0, 0).addSecs(INT(sec));
+
+    return QString("%1d:%2h:%3m:%4s")
+            .arg(days).arg(t.hour()).arg(t.minute()).arg(t.second());
 }
 
 void Manager::onUpdate()

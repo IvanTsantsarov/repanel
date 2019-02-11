@@ -32,7 +32,7 @@ void Client::sendSocket(const QByteArray &data)
     }
 
     if( mSocket->error() ) {
-        gLog.error(0, QString("Client::sendSocket():  %1, %2").arg(mSocket->error()).arg(mSocket->errorString()), COUNTER_CLIENT_SOCKET, mSocket->error() );
+        gLog.error(1, QString("Client::sendSocket():  %1, %2").arg(mSocket->error()).arg(mSocket->errorString()), COUNTER_CLIENT_SOCKET, mSocket->error() );
     };
 }
 
