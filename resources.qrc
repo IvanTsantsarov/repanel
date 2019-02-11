@@ -17,5 +17,6 @@
         <file>res/conf/streams.ini</file>
         <file>res/conf/groups.ini</file>
         <file>res/scripts/update.sh</file>
+        <file>res/site/index.html</file>
     </qresource>
 </RCC>
