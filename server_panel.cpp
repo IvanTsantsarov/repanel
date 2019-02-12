@@ -19,47 +19,54 @@ RequestHandlerPanel::RequestHandlerPanel(QObject *parent) :
 {
 }
 
+#include <QFileInfo>
+
 void RequestHandlerPanel::service(HttpRequest &request, HttpResponse &response)
 {
- /*
-    response.setStatus(200, "OK");
-    // send some pages
-    response.write("<html><body>");
-    response.write(gPussy.get());
-    response.write("</body></html>",true);
-    */
-/*
-    QString path = request.getPath();
-
-    QFile file(QString(":/res/site/%1").arg(path));
-    file.open(QIODevice::ReadOnly);
-    response.write(file.readAll());
-
-    response.setHeader("Content-type", "text/html; charset=utf-8");
-    response.setStatus(200, "OK");
-*/
-
-    response.setHeader("Content-Type", "text/html; charset=ISO-8859-1");
-
-    if (request.getParameter("action")=="show")
-    {
-        response.write("<html><body>");
-        response.write("Name = ");
-        response.write(request.getParameter("name"));
-        response.write("<br>City = ");
-        response.write(request.getParameter("city"));
-        response.write("</body></html>",true);
-    }
-    else
-    {
-        response.write("<html><body>");
-        response.write("<form method=\"post\">");
-        response.write("  <input type=\"hidden\" name=\"action\" value=\"show\">");
-        response.write("  Name: <input type=\"text\" name=\"name\"><br>");
-        response.write("  City: <input type=\"text\" name=\"city\"><br>");
-        response.write("  <input type=\"submit\">");
-        response.write("</form>");
-        response.write("</body></html>",true);
+    QString path = request.getPath().trimmed();
+    if( path == "/") {
+        path = "/index.html";
     }
 
+    response.setStatus(200, "OK");
+
+    QFile file(QString("../repanel/res/site%1").arg(path));
+
+    if( !file.exists() ) {
+        gLog.error(0, QString("Site:File from panel site not exists: %1").arg(path));
+    }
+
+    if( !file.open(QIODevice::ReadOnly) ) {
+        gLog.error(0, QString("Site:Error opening file from panel site: %1").arg(path));
+    }
+
+    // request.getParameter()
+
+    QFileInfo fi(file);
+    const QString ext = fi.suffix();
+    QString contentType;
+
+    if( !ext.compare("html", Qt::CaseInsensitive) ) {
+        contentType = "text/html";
+    } else if( !ext.compare("js", Qt::CaseInsensitive) ) {
+        contentType = "application/javascript";
+    } else if( !ext.compare("css", Qt::CaseInsensitive) ) {
+        contentType = "text/css";
+    } else if( !ext.compare("jpg", Qt::CaseInsensitive) ||
+               ext.compare("jpeg", Qt::CaseInsensitive) ) {
+        contentType = "image/jpg";
+    } else if( !ext.compare("png", Qt::CaseInsensitive)) {
+        contentType = "image/png";
+    } else if( !ext.compare("ico", Qt::CaseInsensitive)) {
+        contentType = "image/ico";
+    } else {
+        gLog.warning(0, QString("Site:Not supported file extensio for Content-type:").arg(ext) );
+        response.setStatus(415, "File format not supported");
+    }
+
+    response.setHeader("Content-Type", contentType.toUtf8());
+
+    QByteArray ba = file.readAll();
+    ba.append("\r\n");
+    response.write(ba);
 }

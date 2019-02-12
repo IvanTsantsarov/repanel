@@ -1,76 +1,202 @@
-<!-- This is a comment in HTML. -->
-
-<!-- In a HTML document, you always begin by telling the browser what version of HTML you will be using. HTML5 is the
-current standard, so we will use that: -->
 <!DOCTYPE html>
-<!-- "But wait", you say, "that just says HTML, not HTML5!" As it turns out, that IS how you set the document to be HTML5.
-Simple, huh? -->
 
-<!-- In HTML, you wrap almost everything in tags. Here is the opening tag for the <head> of the document. If you skip down
-to line #58 you will see how we close it. -->
-<head>
-<!-- Inside the <head> area is where you place everyhting BUT the actual content of the page. You will put things like
-javascript and CSS in here, as well as the page title (the text that will appear on the browser tab). In fact, let's do
-that right now: -->
-        <title>HTML and CSS "Hello World"</title>
-<!-- Let's place a little bit of CSS in here. You will need to wrap it in a pair of <style> tags (just like <head>). -->
-        <style>
-        /* This is a CSS comment. Because we are in the <style> area, this will all get parsed as CSS */
-
-        /* CSS is how you style HTML elements. Let's break this bit of CSS down:*/
-                body {
-                        background-color: #2D2D2D;
-                }
-                /* The first part (body) is a "selector". This is the part of a CSS statment that tells the browser what to
-                apply the styling to. In this case, we will be styling the background color of the <body> tag that begins on
-                line 61.
-
-                Then, inside the curly brackets, and before the colon, we have the "property". There are a LOT of different
-                CSS properties, here's a pretty full list: http://css-tricks.com/almanac/properties/.
-
-                After the property, we have the value. Depending on the property, this could be a Hex color code, a px
-                value, or even some other weird stuff.
-
-                Always remember to place a colon between the property ("background-color") and the value ("#2D2D2D"), then
-                put a semicolon after the value and before the next property (if you have more than one). */
-
-                /* Here's some more CSS, feel free to mess with it! */
-                h1 {
-                        color: #C26356; /* setting the text color */
-                        font-size: 30px; /* setting the size of the font */
-                        font-family: Menlo, Monaco, fixed-width;
-                }
-
-                /* You will notice that the font-family property has a fancy value. This allows you to set your preferred
-                font, followed by a list of comma seperated fall-backs in case the host computer does not have the preferred
-                font installed. In this case, I'm telling it to use Menlo, but if it doesn't have that font, to use Monaco,
-                and if it doesn't have that one, to just used any fixed-width font. */
-
-                /* Now, I'll style the <p> tag */
-                p {
-                        color: white;
-                        font-family: "Source Code Pro", Menlo, Monaco, fixed-width;
-                }
-                /* And wrap it up by closing the <style> tag with it's mate: */
-        </style>
-
-<!-- Back to HTML comments! We have now put everything we need in the <head> tag, so let's close it... -->
-</head>
-
-<!-- ...and open the <body> tag. Inside it is where we place the actual content, hurray! -->
-<body>
-
-        <!-- Let's start the page with a <h1>. h1 signifies that this is the main "header" for the page, and should briefly
-        describe the content of the page.-->
-        <h1>Hello World Example</h1>
-
-        <!-- Now, we will write a paragraph of text. Because this is just a normal paragraph, will will wrap it in the <p>
-        tag (p is for paragraph). -->
-        <p>This is a very basic "Hello World" example made up in HTML and CSS. See if you can change the size of the header text above.</p>
-
-        <!-- Last but not least, we can't forget to close the <body> and <html> tags! -->
-</body>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		
+		<link rel="stylesheet" href="/normalize.css" />
+		<script src="/jquery-1.12.4.min.js"></script>
+		
+		<link rel="stylesheet" href="/bootstrap-3.3.7/css/bootstrap.min.css" />
+		<script src="/bootstrap-3.3.7/js/bootstrap.min.js"></script>
+		<link rel="stylesheet" href="/bootstrap-text-align.css" />
+		
+		<link rel="stylesheet" href="/bootsnav/css/animate.css" />
+		<link rel="stylesheet" href="/bootsnav/css/bootsnav.css" />
+		<script src="/bootsnav/js/bootsnav.js"></script>
+			
+		<link href="https://fonts.googleapis.com/css?family=Roboto+Condensed:300,300i,400,400i,700,700i&amp;subset=cyrillic,cyrillic-ext,latin-ext" rel="stylesheet" />
+			
+		<link rel="stylesheet" href="/font-awesome-4.7.0/css/font-awesome.min.css" />
+		
+		<link rel="stylesheet" href="/footable.bootstrap.css" />
+		<script src="/footable.js"></script>
+		<script>
+			$(function($){
+				$('.table').footable({
+					"expandFirst": false
+				});
+			});
+		</script>
+			
+		<link rel="stylesheet" href="/styles.css" />
+		
+		<title>TITLE</title>
+		
+	</head>
+	
+	<body>
+		
+		<section class="container-fluid header">
+			<div class="container">
+				<div class="row">
+					<div class="col-md-12">
+						
+					</div>
+				</div>
+			</div>
+		</section>
+		
+		<nav class="navbar navbar-default navbar-sticky bootsnav">
+		
+			<div class="container">
+				<div class="navbar-header">
+					<button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar-menu">
+						<i class="fa fa-bars"></i>
+					</button>
+					<a class="navbar-brand" href="#brand">
+						<img src="/images/logo-black.png" class="logo" alt="" />
+					</a>
+				</div>
+					
+				<div class="collapse navbar-collapse" id="navbar-menu">
+					<ul class="nav navbar-nav navbar-left" data-in="fadeInDown" data-out="fadeOutUp">
+						<li><a href="/">Home</a></li>
+						<li><a href="/channels.html">Channels</a></li>
+						<li><a href="#">Groups</a></li>
+						<li class="dropdown">
+							<a href="#" class="dropdown-toggle" data-toggle="dropdown" >Sessions</a>
+							<ul class="dropdown-menu">
+								<li><a href="#">Custom Menu</a></li>
+								<li><a href="#">Custom Menu</a></li>
+								<li class="dropdown">
+									<a href="#" class="dropdown-toggle" data-toggle="dropdown" >Sub Menu</a>
+									<ul class="dropdown-menu">
+										<li><a href="#">Custom Menu</a></li>
+										<li><a href="#">Custom Menu</a></li>
+										<li class="dropdown">
+											<a href="#" class="dropdown-toggle" data-toggle="dropdown" >Sub Menu</a>
+											<ul class="dropdown-menu">
+												<li><a href="#">Custom Menu</a></li>
+												<li><a href="#">Custom Menu</a></li>
+												<li><a href="#">Custom Menu</a></li>
+												<li><a href="#">Custom Menu</a></li>
+											</ul>
+										</li>
+										<li><a href="#">Custom Menu</a></li>
+									</ul>
+								</li>
+								<li><a href="#">Custom Menu</a></li>
+								<li><a href="#">Custom Menu</a></li>
+								<li><a href="#">Custom Menu</a></li>
+								<li><a href="#">Custom Menu</a></li>
+							</ul>
+						</li>
+						<li><a href="#">Tools</a></li>
+						<li><a href="#">Export</a></li>
+					</ul>
+				</div>
+			</div>
+		</nav>
+		
+		<section class="container-fluid status">
+			<div class="container">
+				<div class="row text-center">
+					<div class="col-md-3">
+						<b>Uptime:</b> 1d 12:24:57
+					</div>
+					<div class="col-md-3">
+						<b>TX/RX:</b> 324.319 Mbit / 1.28 Mbit
+					</div>
+					<div class="col-md-3">
+						<b>Free mem:</b> 89 %
+					</div>
+					<div class="col-md-3">
+						<b>CPU:</b> 16.3 %
+					</div>
+				</div>
+			</div>
+		</section>
+		
+		<section class="container-fluid content">
+			<div class="container">
+				<div class="row">
+					<div class="col-md-12">
+						<table class="table">
+							<thead>
+								<tr>
+									<th>ID</th>
+									<th>Channel name</th>
+									<th data-breakpoints="xs sm">Groups</th>
+									<th data-breakpoints="xs sm">Audio</th>
+									<th data-breakpoints="xs sm">Video</th>
+									<th data-breakpoints="xs sm">Resolution</th>
+									<th data-breakpoints="xs sm">FPS</th>
+									<th>Runtime</th>
+									<th data-breakpoints="xs sm">Bitrate</th>
+									<th data-breakpoints="xs sm">Source</th>
+									<th data-breakpoints="xs sm">Connections</th>
+									<th>Actions</th>
+								</tr>
+							</thead>
+								
+							<tbody>
+								<tr>
+									<td>1</td>
+									<td>Sky 1</td>
+									<td>???</td>
+									<td>ACC</td>
+									<td>H264</td>
+									<td>FHD</td>
+									<td>24</td>
+									<td>12:24:57</td>
+									<td>16400</td>
+									<td>main</td>
+									<td>4</td>
+									<td>
+										<a href="#" title="start"><i class="fa fa-play" aria-hidden="true"></i></a>
+										<a href="#" title="stop"><i class="fa fa-stop" aria-hidden="true"></i></a>
+										<a href="#" title="edit"><i class="fa fa-pencil-square-o" aria-hidden="true"></i></a>
+										<a href="#" title="delete"><i class="fa fa-trash" aria-hidden="true"></i></a>
+									</td>
+								</tr>
+								<tr>
+									<td>2</td>
+									<td>Sky 2</td>
+									<td>???</td>
+									<td>ACC</td>
+									<td>H264</td>
+									<td>SD</td>
+									<td>24</td>
+									<td>10:24:57</td>
+									<td>16400</td>
+									<td>main</td>
+									<td>2</td>
+									<td>
+										<a href="#" title="start"><i class="fa fa-play" aria-hidden="true"></i></a>
+										<a href="#" title="stop"><i class="fa fa-stop" aria-hidden="true"></i></a>
+										<a href="#" title="edit"><i class="fa fa-pencil-square-o" aria-hidden="true"></i></a>
+										<a href="#" title="delete"><i class="fa fa-trash" aria-hidden="true"></i></a>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</section>
+		
+		<section class="container-fluid footer">
+			<div class="container">
+				<div class="row">
+					<div class="col-md-12">
+						
+					</div>
+				</div>
+			</div>
+		</section>
+		
+	</body>
+	
 </html>
-
-<!-- See, that wasn't that bad, now was it? If you've used Freeway, you already have a huge head-start as you likly know
-all the CSS properties and values you will need (at least at first). -->

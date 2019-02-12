@@ -16,9 +16,20 @@ DEFINES += QT_DEPRECATED_WARNINGS
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
-        main.cpp \
+    main.cpp \
     logger.cpp \
     settings.cpp \
+    os.cpp \
+    process.cpp \
+    manager.cpp \
+    process_top.cpp \
+    process_stream.cpp \
+    channel.cpp \
+    server_panel.cpp \
+    server_stream.cpp \
+    client.cpp \
+    tools.cpp \
+    process_network.cpp \
     pussy.cpp \
     httpserver/httpconnectionhandler.cpp \
     httpserver/httpconnectionhandlerpool.cpp \
@@ -31,17 +42,7 @@ SOURCES += \
     httpserver/httpsession.cpp \
     httpserver/httpsessionstore.cpp \
     httpserver/staticfilecontroller.cpp \
-    os.cpp \
-    process.cpp \
-    manager.cpp \
-    process_top.cpp \
-    process_stream.cpp \
-    channel.cpp \
-    server_panel.cpp \
-    server_stream.cpp \
-    client.cpp \
-    tools.cpp \
-    process_network.cpp
+
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
@@ -54,6 +55,21 @@ HEADERS += \
     version.h \
     pussy.h \
     macros.h \
+    os.h \
+    process.h \
+    manager.h \
+    process_top.h \
+    process_stream.h \
+    channel.h \
+    server_panel.h \
+    server_stream.h \
+    tools.h \
+    process_network.h \
+    client.h \
+    logger.h \
+    macros.h \
+    process_top.h \
+    version.h \
     httpserver/httpconnectionhandler.h \
     httpserver/httpconnectionhandlerpool.h \
     httpserver/httpcookie.h \
@@ -64,18 +80,8 @@ HEADERS += \
     httpserver/httpresponse.h \
     httpserver/httpsession.h \
     httpserver/httpsessionstore.h \
-    httpserver/staticfilecontroller.h \
-    os.h \
-    process.h \
-    manager.h \
-    process_top.h \
-    process_stream.h \
-    channel.h \
-    server_panel.h \
-    server_stream.h \
-    client.h \
-    tools.h \
-    process_network.h
+    httpserver/staticfilecontroller.h
+
 
 RESOURCES += \
     resources.qrc

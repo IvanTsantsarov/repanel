@@ -151,7 +151,7 @@ void HttpResponse::write(QByteArray data, bool lastPart)
         {
             writeToSocket("0\r\n\r\n");
         }
-        socket->flush();
+        // socket->flush(); // commented by IJH cause it crashes
         sentLastPart=true;
     }
 }
