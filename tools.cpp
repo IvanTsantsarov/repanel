@@ -32,3 +32,18 @@ QString Tools::printSocketOptions(QAbstractSocket *s)
 
     return result;
 }
+
+int Tools::str2int(const QString &str)
+{
+    return atoi(str.toUtf8().data());
+}
+
+float Tools::str2float(const QString &str)
+{
+    return static_cast<float>( atof(str.toUtf8().data()) );
+}
+
+double Tools::str2double(const QString &str)
+{
+    return atof(str.toUtf8().data());
+}

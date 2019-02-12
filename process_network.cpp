@@ -3,6 +3,7 @@
 
 #include "process_network.h"
 #include "logger.h"
+#include "parser.h"
 
 #define PROCESS_IFCONFIG_CMD "ifconfig"
 
@@ -31,21 +32,6 @@ QString ProcessNetwork::string()
     }
 
     return QString("RX: %1, TX: %2").arg(toString(mRxD)).arg(toString(mTxD));
-}
-
-qint64 ProcessNetwork::extractValaue(const QString &str, const QString& name)
-{
-    int start = str.indexOf(name);
-    start = str.indexOf("bytes", start + 1) + 6;
-    int end = str.indexOf( " ", start );
-
-    QString strValue = str.mid(start, end - start);
-
-    qint64 value;
-    QTextStream ts( &strValue );
-    ts >> value;
-
-    return value;
 }
 
 QString ProcessNetwork::toString(qint64 val)
@@ -79,10 +65,11 @@ QString ProcessNetwork::toString(qint64 val)
 
 void ProcessNetwork::onStdout(const QString &out)
 {
+    Parser p(out);
     QDateTime now = QDateTime::currentDateTime();
 
-    qint64 tx = extractValaue(out, "TX");
-    qint64 rx = extractValaue(out, "RX");
+    qint64 tx = p.value<qint64>("TX", "bytes");
+    qint64 rx = p.value<qint64>("RX", "bytes");
 
     if( mLastTime.isValid() ) {
         qint64 sec = mLastTime.secsTo(now);

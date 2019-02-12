@@ -35,6 +35,11 @@ void UnitId::save(int _section)
     mSettings->set("name", mName);
 }
 
+void UnitId::toJSon(QTextStream& ts)
+{
+    ts << "id:" << mId << "," << "name:" << mName;
+}
+
 
 //////////////////////////////////////////////////////////////////////
 /// Channel
@@ -91,6 +96,12 @@ void Channel::sendStream(const QByteArray &data)
     }
 }
 
+void Channel::toJSon(QTextStream &ts)
+{
+    UnitId::toJSon(ts);
+    ts << ",src:" << mSource << "," << "src_bk:" << mSourceBack << "," << "cmd:" << mCmd << "," << "group:" << mGroup;
+}
+
 
 //////////////////////////////////////////////////////////////////////
 /// Group
@@ -106,15 +117,26 @@ Group::Group(int _section) :
 {
 }
 
+void Group::add(int channelId)
+{
+    mChannels.append(channelId);
+}
+
+bool Group::isInside(int channelId)
+{
+    return mChannels.indexOf(channelId) >= 0;
+}
+
 void Group::save(int _section)
 {
     UnitId::save(_section);
 
-    mSettings->set( "channels", mChannels.count() );
+    mSettings->set( "count", mChannels.count() );
 
     int i = 0;
-    for( ChannelsMap::iterator it = mChannels.begin(); it != mChannels.end(); it ++, i ++) {
-        mSettings->set(QString("ch%1").arg(i), it.key());
+    foreach( int id, mChannels) {
+        mSettings->set(QString("ch%1").arg(i), id);
+        i ++;
     }
 }
 
@@ -167,3 +189,4 @@ void ChannelManager::removeClient(Client *client)
         ch->removeClient(client);
     }
 }
+

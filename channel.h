@@ -1,6 +1,8 @@
 #ifndef CHANNEL_H
 #define CHANNEL_H
 
+#include <QTextStream>
+#include <QVariant>
 #include <QString>
 #include <QList>
 #include <QMap>
@@ -25,8 +27,10 @@ public:
 
     virtual void save(int _section);
 
-    virtual QString toJSon(){ return QString(); } /// TODO
+    virtual void toJSon(QTextStream &ts);
 };
+
+
 
 
 class ProcessStream;
@@ -61,22 +65,25 @@ public:
 
     int clientsCount(){ return mClients.count(); }
     void sendStream(const QByteArray& data);
+
+    void toJSon(QTextStream &ts);
 };
 
 
-typedef QMap<int, Channel*> ChannelsMap;
+typedef QList<int> ChannelsList; // group id, channel id
 
 class Group : public UnitId
 {
-    ChannelsMap mChannels;
+    ChannelsList mChannels;
 public:
-    Group(int _id, QString _name);
+    Group(int _groupId, QString _name);
     Group(int _section);
     virtual ~Group(){}
 
-    void add(int channel);
-    bool isInside(int channel);
+    void add(int channelId);
+    bool isInside(int channelId);
     void save(int _section);
+    ChannelsList channels(){ return mChannels; }
 };
 
 class QTcpSocket;

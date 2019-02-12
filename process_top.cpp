@@ -1,7 +1,10 @@
-#include <QTextStream>
+
+
 
 #include "macros.h"
 #include "logger.h"
+#include "tools.h"
+#include "parser.h"
 #include "process_top.h"
 
 #define PROCESS_TOP_CMD "top -b -p "
@@ -18,47 +21,25 @@ QString ProcessTop::string()
     return QString("CPU: %1% MEM: %2%").arg(mCPU).arg(mMemUsedPerc);
 }
 
+
 void ProcessTop::onStdout(const QString &out)
 {
-    int start, end;
-    QString valueStr;
+    Parser p(out);
 
-    start = out.indexOf("Cpu");
-    if( start < 0) {
-        // Cpu row not here
+    if( !p.goTo("Cpu", true) ) {
         return;
     }
 
-    // Parse cpu loading
-    start = out.indexOf(':', start ) + 1;
-    end = out.indexOf("us", start + 1) - 1;
+    QString str = p.String(":", "us");
+    mCPU = qRound( Tools::str2double(str) );
 
-    valueStr = out.mid(start, end - start).trimmed().replace(',', '.');
-    QTextStream(&valueStr) >> mCPU;
-
-    start = out.indexOf("Mem");
-    if( start < 0 ) {
-        // Mem row not here
+    if( !p.goTo("Mem") ) {
         return;
     }
 
-    // Parce all memory
-    start = out.indexOf(':', start ) + 1;
-    end = out.indexOf("total", start) -1;
-    valueStr = out.mid(start, end - start).trimmed();
-    QTextStream(&valueStr) >> mMemAll;
-
-    // Parce free memory
-    start = out.indexOf(',', end + 1) + 1;
-    end = out.indexOf("free", start) - 1;
-    valueStr = out.mid(start, end - start).trimmed();
-    QTextStream(&valueStr) >> mMemFree;
-
-    // Parce free memory
-    start = out.indexOf(',', end + 1) + 1;
-    end = out.indexOf("used", start) - 1;
-    valueStr = out.mid(start, end - start).trimmed();
-    QTextStream(&valueStr) >> mMemUsed;
+    mMemAll = p.value<quint64>(":", "total");
+    mMemFree = p.value<quint64>(",", "free");
+    mMemUsed = p.value<quint64>(",", "used");
 
     mMemUsedPerc = INT(100 * mMemUsed / mMemAll);
 }

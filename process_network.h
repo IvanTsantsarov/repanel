@@ -14,7 +14,6 @@ class ProcessNetwork : public Process
     qint64 mTxD = -1;
 
     QDateTime mLastTime;
-    qint64 extractValaue(const QString& str, const QString &name);
     QString toString(qint64 val);
 public:
     ProcessNetwork(QObject* parent = nullptr);

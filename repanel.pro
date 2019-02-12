@@ -42,6 +42,7 @@ SOURCES += \
     httpserver/httpsession.cpp \
     httpserver/httpsessionstore.cpp \
     httpserver/staticfilecontroller.cpp \
+    parser.cpp
 
 
 # Default rules for deployment.
@@ -80,7 +81,8 @@ HEADERS += \
     httpserver/httpresponse.h \
     httpserver/httpsession.h \
     httpserver/httpsessionstore.h \
-    httpserver/staticfilecontroller.h
+    httpserver/staticfilecontroller.h \
+    parser.h
 
 
 RESOURCES += \

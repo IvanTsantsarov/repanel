@@ -12,6 +12,9 @@ public:
     explicit Tools(QObject *parent = nullptr);
 
     static QString printSocketOptions(QAbstractSocket* s);
+    static int str2int(const QString& str);
+    static float str2float(const QString& str);
+    static double str2double(const QString& str);
 
 signals:
 
