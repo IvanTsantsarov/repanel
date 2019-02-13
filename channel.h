@@ -42,6 +42,10 @@ class Channel : public UnitId
 
     QList<Client*> mClients;
 
+    friend class ProcessTop;
+
+    int mMemPerc = 0, mCpuPerc = 0;
+
 public:
     Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool isEnabled);
     Channel(int _section, int delay);
@@ -49,6 +53,8 @@ public:
     QString source(){ return mSource; }
     QString sourceBk(){ return mSourceBack; }
     inline int group(){ return mGroup; }
+    int memPerc(){ return mMemPerc; }
+    int cpuPerc(){ return mCpuPerc; }
     void save(int _section);
 
     QString path(){ return QString("/%1").arg(mId); }

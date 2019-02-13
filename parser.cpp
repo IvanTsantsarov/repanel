@@ -28,14 +28,13 @@ bool Parser::goTo(const QString &str, bool isAfter)
     PARSER_CHECK_INDEX(false);
 
     mIndex = mStr.indexOf(str, mIndex);
-    if( mIndex < 0) {
-        return false;
-    }
+    PARSER_CHECK_INDEX(false);
 
     if( isAfter ) {
         mIndex += str.length();
     }
 
+    PARSER_CHECK_LENGTH(false);
     return true;
 }
 
@@ -56,6 +55,27 @@ bool Parser::goAfter(const QChar ch, int howManyTimes)
 
     PARSER_CHECK_LENGTH(false);
     return true;
+}
+
+bool Parser::skipSpaceChunks(int howManyTimes)
+{
+    PARSER_CHECK_INDEX(false);
+
+    int count = 0;
+    while( (mIndex < mLength) && (count < howManyTimes) ) {
+        if( isspace(mStr[mIndex].toLatin1()) ) {
+            count ++;
+            do{
+                mIndex ++;
+            }while (mIndex < mLength && isspace(mStr[mIndex].toLatin1()) );
+        }
+
+        mIndex ++;
+    }
+
+    PARSER_CHECK_LENGTH(false);
+    return true;
+
 }
 
 QString Parser::String(const QString &strStart, const QString &strEnd)
@@ -131,3 +151,15 @@ bool Parser::exists(const QString &str)
 {
     return mStr.indexOf(str) >= 0;
 }
+
+QString Parser::tillChar(const QChar ch)
+{
+    PARSER_CHECK_INDEX(QString());
+    int start = mIndex;
+    mIndex = mStr.indexOf(ch, mIndex);
+    PARSER_CHECK_LENGTH(QString());
+
+    return mStr.mid(start, mIndex - start);
+}
+
+

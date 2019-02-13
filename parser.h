@@ -21,6 +21,8 @@ public:
     bool goTo(const QString& str, bool isAfter = false);
     bool goAfter(const QChar ch, int howManyTimes = 1);
 
+    bool skipSpaceChunks(int howManyTimes);
+
     QString String( const QString& strStart, const QString& strEnd );
 
     template<typename T>
@@ -59,6 +61,9 @@ public:
     double firstDouble(){ return firstValue<double>(); }
 
     bool exists(const QString& str);
+    QString tillChar(const QChar ch);
+
+    QString remains(){ return mStr.right(mLength - mIndex); }
 };
 
 

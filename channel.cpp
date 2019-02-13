@@ -54,6 +54,13 @@ Channel::Channel(int _id, QString _name, QString _source, QString _sourceBack, Q
     mGroup = _group;
 
     mStream = new ProcessStream(mCmd, this);
+
+    // save channels if created with this constructor
+    int section = gChannelsConfig.Int("count");
+    save(section);
+    gChannelsConfig.set("count", section + 1);
+
+    gLog.info(0, QString(" * New channel with id=%1 added and saved as last sections in %2").arg(_id).arg(CHANNELS_CONFIG_NAME) );
 }
 
 Channel::Channel(int _section, int delay) :

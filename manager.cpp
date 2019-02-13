@@ -21,7 +21,7 @@ Manager::Manager(QObject *parent) : QObject(parent)
 
     mChannelManager = new ChannelManager;
 
-    mProcessTop = new ProcessTop(this);
+    mProcessTop = new ProcessTop(mChannelManager, this);
     mProcessNetwork = new ProcessNetwork(this);
 
     mServerPanel = new ServerPanel(this);

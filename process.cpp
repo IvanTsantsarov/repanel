@@ -11,6 +11,9 @@ Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject
 {
     mProcess = new QProcess();
 
+
+    connect( mProcess, SIGNAL(started()), this, SLOT(onStarted()) );
+
     connect( mProcess, SIGNAL(readyReadStandardOutput()), this, SLOT(onReadyReadStdout()) );
     connect( mProcess, SIGNAL(readyReadStandardError()), this, SLOT(onReadyReadError()) );
 
@@ -124,6 +127,11 @@ void Process::onStart()
 {
     gLog.info( 2, QString("Starting %1...").arg(describe()) );
     mProcess->start(mCmd);
+}
+
+void Process::onStarted()
+{
+    gLog.info( 2, QString("Started %1!").arg(describe()) );
 }
 
 void Process::onRestart()
