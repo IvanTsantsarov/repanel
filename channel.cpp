@@ -53,10 +53,10 @@ Channel::Channel(int _id, QString _name, QString _source, QString _sourceBack, Q
     mCmd = _cmd;
     mGroup = _group;
 
-    mStream = new ProcessStream(mCmd, this, isEnabled);
+    mStream = new ProcessStream(mCmd, this);
 }
 
-Channel::Channel(int _section) :
+Channel::Channel(int _section, int delay) :
     UnitId(_section, &gChannelsConfig)
 {
     mSource = mSettings->String("src");
@@ -65,7 +65,7 @@ Channel::Channel(int _section) :
     mGroup = mSettings->Int("group");
 
     bool isEnabled = gChannelsConfig.Bool("enabled");
-    mStream = new ProcessStream(mCmd, this, isEnabled);
+    mStream = new ProcessStream(mCmd, this, isEnabled ? delay : -1);
 }
 
 void Channel::save(int _section)
@@ -130,14 +130,6 @@ bool Group::isInside(int channelId)
 void Group::save(int _section)
 {
     UnitId::save(_section);
-
-    mSettings->set( "count", mChannels.count() );
-
-    int i = 0;
-    foreach( int id, mChannels) {
-        mSettings->set(QString("ch%1").arg(i), id);
-        i ++;
-    }
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -146,12 +138,28 @@ void Group::save(int _section)
 
 void ChannelManager::init()
 {
+    int delayChannels = gStreamsConfig.Int("delay");
+    int delay = delayChannels;
+
     // Load channels
     int channelsCount = gChannelsConfig.Int("count");
     gLog.info(0, QString("Loading %1 channels...").arg(channelsCount) );
     for( int i = 0; i < channelsCount; i ++) {
-        Channel* channel = new Channel(i);
-        mChannels[channel->id()] = channel;
+
+        // multiply channels
+        gChannelsConfig.setSection(QSTR(i));
+        int multiply = gChannelsConfig.Int("multiply");
+        if( multiply <= 0 ) multiply = 1;
+
+        for( int j = 0; j < multiply; j ++ ) {
+            Channel* channel = new Channel(i, delay);
+            mChannels[!j ? channel->id() : channel->id() + 1000000] = channel;
+
+            // do not start streems if delayCannels is < 0
+            if( delayChannels >= 0 )
+                delay += delayChannels;
+        }
+
     }
 
     // Load groups
@@ -161,6 +169,49 @@ void ChannelManager::init()
         Group* group = new Group(i);
         mGroups[group->id()] = group;
     }
+
+
+    // Assign all channels to groups
+    foreach( Channel* ch, mChannels) {
+        Group* gr = mGroups[ch->group()];
+        if( gr ) {
+            gr->add(ch->group());
+        } else {
+            gLog.error(0, QString("Invalid group id (%1) for channel %2").arg(ch->group()).arg(ch->id()) );
+        }
+
+    }
+}
+
+QList<Channel *> ChannelManager::channelsFromGroup(int groupId)
+{
+    QList<Channel*> list;
+
+    if( groupId < 0 ) {
+        // add all chanels
+        list.reserve(mChannels.count());
+        foreach( Channel* ch, mChannels) {
+            list.append(ch);
+        }
+    }else {
+        Group* gr = group(groupId);
+
+        if( !gr) {
+            return list;
+        }
+
+        list.reserve(gr->channelsCount());
+        QList<int> channels = gr->channels();
+
+        foreach( int channelId, channels) {
+            Channel* ch = channel(channelId);
+            if( ch ) {
+                list.append(ch);
+            }
+        }
+    }
+
+    return list;
 }
 
 

@@ -3,8 +3,8 @@
 #include "channel.h"
 #include "process_stream.h"
 
-ProcessStream::ProcessStream(const QString &terminalCmd, Channel *channel, bool isStart) :
-    Process(terminalCmd, 2000, isStart),
+ProcessStream::ProcessStream(const QString &terminalCmd, Channel *channel, int delay) :
+    Process(terminalCmd, 2000, delay ),
     mChanel(channel)
 {
     Q_ASSERT(channel);
@@ -25,10 +25,22 @@ void ProcessStream::onErrout(const QString &data)
 {
     Parser p(data);
 
-    if( !p.goTo("Stream #0") ) {
-        return ;
+    // stream just started - read input params
+    if( p.exists("ffmpeg version") ) {
+
     }
 
-    QString str = p.String("Video:", ",");
+    // read on-thy-fly params
+    if( !p.goTo("frame=", true)) {
+        return;
+    }
 
+    if( !p.goTo("bitrate=", true)) {
+        return;
+    }
+
+    mOutputBitrate = p.firstFloat();
+    mOutputBitrateSuffix = p.firstChunk();
+
+ //  gLog.print(data);
 }

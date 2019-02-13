@@ -20,18 +20,13 @@ public:
     UnitId(int _section, Settings* _settings);
     virtual ~UnitId(){}
 
-    int id(){ return mId;}
-    QString name(){ return mName;}
-
-    bool isValid(){ return mId >= 0; }
+    inline int id(){ return mId;}
+    inline QString name(){ return mName;}
+    inline bool isValid(){ return mId >= 0; }
 
     virtual void save(int _section);
-
     virtual void toJSon(QTextStream &ts);
 };
-
-
-
 
 class ProcessStream;
 class Client;
@@ -41,7 +36,7 @@ class Channel : public UnitId
     QString mSource;
     QString mSourceBack;
     QString mCmd;
-    int mGroup;
+    int mGroup = -1;
 
     ProcessStream* mStream = nullptr;
 
@@ -49,11 +44,11 @@ class Channel : public UnitId
 
 public:
     Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool isEnabled);
-    Channel(int _section);
+    Channel(int _section, int delay);
 
     QString source(){ return mSource; }
     QString sourceBk(){ return mSourceBack; }
-    int group(){ return mGroup; }
+    inline int group(){ return mGroup; }
     void save(int _section);
 
     QString path(){ return QString("/%1").arg(mId); }
@@ -70,11 +65,9 @@ public:
 };
 
 
-typedef QList<int> ChannelsList; // group id, channel id
-
 class Group : public UnitId
 {
-    ChannelsList mChannels;
+    QList<int> mChannels;
 public:
     Group(int _groupId, QString _name);
     Group(int _section);
@@ -83,7 +76,9 @@ public:
     void add(int channelId);
     bool isInside(int channelId);
     void save(int _section);
-    ChannelsList channels(){ return mChannels; }
+    QList<int> channels(){ return mChannels; }
+
+    inline int channelsCount() { return mChannels.count(); }
 };
 
 class QTcpSocket;
@@ -101,6 +96,10 @@ public:
 
     Client* addClient(int channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket);
     void removeClient(Client* client);
+
+    // Only for imediate use!!!
+    // if groupId ==-1 - list all channels
+    QList<Channel*> channelsFromGroup(int groupId = -1);
 };
 
 #endif // CHANNEL_H

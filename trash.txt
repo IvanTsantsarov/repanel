@@ -251,3 +251,25 @@ QString UnitId::toJSon(const QString &name, QVariant member)
 
     return QString("{\"%1\":\"%2\"").arg(name).arg(memberStr);
 }
+
+
+Parser p1(data);
+
+if( p1.goTo("Duration:", true) &&
+    p1.goTo("bitrate:", true)) {
+
+    QString strBitrate = p1.firstString();
+    if( p1.isError() ) {
+        return;
+    }
+    mInputBitrate = strBitrate;
+
+    QString strSuffix = p1.firstString();
+    if( p1.isError() ) {
+        return;
+    }
+    mInputBitrateSuffix = strSuffix;
+
+    return;
+}
+

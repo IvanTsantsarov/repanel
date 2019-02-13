@@ -8,13 +8,18 @@ class Channel;
 class ProcessStream : public Process
 {
     Channel* mChanel;
-    qint32 mBitrate = 0; // bitrate
+    QString mInputBitrate;
+    QString mInputBitrateSuffix;
+
+    float mOutputBitrate;
+    QString mOutputBitrateSuffix;
+
 public:
-    ProcessStream(const QString& terminalCmd, Channel* channel, bool isStart);
+    ProcessStream(const QString& terminalCmd, Channel* channel, int delay = 0);
     QString describe();
     Channel* channel(){ return mChanel; }
 
-    qint32 bitrate(){ return mBitrate;}
+    QString inputBitrate(){ return mInputBitrate;}
 
 protected:
     void onStdoutBin(const QByteArray& data);

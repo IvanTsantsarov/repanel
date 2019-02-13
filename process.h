@@ -17,7 +17,7 @@ class Process : public QObject
 
 public:
 
-    Process(const QString &cmd, uint restartTimout, bool isStart, QObject *parent = nullptr);
+    Process(const QString &cmd, uint restartTimout, int delayStart = 0, QObject *parent = nullptr);
     void setBinaryStdout(bool is){ mIsBinaryStdout = is; }
     virtual ~Process();
     QProcess* process(){ return mProcess; }
@@ -28,6 +28,7 @@ public:
     bool isAlive();
     void start();
     virtual QString describe();
+    qint64 pid();
 protected:
     virtual void onStdout(const QString& ) { }
     virtual void onStdoutBin(const QByteArray& ) { }
@@ -36,6 +37,7 @@ protected:
     virtual void onErroutBin(const QByteArray& ) { }
 
 protected slots:
+    virtual void onStart();
     virtual void onRestart();
     virtual void onKill();
     virtual void onUndead();

@@ -1,13 +1,32 @@
 #include "parser.h"
 
-Parser::Parser(const QString &str) :
-    mStr(str)
-{
+#define PARSER_CHECK_LENGTH( __return__ )  if( mIndex >= mLength ) { mIndex = -1; return __return__; }
+#define PARSER_CHECK_INDEX( __return__ )  if( mIndex < 0 ) { return __return__; }
 
+
+Parser::Parser(const QString &str) :
+    mStr(str), mLength(str.length())
+{
+    if( !mLength ) {
+        mIndex = -1;
+    }
 }
+
+bool Parser::skipEmpty()
+{
+    PARSER_CHECK_INDEX(false);
+
+    while( mIndex < mLength && (' ' == mStr[mIndex]) ) { mIndex++; }
+
+    PARSER_CHECK_LENGTH(false);
+    return true;
+}
+
 
 bool Parser::goTo(const QString &str, bool isAfter)
 {
+    PARSER_CHECK_INDEX(false);
+
     mIndex = mStr.indexOf(str, mIndex);
     if( mIndex < 0) {
         return false;
@@ -20,8 +39,29 @@ bool Parser::goTo(const QString &str, bool isAfter)
     return true;
 }
 
+bool Parser::goAfter(const QChar ch, int howManyTimes)
+{
+    PARSER_CHECK_INDEX(false);
+
+    int count = 0;
+    while( (mIndex < mLength) && (count < howManyTimes) ) {
+        if( ch == mStr[mIndex] ) {
+            count ++;
+        }
+
+        mIndex ++;
+    }
+
+    mIndex ++;
+
+    PARSER_CHECK_LENGTH(false);
+    return true;
+}
+
 QString Parser::String(const QString &strStart, const QString &strEnd)
 {
+    PARSER_CHECK_INDEX(QString());
+
     if( !goTo(strStart, true))
         return QString();
     int start = mIndex;
@@ -33,4 +73,61 @@ QString Parser::String(const QString &strStart, const QString &strEnd)
     mIndex += strEnd.length();
 
     return mStr.mid( start, end - start ).trimmed();
+}
+
+QString Parser::firstString()
+{
+    PARSER_CHECK_INDEX(QString());
+
+    while( mIndex < mLength && !isalnum( mStr[mIndex].toLatin1()) ) { mIndex++; }
+    int start = mIndex;
+
+    bool isNumber = false;
+    if( mIndex < (mLength-1) ) {
+        isNumber = isdigit( mStr[mIndex].toLatin1() );
+        mIndex ++;
+    }else {
+        mIndex = -1;
+        return QString();
+    }
+
+    while( (mIndex < mLength) ) {
+
+        const QChar ch = mStr[mIndex];
+
+        if( isNumber ) {
+            if( !isdigit( ch.toLatin1()) && ('.' != ch) ) break;
+        }else {
+            if( !isalnum(ch.toLatin1()) ) break;
+        }
+
+        mIndex++;
+    }
+
+    return mStr.mid(start, mIndex - start);
+}
+
+QString Parser::firstChunk()
+{
+    PARSER_CHECK_INDEX(QString());
+
+    while( mIndex < mLength ) {
+        if( isgraph(mStr[mIndex].toLatin1()) ) break;
+        mIndex ++;
+    }
+
+    PARSER_CHECK_LENGTH(QString());
+
+    int start = mIndex;
+    while( mIndex < mLength ) {
+        if( !isgraph(mStr[mIndex].toLatin1()) ) break;
+        mIndex ++;
+    }
+
+    return mStr.mid(start, mIndex - start);
+}
+
+bool Parser::exists(const QString &str)
+{
+    return mStr.indexOf(str) >= 0;
 }

@@ -4,7 +4,7 @@
 #include "macros.h"
 
 
-Process::Process(const QString& cmd, uint restartTimout, bool isStart, QObject *parent ):
+Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject *parent ):
     QObject(parent),
     mCmd(cmd),
     mRestartTimout(restartTimout)
@@ -50,9 +50,11 @@ Process::Process(const QString& cmd, uint restartTimout, bool isStart, QObject *
 
     gLog.info( 2, QString("Starting %1...").arg(describe()) );
 
-    if( isStart ) {
-        mProcess->start(mCmd);
+    if( delayStart < 0 ) {
+        return;
     }
+
+    QTimer::singleShot(delayStart, this, SLOT(onStart()));
 }
 
 Process::~Process()
@@ -110,6 +112,18 @@ QString Process::describe()
     return QString("Process \"%1\" (%2)")
             .arg(mProcess->pid())
             .arg(mProcess->program());
+}
+
+qint64 Process::pid()
+{
+    Q_ASSERT(mProcess);
+    return mProcess->pid();
+}
+
+void Process::onStart()
+{
+    gLog.info( 2, QString("Starting %1...").arg(describe()) );
+    mProcess->start(mCmd);
 }
 
 void Process::onRestart()
