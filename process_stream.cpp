@@ -1,4 +1,5 @@
 #include "logger.h"
+#include "parser.h"
 #include "channel.h"
 #include "process_stream.h"
 
@@ -22,5 +23,12 @@ void ProcessStream::onStdoutBin(const QByteArray &data)
 
 void ProcessStream::onErrout(const QString &data)
 {
+    Parser p(data);
+
+    if( !p.goTo("Stream #0") ) {
+        return ;
+    }
+
+    QString str = p.String("Video:", ",");
 
 }
