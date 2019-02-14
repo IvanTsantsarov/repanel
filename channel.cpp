@@ -87,7 +87,7 @@ void Channel::save(int _section)
 Client* Channel::addClient(Client *c)
 {
     Q_ASSERT(c);
-    mClients[c->id()] = c;
+    mClients.append(c);
     return c;
 }
 

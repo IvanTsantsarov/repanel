@@ -65,12 +65,11 @@ Logger::~Logger()
 
 void Logger::init()
 {
-    mCuCmd.append(CU_CMD "?6h");
+    // mCuCmd.append(CU_CMD "?6l");
 
-    cuPos(5, 1);
-
-    cuRegion(2, 48);
-
+    // cuPos(5, 1);
+    // cuRegion(2, 47);
+    // cuPos(48, 1);
     cuSave();
     cuExec();
 }
@@ -78,15 +77,15 @@ void Logger::init()
 void Logger::print(const QString& txt, Logger::Color fg, Logger::Color bg, bool isNewLine)
 {
     cuSave();
+    cuPos(mCuLine, 1);
     cuColor(fg, bg);
-    //cuPos(mCuLine, 1);
-    cuPos(47, 1);
     if( !mIsLastNewLine && isNewLine ) cuPrint("\n\r");
     cuPrint(txt);
     if( isNewLine ) cuPrint("\n\r");
-    cuColor();
     cuLoad();
     cuExec();
+
+    printHeader();
 
     mCuLine += txt.count('\n');
     mIsLastNewLine = isNewLine;
@@ -94,11 +93,16 @@ void Logger::print(const QString& txt, Logger::Color fg, Logger::Color bg, bool 
 
 void Logger::printHeader()
 {
+    if( !mIsShowHeader) {
+        return;
+    }
+
     cuSave();
     cuPos( 1, 1 );
+    cuErase();
     cuColor(Color::FG_BLACK, Color::BG_GREEN_BR);
     cuPrint(mHeader);
-    cuErase();
+    cuColor();
     cuLoad();
     cuExec();
 }

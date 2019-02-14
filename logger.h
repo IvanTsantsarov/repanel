@@ -101,9 +101,12 @@ public:
     QString mCuCmd;
     QString mHeader;
     int mCuLine = 1;
+    bool mIsShowHeader = false;
     void printHeader();
 
 public:
+
+    // Fucked up VT102 standart
     void cuClear();
     void cuAttr(CuAttr attr = CuAttr::OFF);
     void cuColor( Color fg = Color::FG_DEFAULT, Color bg = Color::BG_DEFAULT );
@@ -156,6 +159,8 @@ public:
     QString counterPrintKey(int key);
 
     void setHeader(const QString& header);
+    void showHeader(bool is){ mIsShowHeader = is; }
+    bool isHeader(){ return mIsShowHeader; }
 };
 
 

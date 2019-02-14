@@ -54,7 +54,7 @@ int Settings::Int(const QString &name)
     int value = mSettings->value(path(name)).toInt(&mIsOk);
 
     if( !mIsOk) {
-        gLog.error(0, QString("Settings: %1, get int value: %2"));
+        gLog.warning(2, QString("Settings: %1, get int value: %2/%3").arg(name).arg(mSection).arg(name));
     }
     return value;
 }
@@ -63,7 +63,7 @@ unsigned int Settings::UInt(const QString &name)
 {
     unsigned int value = mSettings->value(path(name)).toUInt(&mIsOk);
     if( !mIsOk) {
-        gLog.error(0, QString("Settings: %1, get uint value: %2"));
+        gLog.warning(2, QString("Settings: %1, get int value: %2/%3").arg(name).arg(mSection).arg(name));
     }
     return value;
 }

@@ -103,7 +103,7 @@ void Manager::printHelp()
         "   conf [1...4]: Prints config: 1-channels, 2-groups, 3-panel, 4-streams\n"
         "   edc [id] [0..1]: Enable/disable channel\n"
         "   exit: Quits programs\n"
-        "   head: Print panel header info\n"
+        "   head: Show/hide header\n"
         "   help: Print this help\n"
         "   pussy: Yet another sweety\n"
         "   restart: Restart Repanel\n"
@@ -152,7 +152,7 @@ void Manager::onCommand(const QString& str)
     } else if( cmd == "exit" ) {
         qApp->quit();
     } else if( cmd == "head" ) {
-        gLog.print( header() );
+        gLog.showHeader(!gLog.isHeader());
     } else if( cmd == "help" ) {
         printHelp();
     } else if( cmd == "net" ) {
@@ -181,16 +181,16 @@ QString Manager::timeUp()
     QTime t = QTime(0, 0).addSecs(INT(sec));
 
     return QString("%1d:%2h:%3m:%4s")
-            .arg(days).arg(t.hour()).arg(t.minute()).arg(t.second());
+            .arg(static_cast<int>(days)).arg(t.hour()).arg(t.minute()).arg(t.second());
 }
 
 QString Manager::header(bool isName)
 {
-    return QString("%4%1 %2 %3")
+    return QString("%1%2 %3 %4")
+            .arg(isName ? "Repanel " : "")
             .arg(timeUp())
             .arg(mProcessNetwork->string())
-            .arg(mProcessTop->string())
-            .arg(isName ? "Repanel " : "");
+            .arg(mProcessTop->string());
 }
 
 void Manager::onUpdate()
