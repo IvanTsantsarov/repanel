@@ -22,9 +22,7 @@ protected:
     void onStdout(const QString& out);
 
 protected slots:
-    virtual void onStart();
-    virtual void onRestart();
-
+    virtual void onStarted();
 
 };
 

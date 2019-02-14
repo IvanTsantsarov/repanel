@@ -15,6 +15,8 @@ public:
     static int str2int(const QString& str);
     static float str2float(const QString& str);
     static double str2double(const QString& str);
+    static QByteArray readAll(const QString& fileName);
+    static QString readAllUtf8(const QString& fileName);
 
 signals:
 

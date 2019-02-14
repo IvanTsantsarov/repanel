@@ -4,5 +4,5 @@ top -b -p{ffmpeg pid 0} -p{ffmpeg pid 1} -p{ffmpeg pid 0}...
 
 top -b -n 1 -p 0
 
-
+cat /sys/class/net/enp2s0/statistics/rx_bytes
 

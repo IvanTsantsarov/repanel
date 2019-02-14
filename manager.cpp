@@ -63,6 +63,7 @@ void Manager::init()
     f.close();
 
     QString interface = gPanelConfig.String("interface");
+    int refreshTimeout = gPanelConfig.Int("refreshTimeout");
 
     if( interface.isEmpty() ) {
         gLog.error(0, QString("*** Critical! *** Network interface name missing in %1. Add \"interface\" field in config file! Aborting...")
@@ -70,8 +71,7 @@ void Manager::init()
 
         exit(0);
     }
-
-    mProcessNetwork->init(interface);
+    mProcessNetwork->init(interface, refreshTimeout);
 
 
     if( gStreamsConfig.Bool("enabled") ) {

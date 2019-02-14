@@ -53,7 +53,7 @@ Channel::Channel(int _id, QString _name, QString _source, QString _sourceBack, Q
     mCmd = _cmd;
     mGroup = _group;
 
-    mStream = new ProcessStream(mCmd, this);
+    mStream = new ProcessStream(mCmd, this, isEnabled ? 0 : -1);
 
     // save channels if created with this constructor
     int section = gChannelsConfig.Int("count");
@@ -155,12 +155,24 @@ void ChannelManager::init()
 
         // multiply channels
         gChannelsConfig.setSection(QSTR(i));
+
         int multiply = gChannelsConfig.Int("multiply");
         if( multiply <= 0 ) multiply = 1;
 
         for( int j = 0; j < multiply; j ++ ) {
-            Channel* channel = new Channel(i, delay);
-            mChannels[!j ? channel->id() : channel->id() + 1000000] = channel;
+            Channel* ch = new Channel(i, delay);
+
+            int id = !j ? ch->id() : ch->id() + 1000000;
+
+            if( mChannels.contains(id) ) {
+                gLog.error(0, QString("Channel ID=%1 already exist in %2. Skipping chanel from section %3")
+                           .arg(ch->id()).arg(CHANNELS_CONFIG_NAME).arg(i) );
+                delete ch;
+                continue;
+            }
+
+
+            mChannels[id] = ch;
 
             // do not start streems if delayCannels is < 0
             if( delayChannels >= 0 )

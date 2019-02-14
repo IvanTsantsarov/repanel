@@ -1,7 +1,10 @@
 #include <QAbstractSocket>
 #include <QTextStream>
+#include <QFile>
+#include <QFileInfo>
 
 #include "tools.h"
+#include "logger.h"
 
 
 
@@ -46,4 +49,26 @@ float Tools::str2float(const QString &str)
 double Tools::str2double(const QString &str)
 {
     return atof(str.toUtf8().data());
+}
+
+QByteArray Tools::readAll(const QString &fileName)
+{
+    QFile f(fileName);
+
+    if( !f.exists() ) {
+        gLog.error(2, QString("Tools::readAll(): File not exists %1").arg(fileName));
+        return QByteArray();
+    }
+
+    if( !f.open(QIODevice::ReadOnly)) {
+        gLog.error(2, QString("Tools::readAll(): Error opening %1").arg(fileName));
+        return QByteArray();
+    }
+
+    return f.readAll();
+}
+
+QString Tools::readAllUtf8(const QString &fileName)
+{
+    return QString::fromUtf8(readAll(fileName));
 }

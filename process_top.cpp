@@ -6,7 +6,7 @@
 #include "process_top.h"
 #include "process_stream.h"
 
-#define PROCESS_TOP_CMD "top -b"
+#define PROCESS_TOP_CMD "top -b -n 1"
 
 void ProcessTop::prepareCmd()
 {
@@ -78,13 +78,12 @@ void ProcessTop::onStdout(const QString &out)
         return;
     }
 
-
     while( p.goTo("\n", true) ) {
-        gLog.print(p.remains());
         int pid = p.firstInt();
         p.skipSpaceChunks(8);
 
         QString cpu = p.tillChar(' ');
+        p.skipSpaceChunks(1);
         QString mem = p.tillChar(' ');
 
         Channel* ch = mManager->channel( mProcesses[pid] );
@@ -92,20 +91,12 @@ void ProcessTop::onStdout(const QString &out)
             ch->mCpuPerc = Parser::toValue<int>(cpu);
             ch->mMemPerc = Parser::toValue<int>(mem);
         }
-
-
     }
 
 }
 
-void ProcessTop::onStart()
+void ProcessTop::onStarted()
 {
+    Process::onStarted();
     prepareCmd();
-    Process::onStart();
-}
-
-void ProcessTop::onRestart()
-{
-    prepareCmd();
-    Process::onRestart();
 }

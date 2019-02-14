@@ -62,12 +62,16 @@ bool Parser::skipSpaceChunks(int howManyTimes)
     PARSER_CHECK_INDEX(false);
 
     int count = 0;
-    while( (mIndex < mLength) && (count < howManyTimes) ) {
+    while( (mIndex < mLength) ) {
         if( isspace(mStr[mIndex].toLatin1()) ) {
             count ++;
             do{
                 mIndex ++;
             }while (mIndex < mLength && isspace(mStr[mIndex].toLatin1()) );
+
+            if( count >= howManyTimes ) {
+                break;
+            }
         }
 
         mIndex ++;

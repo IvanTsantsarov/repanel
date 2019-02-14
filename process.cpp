@@ -51,7 +51,7 @@ Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject
 
     });
 
-    gLog.info( 2, QString("Starting %1...").arg(describe()) );
+    gLog.info( 3, QString("Starting %1...").arg(describe()) );
 
     if( delayStart < 0 ) {
         return;
@@ -125,7 +125,7 @@ qint64 Process::pid()
 
 void Process::onStart()
 {
-    gLog.info( 2, QString("Starting %1...").arg(describe()) );
+    gLog.info( 3, QString("Starting %1...").arg(describe()) );
     mProcess->start(mCmd);
 }
 
@@ -136,7 +136,7 @@ void Process::onStarted()
 
 void Process::onRestart()
 {
-    gLog.info( 2, QString("Restarting %1...").arg(describe()) );
+    gLog.info( 3, QString("Restarting %1...").arg(describe()) );
     mProcess->start(mCmd);
 }
 

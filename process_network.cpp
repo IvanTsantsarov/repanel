@@ -1,11 +1,12 @@
-#include <QNetworkAccessManager>
-#include <QNetworkConfiguration>
+//#include <QNetworkAccessManager>
+//#include <QNetworkConfiguration>
 
 #include "process_network.h"
 #include "logger.h"
 #include "parser.h"
+#include "tools.h"
 
-#define PROCESS_IFCONFIG_CMD "ifconfig"
+#define PROCESS_NETWORK_STAT_DIR "/sys/class/net/"
 
 #define KiB 1024L
 #define MiB (KiB*KiB)
@@ -14,15 +15,17 @@
 
 
 ProcessNetwork::ProcessNetwork(QObject *parent) :
-    Process ( "", 1000, false, parent)
+    QObject(parent)
 {
-
 }
 
-void ProcessNetwork::init(const QString &interfaceName)
+void ProcessNetwork::init(const QString &interfaceName, int refreshMsec)
 {
-    setCmd( QString("%1 %2").arg(PROCESS_IFCONFIG_CMD).arg(interfaceName) );
-    start();
+    mInterface = interfaceName;
+    mDir = QString("%1/%2/statistics/").arg(PROCESS_NETWORK_STAT_DIR).arg(mInterface);
+
+    connect( &mTimer, SIGNAL(timeout()), this, SLOT(onUpdate()) );
+    mTimer.start(refreshMsec);
 }
 
 QString ProcessNetwork::string()
@@ -30,7 +33,6 @@ QString ProcessNetwork::string()
     if( mTx < 0 || mRx < 0) {
         return QString();
     }
-
     return QString("RX: %1, TX: %2").arg(toString(mRxD)).arg(toString(mTxD));
 }
 
@@ -63,16 +65,22 @@ QString ProcessNetwork::toString(qint64 val)
 }
 
 
-void ProcessNetwork::onStdout(const QString &out)
+void ProcessNetwork::onUpdate()
 {
-    Parser p(out);
     QDateTime now = QDateTime::currentDateTime();
 
-    qint64 tx = p.value<qint64>("TX", "bytes");
-    qint64 rx = p.value<qint64>("RX", "bytes");
+    QString strRx = Tools::readAllUtf8(mDir + "rx_bytes");
+    QString strTx = Tools::readAllUtf8(mDir + "tx_bytes");
+    qint64 tx = Parser::toValue<qint64>(strTx);
+    qint64 rx = Parser::toValue<qint64>(strRx);
 
     if( mLastTime.isValid() ) {
         qint64 sec = mLastTime.secsTo(now);
+
+        if( sec < 1) {
+            return;
+        }
+
         mTxD = (tx - mTx) / sec;
         mRxD = (rx - mRx) / sec;
     }
