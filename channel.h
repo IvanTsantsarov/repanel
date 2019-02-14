@@ -68,6 +68,7 @@ public:
     void sendStream(const QByteArray& data);
 
     void toJSon(QTextStream &ts);
+    QString info();
 };
 
 
@@ -93,6 +94,7 @@ class ChannelManager
 {
     QMap<int, Channel*> mChannels;
     QMap<int, Group*> mGroups;
+    QMap<int, Client*> mClients;
 
 public:
     void init();
@@ -101,7 +103,7 @@ public:
     Group* group(int id){ return mGroups[id]; }
 
     Client* addClient(int channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket);
-    void removeClient(Client* client);
+    bool removeClient(int id);
 
     // Only for imediate use!!!
     // if groupId ==-1 - list all channels

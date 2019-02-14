@@ -78,10 +78,7 @@ SocketReader::SocketReader(ChannelManager *manager, QTcpSocket *socket, int maxR
 void SocketReader::onDisconnect()
 {
     gLog.info(1, QString("Disconnected from channel %1").arg(mClient->channelId()) );
-    mChannelManager->removeClient(mClient);
-
-    mSocket->deleteLater();
-    mSocket = nullptr;
+    mChannelManager->removeClient(mClient->id());
 
     deleteLater();
 }

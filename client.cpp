@@ -3,6 +3,16 @@
 #include "client.h"
 #include "logger.h"
 
+int Client::mGlobalId = 10;
+
+Client::Client(int _channelId, const QString &_ip, const QString& _agent, QTcpSocket *_socket ) :
+    mChannelId(_channelId), mIp(_ip), mAgent(_agent), mSocket(_socket)
+{
+    mId = ++ mGlobalId;
+    gLog.counterRegister(COUNTER_CLIENT_SOCKET, "Client socket");
+}
+
+
 void Client::sendSocket(const QByteArray &data)
 {
     if( !data.size() ) {
@@ -36,21 +46,19 @@ void Client::sendSocket(const QByteArray &data)
     };
 }
 
-Client::Client(int _channelId, const QString &_ip, const QString& _agent, QTcpSocket *_socket ) :
-    mChannelId(_channelId), mIp(_ip), mAgent(_agent), mSocket(_socket)
-{
-    gLog.counterRegister(COUNTER_CLIENT_SOCKET, "Client socket");
-}
 
 Client::~Client()
 {
-    kick();
-}
-void Client::kick()
-{
     if( mSocket && mSocket->isOpen() ) {
         mSocket->close();
+        mSocket->deleteLater();
+        mSocket = nullptr;
     }
+}
+
+void Client::toJSon(QTextStream &ts)
+{
+    ts << "id:" << mId << "," << "channelId:" << mChannelId << "," << "ip:" << mIp << "," << "agent:" << mAgent;
 }
 
 void Client::setBuffered(bool is)

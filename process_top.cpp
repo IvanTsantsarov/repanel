@@ -15,6 +15,7 @@ void ProcessTop::prepareCmd()
     int index = 0;
     mProcesses.clear();
     foreach( Channel* ch, list){
+
         qint64 pid = ch->stream()->pid();
 
         if( !pid ) {

@@ -1,6 +1,7 @@
 #ifndef CLIENT_H
 #define CLIENT_H
 
+#include <QTextStream>
 #include <QString>
 #include <QTimer>
 
@@ -10,12 +11,14 @@ class Client : public QObject
 {
     Q_OBJECT
 
+    static int mGlobalId;
+
+    int mId = -1;
     int mChannelId = -1;
     QString mIp;
     QString mAgent;
     QTcpSocket* mSocket = nullptr;
     bool mIsDeleting = false;
-
 
     QByteArray mStreamData;
     bool mIsData = false;
@@ -28,10 +31,15 @@ public:
     Client(int _channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket);
     ~Client();
 
+    int id(){ return mId; }
     int channelId(){ return mChannelId; }
     void sendStream(const QByteArray& data);
     void setBuffered(bool is);
-    void kick();
+
+    void toJSon(QTextStream& ts);
+
+    static int globalId();
+    static void setGlobalId(int globalId);
 
 private slots:
     void  onTimerStream();

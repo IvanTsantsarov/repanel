@@ -86,14 +86,15 @@ void Channel::save(int _section)
 
 Client* Channel::addClient(Client *c)
 {
-    mClients.append(c);
+    Q_ASSERT(c);
+    mClients[c->id()] = c;
     return c;
 }
 
 void Channel::removeClient(Client *c)
 {
-    mClients.removeOne(c); // trash comment
-    // delete c; // trash comment, but crashing - maybe it's from another thread
+    Q_ASSERT(c);
+    mClients.removeOne(c);
 }
 
 void Channel::sendStream(const QByteArray &data)
@@ -107,6 +108,15 @@ void Channel::toJSon(QTextStream &ts)
 {
     UnitId::toJSon(ts);
     ts << ",src:" << mSource << "," << "src_bk:" << mSourceBack << "," << "cmd:" << mCmd << "," << "group:" << mGroup;
+}
+
+QString Channel::info()
+{
+    QString json;
+    QTextStream ts(&json);
+    toJSon(ts);
+    json.replace(',', '\n');
+    return QString("%1\nCpu:%2%\nMem:%3% ").arg(json).arg(mCpuPerc).arg(mMemPerc);
 }
 
 
@@ -210,7 +220,9 @@ QList<Channel *> ChannelManager::channelsFromGroup(int groupId)
         // add all chanels
         list.reserve(mChannels.count());
         foreach( Channel* ch, mChannels) {
-            list.append(ch);
+            if( ch ) {
+                list.append(ch);
+            }
         }
     }else {
         Group* gr = group(groupId);
@@ -246,17 +258,30 @@ Client* ChannelManager::addClient(int channelId, const QString &_ip, const QStri
     gLog.info(1, QString("Adding client (%1, %2) to channel %3")
                .arg(_ip).arg(_agent).arg(channelId));
 
-    return ch->addClient( new Client(channelId, _ip, _agent, _socket ) );
+    Client* cl = new Client(channelId, _ip, _agent, _socket );
+    mClients[cl->id()] = cl;
+    return ch->addClient(cl);
 }
 
-void ChannelManager::removeClient(Client *client)
+bool ChannelManager::removeClient(int id)
 {
-    Q_ASSERT(client);
+    Q_ASSERT(id);
 
-    Channel* ch = mChannels[client->channelId()];
+    Client* cl = mClients[id];
+    if( !cl) {
+        return false;
+    }
+
+    Channel* ch = mChannels[cl->channelId()];
 
     if( ch ) {
-        ch->removeClient(client);
+        ch->removeClient(cl);
     }
+
+    mClients.remove(cl->id());
+
+    delete cl;
+
+    return true;
 }
 

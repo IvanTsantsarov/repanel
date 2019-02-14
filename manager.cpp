@@ -97,8 +97,8 @@ void Manager::printHelp()
     gLog.print( "Usage:repanel [command]", c );
     gLog.print( "Commands:", c );
     gLog.print( "~~~~~~~~~", c );
-    gLog.print( " * channel [id]: Prints chanel info if [id] specified, or prints all channels", c );
-    gLog.print( " * client [id]: Prints client info if [id] specified, or prints all channels", c );
+    gLog.print( "   channel [id]: Prints chanel info with specified id", c );
+    gLog.print( " * client [id]: Prints client info specified id", c );
     gLog.print( "   cls: Clear screen", c );
     gLog.print( "   conf [1...4]: Prints config: 1-channels, 2-groups, 3-panel, 4-streams", c );
     gLog.print( "   edc [id] [0..1]: Enable/disable channel", c );
@@ -133,8 +133,18 @@ void Manager::onCommand(const QString& str)
         QTextStream(&str1) >> int1;
     }
 
-    if( cmd == "cls" ) {
+    if( cmd == "channel" ) {
+        if( argCount ) {
+            Channel* ch = mChannelManager->channel(int1);
+            if( !ch ) {
+                qDebug() << QString("Error: Channel with id=%1 not found!").arg(int1);
+                return;
+            }
 
+            gLog.print(ch->info());
+            return;
+        }
+    } else if( cmd == "cls" ) {
         QString str;
         for( int i = 0; i < 100; i ++ ) {
             str += "\n\n\n\n\n\n\n\n\n\n\n\n\n\n";
