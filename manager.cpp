@@ -103,13 +103,11 @@ void Manager::printHelp()
     gLog.print( "   conf [1...4]: Prints config: 1-channels, 2-groups, 3-panel, 4-streams", c );
     gLog.print( "   edc [id] [0..1]: Enable/disable channel", c );
     gLog.print( "   exit: Quits programs", c );
+    gLog.print( "   head: Print panel header info", c );
     gLog.print( "   help: Print this help", c );
-    gLog.print( "   net: Print network speed", c );
     gLog.print( "   pussy: Yet another sweety", c );
     gLog.print( "   restart: Restart Repanel", c );
     gLog.print( "   stream [id]: Print stream info", c );
-    gLog.print( "   top: Show cpu usage and mem free", c );
-    gLog.print( "   up: Time up", c );
     gLog.print( "   verb [0..3]: Set verbose level", c );
     gLog.print( "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", c );
     gLog.print( " * - To be announced", c );
@@ -146,6 +144,11 @@ void Manager::onCommand(const QString& str)
         gLog.print( gPanelConfig.toString(), Logger::Color::FG_GREEN );
     } else if( cmd == "exit" ) {
         qApp->quit();
+    } else if( cmd == "head" ) {
+        gLog.print( QString("%1 %2 %3")
+                    .arg(timeUp())
+                    .arg(mProcessNetwork->string())
+                    .arg(mProcessTop->string()) );
     } else if( cmd == "help" ) {
         printHelp();
     } else if( cmd == "net" ) {
@@ -156,8 +159,6 @@ void Manager::onCommand(const QString& str)
         gOS.restartApp();
     } else if( cmd == "top" ) {
         gLog.print(mProcessTop->string(), Logger::Color::FG_GREEN);
-    } else if( cmd == "up" ) {
-        gLog.print(timeUp());
     } else if( cmd == "verb" ) {
         if( !argCount ) {
             gLog.print( QString("Verbose level=%1").arg(gLog.verboseLevel()) );

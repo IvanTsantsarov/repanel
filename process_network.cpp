@@ -33,7 +33,7 @@ QString ProcessNetwork::string()
     if( mTx < 0 || mRx < 0) {
         return QString();
     }
-    return QString("RX: %1, TX: %2").arg(toString(mRxD)).arg(toString(mTxD));
+    return QString("Rx:%1, Tx:%2").arg(toString(mRxD)).arg(toString(mTxD));
 }
 
 QString ProcessNetwork::toString(qint64 val)
@@ -61,7 +61,7 @@ QString ProcessNetwork::toString(qint64 val)
 
     result = static_cast<qreal>(val) / div;
 
-    return QString("%1 %2").arg(result, 0, 'f', 1).arg(suffix);
+    return QString("%1%2").arg(result, 0, 'f', 1).arg(suffix);
 }
 
 

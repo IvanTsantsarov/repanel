@@ -43,7 +43,7 @@ ProcessTop::ProcessTop(ChannelManager* channelManager, QObject *parent) :
 
 QString ProcessTop::string()
 {
-    return QString("CPU: %1% MEM: %2%").arg(mCPU).arg(mMemUsedPerc);
+    return QString("CPU:%1% MEM:%2%").arg(mCPU).arg(mMemUsedPerc);
 }
 
 
