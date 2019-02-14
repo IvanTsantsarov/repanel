@@ -280,3 +280,10 @@ if( ba.size() != fi.size() ) {
     gLog.warning(2, QString("Tools::readAll(): File (%1) size %2 != read %3")
                  .arg(fileName).arg(fi.size()).arg(ba.size()));
 }
+
+
+cuSave();
+cuPos(30, 0);
+
+cuColor();
+cuLoad();

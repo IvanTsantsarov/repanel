@@ -94,23 +94,23 @@ void Manager::printHelp()
 {
     Logger::Color c = Logger::Color::FG_BLUE_BR;
 
-    gLog.print( "Usage:repanel [command]", c );
-    gLog.print( "Commands:", c );
-    gLog.print( "~~~~~~~~~", c );
-    gLog.print( "   channel [id]: Prints chanel info with specified id", c );
-    gLog.print( " * client [id]: Prints client info specified id", c );
-    gLog.print( "   cls: Clear screen", c );
-    gLog.print( "   conf [1...4]: Prints config: 1-channels, 2-groups, 3-panel, 4-streams", c );
-    gLog.print( "   edc [id] [0..1]: Enable/disable channel", c );
-    gLog.print( "   exit: Quits programs", c );
-    gLog.print( "   head: Print panel header info", c );
-    gLog.print( "   help: Print this help", c );
-    gLog.print( "   pussy: Yet another sweety", c );
-    gLog.print( "   restart: Restart Repanel", c );
-    gLog.print( "   stream [id]: Print stream info", c );
-    gLog.print( "   verb [0..3]: Set verbose level", c );
-    gLog.print( "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", c );
-    gLog.print( " * - To be announced", c );
+    gLog.print( "Usage:repanel [command]\n"
+        "Commands:\n"
+        "~~~~~~~~~\n"
+        "   channel [id]: Prints chanel info with specified id\n"
+        " * client [id]: Prints client info specified id\n"
+        "   cls: Clear screen\n"
+        "   conf [1...4]: Prints config: 1-channels, 2-groups, 3-panel, 4-streams\n"
+        "   edc [id] [0..1]: Enable/disable channel\n"
+        "   exit: Quits programs\n"
+        "   head: Print panel header info\n"
+        "   help: Print this help\n"
+        "   pussy: Yet another sweety\n"
+        "   restart: Restart Repanel\n"
+        "   stream [id]: Print stream info\n"
+        "   verb [0..3]: Set verbose level\n"
+        "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
+        " * - To be announced", c );
 }
 
 
@@ -137,7 +137,7 @@ void Manager::onCommand(const QString& str)
         if( argCount ) {
             Channel* ch = mChannelManager->channel(int1);
             if( !ch ) {
-                qDebug() << QString("Error: Channel with id=%1 not found!").arg(int1);
+                gLog.print( QString("Error: Channel with id=%1 not found!").arg(int1) );
                 return;
             }
 
@@ -145,20 +145,14 @@ void Manager::onCommand(const QString& str)
             return;
         }
     } else if( cmd == "cls" ) {
-        QString str;
-        for( int i = 0; i < 100; i ++ ) {
-            str += "\n\n\n\n\n\n\n\n\n\n\n\n\n\n";
-        }
-        gLog.print(str);
+        gLog.cuClear();
+        gLog.cuExec();
     } else if( cmd == "conf" ) {
         gLog.print( gPanelConfig.toString(), Logger::Color::FG_GREEN );
     } else if( cmd == "exit" ) {
         qApp->quit();
     } else if( cmd == "head" ) {
-        gLog.print( QString("%1 %2 %3")
-                    .arg(timeUp())
-                    .arg(mProcessNetwork->string())
-                    .arg(mProcessTop->string()) );
+        gLog.print( header() );
     } else if( cmd == "help" ) {
         printHelp();
     } else if( cmd == "net" ) {
@@ -167,8 +161,6 @@ void Manager::onCommand(const QString& str)
         gLog.print(gPussy.get(), Logger::Color::FG_RED_BR);
     } else if( cmd == "restart" ) {
         gOS.restartApp();
-    } else if( cmd == "top" ) {
-        gLog.print(mProcessTop->string(), Logger::Color::FG_GREEN);
     } else if( cmd == "verb" ) {
         if( !argCount ) {
             gLog.print( QString("Verbose level=%1").arg(gLog.verboseLevel()) );
@@ -176,7 +168,7 @@ void Manager::onCommand(const QString& str)
             gLog.setVerbose(int1);
         }
     } else {
-        qDebug() << "Unknown command: " << cmd;
+        gLog.print( QString("Unknown command: %1").arg(cmd) );
     }
 }
 
@@ -192,6 +184,15 @@ QString Manager::timeUp()
             .arg(days).arg(t.hour()).arg(t.minute()).arg(t.second());
 }
 
+QString Manager::header(bool isName)
+{
+    return QString("%4%1 %2 %3")
+            .arg(timeUp())
+            .arg(mProcessNetwork->string())
+            .arg(mProcessTop->string())
+            .arg(isName ? "Repanel " : "");
+}
+
 void Manager::onUpdate()
 {
     // this muset be replaces with ready read signal
@@ -200,4 +201,6 @@ void Manager::onUpdate()
     QByteArray ba = mStdOut->readAll();
     ba.replace('\n', '\0');
     onCommand( QString::fromUtf8( ba ) );
+
+    gLog.setHeader(header(true));
 }

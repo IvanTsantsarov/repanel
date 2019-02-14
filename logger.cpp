@@ -7,6 +7,8 @@
 #include "macros.h"
 
 #define LOG_DIR "log"
+#define CU_ESC "\033"
+#define CU_CMD CU_ESC "["
 
 Logger gLog;
 
@@ -38,6 +40,8 @@ void Logger::appendToFile(const QString &str, Type type )
         mFile->flush();
 }
 
+
+
 Logger::Logger()
 {
     QDir dir(QDir::current());
@@ -59,25 +63,46 @@ Logger::~Logger()
     print( counterPrintAll() );
 }
 
-void Logger::print(const QString& txt, Logger::Color fg, Logger::Color bk, bool isNewLine)
+void Logger::init()
 {
+    mCuCmd.append(CU_CMD "?6h");
 
-    // 033 is in octal!!!
-    QString colorString = QString("%1\033[%2;%3m")
-            .arg(!mIsLastNewLine && isNewLine ? "\n" : "")
-            .arg(INT(fg))
-            .arg(INT(bk));
+    cuPos(5, 1);
 
-    QString all = mIsColor ? QString("%1%2%3\033[%4m")
-                             .arg(colorString).arg(txt)
-                             .arg(isNewLine ? "\n" : "")
-                             .arg(INT(Color::FG_DEFAULT))
-                           :
-                             QString("%1%2").arg(txt).arg(isNewLine ? "\n" : "");
+    cuRegion(2, 48);
 
-    mIsLastNewLine = isNewLine;
-    QTextStream(stdout) << all;
+    cuSave();
+    cuExec();
 }
+
+void Logger::print(const QString& txt, Logger::Color fg, Logger::Color bg, bool isNewLine)
+{
+    cuSave();
+    cuColor(fg, bg);
+    //cuPos(mCuLine, 1);
+    cuPos(47, 1);
+    if( !mIsLastNewLine && isNewLine ) cuPrint("\n\r");
+    cuPrint(txt);
+    if( isNewLine ) cuPrint("\n\r");
+    cuColor();
+    cuLoad();
+    cuExec();
+
+    mCuLine += txt.count('\n');
+    mIsLastNewLine = isNewLine;
+}
+
+void Logger::printHeader()
+{
+    cuSave();
+    cuPos( 1, 1 );
+    cuColor(Color::FG_BLACK, Color::BG_GREEN_BR);
+    cuPrint(mHeader);
+    cuErase();
+    cuLoad();
+    cuExec();
+}
+
 
 void Logger::printVerbosed(int verbose, int registrantId, int msgId,
                            const QString& txt, Logger::Color fg, Logger::Color bk)
@@ -116,7 +141,7 @@ void Logger::debug(int verbose, const QString &txt)
     appendToFile(txt, Type::DEBG);
 
     if( canVerbose(verbose) ) {
-        print(txt, Color::FG_MAGENTA);
+        print(txt, Color::FG_MAGENTA, Color::BG_BLACK_BR);
     }
 }
 
@@ -195,9 +220,108 @@ QString Logger::counterPrintKey(int key)
     return result;
 }
 
+void Logger::setHeader(const QString &header)
+{
+    mHeader = header;
+    printHeader();
+}
+
 
 void Logger::setVerbose(int verbose)
 {
     mVerbose = verbose;
     gLog.print( QString("Verbose level:%1").arg(verbose), Color::FG_MAGENTA_BR );
 }
+
+
+//////////////////////////////////////////////////////////////////////////////////////////
+/// Cursor commands
+//////////////////////////////////////////////////////////////////////////////////////////
+
+void Logger::cuClear()
+{
+    if( mIsModern ) {
+        mCuCmd.append( CU_ESC "c");
+    }else {
+        for( int i = 0; i < 100; i ++ )
+            printf("\n");
+    }
+}
+
+void Logger::cuAttr(Logger::CuAttr attr)
+{
+    if( mIsModern ) {
+        mCuCmd.append( QString(CU_CMD "%1m").arg(static_cast<int>(attr)) );
+    }
+}
+
+
+void Logger::cuColor(Logger::Color fg, Logger::Color bg )
+{
+    if( mIsModern ) {
+        mCuCmd.append( QString(CU_CMD "%1;%2m")
+                       .arg(static_cast<int>(fg))
+                       .arg(static_cast<int>(bg)) );
+    }
+}
+
+void Logger::cuPos(int line, int column)
+{
+    if( mIsModern ) {
+        mCuCmd.append( QString(CU_CMD "%1;%2H").arg(line).arg(column) );
+    }
+}
+
+void Logger::cuErase()
+{
+    mCuCmd.append( CU_CMD "K" );
+}
+
+void Logger::cuPrint(const QString &str)
+{
+    mCuCmd.append(str);
+}
+
+void Logger::cuUp(int lines)
+{
+    mCuCmd.append( QString(CU_CMD "%1A").arg(lines) );
+}
+
+void Logger::cuDown(int lines)
+{
+    mCuCmd.append( QString(CU_CMD "%1B").arg(lines) );
+}
+
+void Logger::cuLeft(int cols)
+{
+    mCuCmd.append( QString(CU_CMD "%1D").arg(cols) );
+}
+
+void Logger::cuRight(int cols)
+{
+    mCuCmd.append( QString(CU_CMD "%1C").arg(cols) );
+}
+
+void Logger::cuSave()
+{
+    mCuCmd.append( CU_CMD "s" );
+}
+
+void Logger::cuLoad()
+{
+    mCuCmd.append( CU_CMD "u" );
+}
+
+void Logger::cuRegion(int top, int bottom)
+{
+    mCuCmd.append( QString(CU_CMD "%1;%2r").arg(top).arg(bottom) );
+}
+
+void Logger::cuExec()
+{
+    QTextStream(stdout) << mCuCmd;
+    mCuCmd.clear();
+}
+
+
+

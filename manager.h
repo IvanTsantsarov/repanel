@@ -41,6 +41,8 @@ public:
     void printHelp();
     QString timeUp();
 
+    QString header(bool isName = false);
+
 signals:
 
 public slots:
