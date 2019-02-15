@@ -43,7 +43,9 @@ public:
     QString timeUp();
 
     QString header(bool isName = false);
-    void headerJSon(QTextStream &ts);
+    QJsonObject headerJSon();
+
+    ChannelManager* cm(){ return mChannelManager; }
 
 signals:
 

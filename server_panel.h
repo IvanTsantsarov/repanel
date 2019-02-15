@@ -6,13 +6,20 @@
 
 class QTcpServer;
 class QNetworkSession;
+class Manager;
+
 
 class RequestHandlerPanel : public HttpRequestHandler
 {
     void service(HttpRequest& request, HttpResponse& response);
 
+    bool checkRequestService( HttpRequest& request, HttpResponse& response );
+    void respChannels(HttpResponse &response, int groupId);
+
+    Manager* mManager;
 public:
-    RequestHandlerPanel( QObject* parent = nullptr);
+    RequestHandlerPanel( Manager* manager, QObject* parent = nullptr );
+
 };
 
 
@@ -25,7 +32,7 @@ class ServerPanel : public QObject
 
 public:
     ServerPanel(QObject *parent = nullptr);
-    void listen();
+    void listen(Manager* manager);
 };
 
 #endif // SERVER_H

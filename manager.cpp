@@ -83,7 +83,7 @@ void Manager::init()
 
 
     if( gPanelConfig.Bool("enabled") ) {
-        mServerPanel->listen();
+        mServerPanel->listen(this);
     } else {
         gLog.warning(0, QString("Panel HTTP server disabled from %1").arg(PANEL_CONFIG_NAME) );
     }
@@ -200,11 +200,13 @@ QString Manager::header(bool isName)
             .arg(mProcessTop->string());
 }
 
-void Manager::headerJSon(QTextStream& ts)
+QJsonObject Manager::headerJSon()
 {
-    ts << "{ tm:" << timeUp() << ","
-       << "net:" << mProcessNetwork->string() << ","
-       << "sys:" << mProcessTop->string() << " }";
+    QJsonObject json;
+    json["tm"] = timeUp();
+    json["net"] = mProcessNetwork->string();
+    json["sys"] = mProcessTop->string();
+    return json;
 }
 
 void Manager::onUpdate()
