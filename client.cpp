@@ -69,7 +69,7 @@ QJsonObject Client::toJSon()
 
 QString Client::info()
 {
-    return Tools::json2str(toJSon());
+    return Tools::json2str(toJSon(), false);
 }
 
 

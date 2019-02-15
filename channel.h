@@ -32,6 +32,8 @@ public:
     virtual void save(int _section);
     virtual void fromJson(QJsonObject& json);
     virtual QJsonObject toJSon();
+
+    QString info();
 };
 
 class ProcessStream;
@@ -75,7 +77,6 @@ public:
 
     void fromJSon(QJsonObject& json);
     QJsonObject toJSon();
-    QString info();
 };
 
 
@@ -93,7 +94,6 @@ public:
     QList<int> channels(){ return mChannels; }
 
     inline int channelsCount() { return mChannels.count(); }
-    QString info();
 };
 
 class QTcpSocket;

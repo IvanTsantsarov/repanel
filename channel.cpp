@@ -63,6 +63,11 @@ QJsonObject UnitId::toJSon()
     return json;
 }
 
+QString UnitId::info()
+{
+    return Tools::json2str(toJSon(), false);
+}
+
 
 //////////////////////////////////////////////////////////////////////
 /// Channel
@@ -134,6 +139,13 @@ void Channel::fromJSon(QJsonObject& json)
     mSourceBack = json["src_bk"].toString();
     mCmd = json["cmd"].toString();
     mGroup = json["group"].toInt();
+
+    bool isOn = json["on"].toBool();
+    if( isOn && !mStream->isAlive() ) {
+        mStream->start();
+    } else if( !isOn && mStream->isAlive()){
+        mStream->terminate(true);
+    }
 }
 
 QJsonObject Channel::toJSon()
@@ -145,12 +157,8 @@ QJsonObject Channel::toJSon()
     json["group"] = mGroup;
     json["cpu"] = mCpuPerc;
     json["mem"] = mMemPerc;
+    json["on"] = mStream->isAlive();
     return json;
-}
-
-QString Channel::info()
-{
-    return Tools::json2str(toJSon());
 }
 
 
@@ -181,11 +189,6 @@ bool Group::isInside(int channelId)
 void Group::save(int _section)
 {
     UnitId::save(_section);
-}
-
-QString Group::info()
-{
-    return Tools::json2str(toJSon());
 }
 
 //////////////////////////////////////////////////////////////////////
