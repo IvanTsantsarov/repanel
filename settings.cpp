@@ -30,14 +30,14 @@ void Settings::init(const QString& name, bool restoreFromResouces)
             gLog.warning(0, QString("Settings (config) file not exists in settings: %1").arg(fileResourceIni.fileName()));
         }
 
-    #ifdef QT_DEBUG
+//    #ifdef QT_DEBUG
         fileIni.remove();
         fileResourceIni.copy(name);
-    #else
-        if( !fileIni.exists() ) {
-            fileResourceIni.copy(name);
-        }
-    #endif
+//    #else
+//        if( !fileIni.exists() ) {
+//            fileResourceIni.copy(name);
+//        }
+//    #endif
         fileResourceIni.flush();
 
         QFile file(name);
