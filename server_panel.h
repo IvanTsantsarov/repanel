@@ -13,7 +13,7 @@ class RequestHandlerPanel : public HttpRequestHandler
 {
     void service(HttpRequest& request, HttpResponse& response);
 
-    bool checkRequestService( HttpRequest& request, HttpResponse& response );
+    bool serviceRequest( const QString& requestType, HttpRequest& request, HttpResponse& response );
     void respChannels(HttpResponse &response, int groupId);
 
     Manager* mManager;

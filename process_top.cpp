@@ -47,6 +47,16 @@ QString ProcessTop::string()
     return QString("CPU:%1% MEM:%2%").arg(mCPU).arg(mMemUsedPerc);
 }
 
+QString ProcessTop::stringCpu()
+{
+    return QString("%1%").arg(mCPU);
+}
+
+QString ProcessTop::stringMem()
+{
+    return QString("%1%").arg(mMemUsedPerc);
+}
+
 
 void ProcessTop::onStdout(const QString &out)
 {

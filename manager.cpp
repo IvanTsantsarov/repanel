@@ -205,7 +205,8 @@ QJsonObject Manager::headerJSon()
     QJsonObject json;
     json["tm"] = timeUp();
     json["net"] = mProcessNetwork->string();
-    json["sys"] = mProcessTop->string();
+    json["cpu"] = mProcessTop->stringCpu();
+    json["mem"] = mProcessTop->stringMem();
     return json;
 }
 

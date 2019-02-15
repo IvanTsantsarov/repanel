@@ -6,7 +6,7 @@
 #include "parser.h"
 #include "tools.h"
 
-#define PROCESS_NETWORK_STAT_DIR "/sys/class/net/"
+#define PROCESS_NETWORK_STAT_DIR "/sys/class/net"
 
 #define KiB 1024L
 #define MiB (KiB*KiB)
@@ -33,7 +33,7 @@ QString ProcessNetwork::string()
     if( mTx < 0 || mRx < 0) {
         return QString();
     }
-    return QString("Rx:%1, Tx:%2").arg(toString(mRxD)).arg(toString(mTxD));
+    return QString("%1/%2").arg(toString(mRxD)).arg(toString(mTxD));
 }
 
 QString ProcessNetwork::toString(qint64 val)
@@ -55,7 +55,7 @@ QString ProcessNetwork::toString(qint64 val)
         suffix = "KiB";
         div = static_cast<qreal>(KiB);
     } else  {
-        suffix = "Bytes";
+        suffix = "B";
         div = 1;
     }
 

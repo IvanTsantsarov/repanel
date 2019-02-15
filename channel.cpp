@@ -95,7 +95,7 @@ Channel::Channel(int _section, int delay) :
     UnitId(_section, &gChannelsConfig)
 {
     mSource = mSettings->String("src");
-    mSourceBack = mSettings->String("srcbk");
+    mSourceBack = mSettings->String("srcBk");
     mCmd = mSettings->String("cmd");
     mGroup = mSettings->Int("group");
 
@@ -107,7 +107,7 @@ void Channel::save(int _section)
 {
     UnitId::save(_section);
     mSettings->set("src", mSource);
-    mSettings->set("srcbk", mSourceBack);
+    mSettings->set("srcBk", mSourceBack);
     mSettings->set("cmd", mCmd);
     mSettings->set("group", mGroup);
 }
@@ -202,7 +202,7 @@ void ChannelManager::init()
 
     // Load channels
     int channelsCount = gChannelsConfig.Int("count");
-    gLog.info(0, QString("Loading %1 channels...").arg(channelsCount) );
+    gLog.info(0, QString("Loading %1 channe lentries...").arg(channelsCount) );
     for( int i = 0; i < channelsCount; i ++) {
 
         // multiply channels
@@ -214,7 +214,7 @@ void ChannelManager::init()
         for( int j = 0; j < multiply; j ++ ) {
             Channel* ch = new Channel(i, delay);
 
-            int id = !j ? ch->id() : ch->id() + 1000000;
+            int id = !j ? ch->id() : ch->id() * 10000 + j;
 
             if( mChannels.contains(id) ) {
                 gLog.error(0, QString("Channel ID=%1 already exist in %2. Skipping chanel from section %3")
@@ -232,6 +232,9 @@ void ChannelManager::init()
         }
 
     }
+
+    gLog.info(0, QString("Loaded %1 channes.").arg(mChannels.count()) );
+
 
     // Load groups
     int groupsCount = gGroupsConfig.Int("count");

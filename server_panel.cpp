@@ -35,8 +35,6 @@ void RequestHandlerPanel::service(HttpRequest &request, HttpResponse &response)
         path = "/index.html";
     }
 
-    response.setStatus(200, "OK");
-
     QFile file(QString("../repanel/res/site%1").arg(path));
 
     if( !file.exists() ) {
@@ -47,13 +45,13 @@ void RequestHandlerPanel::service(HttpRequest &request, HttpResponse &response)
         gLog.error(0, QString("Site:Error opening file from panel site: %1").arg(path));
     }
 
-    // request.getParameter()
 
-
-
-    if( checkRequestService(request, response) ) {
-
-
+    QString requestType = request.getParameter("request");
+    if( !requestType.isEmpty() ) {
+        if( !serviceRequest(requestType, request, response) ) {
+            response.setStatus(200, "OK");
+            return;
+        }
     } else
     {
         QFileInfo fi(file);
@@ -84,11 +82,23 @@ void RequestHandlerPanel::service(HttpRequest &request, HttpResponse &response)
         ba.append("\r\n");
         response.write(ba);
     }
+
+    response.setStatus(200, "OK");
 }
 
-bool RequestHandlerPanel::checkRequestService(HttpRequest &request, HttpResponse &response)
+bool RequestHandlerPanel::serviceRequest(const QString& requestType,
+                                         HttpRequest &request,
+                                         HttpResponse &response)
 {
-    return false;
+    response.setHeader("Content-Type", "application/json");
+
+    if( requestType == "channels") {
+        respChannels(response, request.getParameter("groupId").toInt());
+    } else {
+        return false;
+    }
+
+    return true;
 }
 
 

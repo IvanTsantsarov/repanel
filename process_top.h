@@ -18,6 +18,9 @@ public:
     ProcessTop(ChannelManager* channelManager, QObject* parent = nullptr);
 
     QString string();
+    QString stringCpu();
+    QString stringMem();
+
 protected:
     void onStdout(const QString& out);
 

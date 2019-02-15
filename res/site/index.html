@@ -104,16 +104,21 @@
 			<div class="container">
 				<div class="row text-center">
 					<div class="col-md-3">
-						<b>Uptime:</b> 1d 12:24:57
+						<b>Uptime:</b> <span id="tm">-</span>
 					</div>
 					<div class="col-md-3">
-						<b>TX/RX:</b> 324.319 Mbit / 1.28 Mbit
+						<b>TX/RX:</b> <span id="net">-</span>
 					</div>
 					<div class="col-md-3">
-						<b>Free mem:</b> 89 %
+						<b>Used mem:</b> <span id="mem">-</span>
 					</div>
 					<div class="col-md-3">
-						<b>CPU:</b> 16.3 %
+						<b>CPU:</b> <span id="cpu">-</span>
+					</div>
+				</div>
+				<div class="row text-center">
+					<div class="col-md-12">
+						<button id="getdata">GET DATA</button>
 					</div>
 				</div>
 			</div>
@@ -196,6 +201,39 @@
 				</div>
 			</div>
 		</section>
+		
+		<script>
+			var interval = 1000;
+			
+			$('#getdata').click(function() {
+			//function doAjax() {
+				$.ajax({
+					type: 'POST',
+					url: '/',
+					data: {
+						'request': 'channels',
+						'groupId': '-1'
+					},
+					dataType: 'json',
+					success: function(data) {
+						console.log(data);
+						$('#tm').text(data.header.tm);
+						$('#net').text(data.header.net);
+						$('#mem').text(data.header.mem);
+						$('#cpu').text(data.header.cpu);
+						
+						var chd = serialize(data.channels);
+						console.log(chd);
+					},
+					complete: function (data) {
+						setTimeout(doAjax, interval);
+					}
+				});
+			});
+			//}
+			
+			//setTimeout(doAjax, interval);
+		</script>
 		
 	</body>
 	
