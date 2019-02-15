@@ -140,15 +140,22 @@ void Manager::onCommand(const QString& str)
                 gLog.print( QString("Error: Channel with id=%1 not found!").arg(int1) );
                 return;
             }
-
             gLog.print(ch->info());
             return;
         }
+    } else if( cmd == "client" ) {
+
     } else if( cmd == "cls" ) {
         gLog.cuClear();
         gLog.cuExec();
     } else if( cmd == "conf" ) {
-        gLog.print( gPanelConfig.toString(), Logger::Color::FG_GREEN );
+        switch(int1) {
+        case 1: gLog.print( gChannelsConfig.toString() ); break;
+        case 2: gLog.print( gGroupsConfig.toString() ); break;
+        case 3: gLog.print( gPanelConfig.toString() ); break;
+        case 4: gLog.print( gStreamsConfig.toString() ); break;
+        }
+
     } else if( cmd == "exit" ) {
         qApp->quit();
     } else if( cmd == "head" ) {
@@ -191,6 +198,13 @@ QString Manager::header(bool isName)
             .arg(timeUp())
             .arg(mProcessNetwork->string())
             .arg(mProcessTop->string());
+}
+
+void Manager::headerJSon(QTextStream& ts)
+{
+    ts << "{ tm:" << timeUp() << ","
+       << "net:" << mProcessNetwork->string() << ","
+       << "sys:" << mProcessTop->string() << " }";
 }
 
 void Manager::onUpdate()

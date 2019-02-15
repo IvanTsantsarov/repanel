@@ -287,3 +287,6 @@ cuPos(30, 0);
 
 cuColor();
 cuLoad();
+
+// const QByteArray &data
+// QJsonDocument jsonDoc = QJsonDocument::fromJson(data);

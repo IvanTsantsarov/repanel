@@ -244,12 +244,8 @@ void Logger::setVerbose(int verbose)
 
 void Logger::cuClear()
 {
-    if( mIsModern ) {
-        mCuCmd.append( CU_ESC "c");
-    }else {
-        for( int i = 0; i < 100; i ++ )
-            printf("\n");
-    }
+    for( int i = 0; i < 100; i ++ )
+        printf("\n");
 }
 
 void Logger::cuAttr(Logger::CuAttr attr)

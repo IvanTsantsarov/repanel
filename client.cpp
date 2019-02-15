@@ -58,8 +58,20 @@ Client::~Client()
 
 void Client::toJSon(QTextStream &ts)
 {
-    ts << "id:" << mId << "," << "channelId:" << mChannelId << "," << "ip:" << mIp << "," << "agent:" << mAgent;
+    ts << "{id:" << mId << ",channelId:" << mChannelId << ",ip:" << mIp << ",agent:" << mAgent << "}";
 }
+
+QString Client::info()
+{
+    QString json;
+    QTextStream ts(&json);
+    toJSon(ts);
+    json.replace(',', '\n');
+    json.replace("{", "");
+    json.replace("}", "");
+    return json;
+}
+
 
 void Client::setBuffered(bool is)
 {

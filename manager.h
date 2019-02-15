@@ -2,6 +2,7 @@
 #define MANAGER_H
 
 #include <QObject>
+#include <QTextStream>
 #include <QDateTime>
 #include <QTimer>
 #include <QMap>
@@ -42,6 +43,7 @@ public:
     QString timeUp();
 
     QString header(bool isName = false);
+    void headerJSon(QTextStream &ts);
 
 signals:
 

@@ -1,6 +1,8 @@
 #ifndef CHANNEL_H
 #define CHANNEL_H
 
+#include <QJsonObject>
+
 #include <QTextStream>
 #include <QVariant>
 #include <QString>
@@ -12,8 +14,12 @@ class Settings;
 class UnitId
 {
 protected:
+
+    static int gGlobalId;
+
     int mId = -1;
     QString mName;
+
     Settings* mSettings = nullptr;
 public:
     UnitId(int _id, QString _name, Settings* _settings);
@@ -25,6 +31,7 @@ public:
     inline bool isValid(){ return mId >= 0; }
 
     virtual void save(int _section);
+    virtual void fromJson(QJsonObject& json);
     virtual void toJSon(QTextStream &ts);
 };
 
@@ -67,6 +74,7 @@ public:
     int clientsCount(){ return mClients.count(); }
     void sendStream(const QByteArray& data);
 
+    void fromJSon(QJsonObject& json);
     void toJSon(QTextStream &ts);
     QString info();
 };
@@ -86,6 +94,8 @@ public:
     QList<int> channels(){ return mChannels; }
 
     inline int channelsCount() { return mChannels.count(); }
+    void toJSon(QTextStream& ts);
+    QString info();
 };
 
 class QTcpSocket;
@@ -101,6 +111,7 @@ public:
 
     Channel* channel(int id){ return mChannels[id]; }
     Group* group(int id){ return mGroups[id]; }
+    Client* client(int id){ return mClients[id];}
 
     Client* addClient(int channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket);
     bool removeClient(int id);
@@ -108,6 +119,10 @@ public:
     // Only for imediate use!!!
     // if groupId ==-1 - list all channels
     QList<Channel*> channelsFromGroup(int groupId = -1);
+
+    void channelsToJSon(QTextStream& ts, int groupId = -1);
+    void clientsToJSon(QTextStream& ts);
+    void groupsToJSon(QTextStream& ts);
 };
 
 #endif // CHANNEL_H

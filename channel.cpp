@@ -1,3 +1,5 @@
+#include <QJsonDocument>
+
 #include "logger.h"
 #include "macros.h"
 #include "channel.h"
@@ -9,6 +11,9 @@
 //////////////////////////////////////////////////////////////////////
 /// InitId
 //////////////////////////////////////////////////////////////////////
+
+static int gGlobalId = 10;
+
 UnitId::UnitId(int _id, QString _name, Settings *_settings) :
     mId(_id),
     mName(_name),
@@ -26,6 +31,10 @@ UnitId::UnitId(int _section, Settings *_settings)
 
     mId = mSettings->Int("id");
     mName = mSettings->String("name");
+
+    // get greatest id if loading from INI file
+    if( gGlobalId < mId )
+        gGlobalId = mId;
 }
 
 void UnitId::save(int _section)
@@ -35,9 +44,20 @@ void UnitId::save(int _section)
     mSettings->set("name", mName);
 }
 
+void UnitId::fromJson(QJsonObject &json)
+{
+    mName = json["name"].toString();
+    mId = json["id"].toInt();
+
+    if( mId < 0 ) {
+        // if mId < 0 - generate some
+        mId = ++ gGlobalId;
+    }
+}
+
 void UnitId::toJSon(QTextStream& ts)
 {
-    ts << "id:" << mId << "," << "name:" << mName;
+    ts << "id:" << mId << ",name:" << mName;
 }
 
 
@@ -104,10 +124,21 @@ void Channel::sendStream(const QByteArray &data)
     }
 }
 
+void Channel::fromJSon(QJsonObject& json)
+{
+    UnitId::fromJson(json);
+    mSource = json["src"].toString();
+    mSourceBack = json["src_bk"].toString();
+    mCmd = json["cmd"].toString();
+    mGroup = json["group"].toInt();
+}
+
 void Channel::toJSon(QTextStream &ts)
 {
+    ts << "{ ";
     UnitId::toJSon(ts);
-    ts << ",src:" << mSource << "," << "src_bk:" << mSourceBack << "," << "cmd:" << mCmd << "," << "group:" << mGroup;
+    ts << ",src:" << mSource << ",src_bk:" << mSourceBack << ",cmd:" << mCmd << ",group:" << mGroup;
+    ts << ",cpu:" << mCpuPerc << "%,mem:" << mMemPerc << " }";
 }
 
 QString Channel::info()
@@ -116,7 +147,9 @@ QString Channel::info()
     QTextStream ts(&json);
     toJSon(ts);
     json.replace(',', '\n');
-    return QString("%1\nCpu:%2%\nMem:%3% ").arg(json).arg(mCpuPerc).arg(mMemPerc);
+    json.replace("{", "");
+    json.replace("}", "");
+    return json;
 }
 
 
@@ -147,6 +180,23 @@ bool Group::isInside(int channelId)
 void Group::save(int _section)
 {
     UnitId::save(_section);
+}
+
+void Group::toJSon(QTextStream &ts)
+{
+    ts << "{";
+    UnitId::toJSon(ts);
+    ts << "}";
+}
+
+QString Group::info()
+{
+    QString json;
+    QTextStream ts(&json);
+    toJSon(ts);
+    json.replace("{", "");
+    json.replace("}", "");
+    return json;
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -217,7 +267,7 @@ QList<Channel *> ChannelManager::channelsFromGroup(int groupId)
     QList<Channel*> list;
 
     if( groupId < 0 ) {
-        // add all chanels
+        // List all chanels
         list.reserve(mChannels.count());
         foreach( Channel* ch, mChannels) {
             if( ch ) {
@@ -225,6 +275,7 @@ QList<Channel *> ChannelManager::channelsFromGroup(int groupId)
             }
         }
     }else {
+        // List from specified group
         Group* gr = group(groupId);
 
         if( !gr) {
@@ -233,7 +284,6 @@ QList<Channel *> ChannelManager::channelsFromGroup(int groupId)
 
         list.reserve(gr->channelsCount());
         QList<int> channels = gr->channels();
-
         foreach( int channelId, channels) {
             Channel* ch = channel(channelId);
             if( ch ) {
@@ -285,3 +335,26 @@ bool ChannelManager::removeClient(int id)
     return true;
 }
 
+
+#define CM_ENUM_JSON( __type__, __map__) \
+ts <<"[\n"; foreach(__type__* m, __map__) { m->toJSon(ts); ts << ",\n"; } ts <<"\n]";
+
+void ChannelManager::channelsToJSon(QTextStream &ts, int groupId )
+{
+    if( groupId >= 0 ) {
+        CM_ENUM_JSON(Channel, mChannels);
+    } else {
+        QList<Channel*> channels = channelsFromGroup(groupId);
+        CM_ENUM_JSON(Channel, channels);
+    }
+}
+
+void ChannelManager::clientsToJSon(QTextStream &ts)
+{
+    CM_ENUM_JSON(Client, mClients);
+}
+
+void ChannelManager::groupsToJSon(QTextStream &ts)
+{
+    CM_ENUM_JSON(Group, mGroups);
+}

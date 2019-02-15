@@ -37,6 +37,7 @@ public:
     void setBuffered(bool is);
 
     void toJSon(QTextStream& ts);
+    QString info();
 
     static int globalId();
     static void setGlobalId(int globalId);
