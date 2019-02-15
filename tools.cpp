@@ -72,3 +72,15 @@ QString Tools::readAllUtf8(const QString &fileName)
 {
     return QString::fromUtf8(readAll(fileName));
 }
+
+QString Tools::json2str(const QJsonObject &json, bool isCompact)
+{
+    QJsonDocument doc(json);
+    return doc.toJson(isCompact ? QJsonDocument::Compact : QJsonDocument::Indented);
+}
+
+QString Tools::json2str(const QJsonArray &jarr, bool isCompact)
+{
+    QJsonDocument doc(jarr);
+    return doc.toJson(isCompact ? QJsonDocument::Compact : QJsonDocument::Indented);
+}

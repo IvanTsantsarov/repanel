@@ -1,5 +1,6 @@
 #include <QTcpSocket>
 
+#include "tools.h"
 #include "client.h"
 #include "logger.h"
 
@@ -56,20 +57,19 @@ Client::~Client()
     }
 }
 
-void Client::toJSon(QTextStream &ts)
+QJsonObject Client::toJSon()
 {
-    ts << "{id:" << mId << ",channelId:" << mChannelId << ",ip:" << mIp << ",agent:" << mAgent << "}";
+    QJsonObject json;
+    json["id"] = mId;
+    json["channelId"] = mChannelId;
+    json["ip"] = mIp;
+    json["agent"] = mAgent;
+    return json;
 }
 
 QString Client::info()
 {
-    QString json;
-    QTextStream ts(&json);
-    toJSon(ts);
-    json.replace(',', '\n');
-    json.replace("{", "");
-    json.replace("}", "");
-    return json;
+    return Tools::json2str(toJSon());
 }
 
 

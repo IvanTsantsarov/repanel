@@ -1,7 +1,7 @@
 #ifndef CLIENT_H
 #define CLIENT_H
 
-#include <QTextStream>
+#include <QJsonObject>
 #include <QString>
 #include <QTimer>
 
@@ -36,7 +36,7 @@ public:
     void sendStream(const QByteArray& data);
     void setBuffered(bool is);
 
-    void toJSon(QTextStream& ts);
+    QJsonObject toJSon();
     QString info();
 
     static int globalId();

@@ -1,9 +1,8 @@
 #ifndef CHANNEL_H
 #define CHANNEL_H
 
+#include <QJsonArray>
 #include <QJsonObject>
-
-#include <QTextStream>
 #include <QVariant>
 #include <QString>
 #include <QList>
@@ -32,7 +31,7 @@ public:
 
     virtual void save(int _section);
     virtual void fromJson(QJsonObject& json);
-    virtual void toJSon(QTextStream &ts);
+    virtual QJsonObject toJSon();
 };
 
 class ProcessStream;
@@ -75,7 +74,7 @@ public:
     void sendStream(const QByteArray& data);
 
     void fromJSon(QJsonObject& json);
-    void toJSon(QTextStream &ts);
+    QJsonObject toJSon();
     QString info();
 };
 
@@ -94,7 +93,6 @@ public:
     QList<int> channels(){ return mChannels; }
 
     inline int channelsCount() { return mChannels.count(); }
-    void toJSon(QTextStream& ts);
     QString info();
 };
 
@@ -120,9 +118,9 @@ public:
     // if groupId ==-1 - list all channels
     QList<Channel*> channelsFromGroup(int groupId = -1);
 
-    void channelsToJSon(QTextStream& ts, int groupId = -1);
-    void clientsToJSon(QTextStream& ts);
-    void groupsToJSon(QTextStream& ts);
+    QJsonArray channelsToJSon(int groupId = -1);
+    QJsonArray clientsToJSon();
+    QJsonArray groupsToJSon();
 };
 
 #endif // CHANNEL_H

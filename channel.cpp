@@ -1,5 +1,5 @@
-#include <QJsonDocument>
 
+#include "tools.h"
 #include "logger.h"
 #include "macros.h"
 #include "channel.h"
@@ -12,7 +12,7 @@
 /// InitId
 //////////////////////////////////////////////////////////////////////
 
-static int gGlobalId = 10;
+int UnitId::gGlobalId = 10;
 
 UnitId::UnitId(int _id, QString _name, Settings *_settings) :
     mId(_id),
@@ -55,9 +55,12 @@ void UnitId::fromJson(QJsonObject &json)
     }
 }
 
-void UnitId::toJSon(QTextStream& ts)
+QJsonObject UnitId::toJSon()
 {
-    ts << "id:" << mId << ",name:" << mName;
+    QJsonObject json;
+    json["id"] = mId;
+    json["name"] = mName;
+    return json;
 }
 
 
@@ -133,23 +136,21 @@ void Channel::fromJSon(QJsonObject& json)
     mGroup = json["group"].toInt();
 }
 
-void Channel::toJSon(QTextStream &ts)
+QJsonObject Channel::toJSon()
 {
-    ts << "{ ";
-    UnitId::toJSon(ts);
-    ts << ",src:" << mSource << ",src_bk:" << mSourceBack << ",cmd:" << mCmd << ",group:" << mGroup;
-    ts << ",cpu:" << mCpuPerc << "%,mem:" << mMemPerc << " }";
+    QJsonObject json = UnitId::toJSon();
+    json["src"] = mSource;
+    json["src_bk"] = mSourceBack;
+    json["cmd"] = mCmd;
+    json["group"] = mGroup;
+    json["cpu"] = mCpuPerc;
+    json["mem"] = mMemPerc;
+    return json;
 }
 
 QString Channel::info()
 {
-    QString json;
-    QTextStream ts(&json);
-    toJSon(ts);
-    json.replace(',', '\n');
-    json.replace("{", "");
-    json.replace("}", "");
-    return json;
+    return Tools::json2str(toJSon());
 }
 
 
@@ -182,21 +183,9 @@ void Group::save(int _section)
     UnitId::save(_section);
 }
 
-void Group::toJSon(QTextStream &ts)
-{
-    ts << "{";
-    UnitId::toJSon(ts);
-    ts << "}";
-}
-
 QString Group::info()
 {
-    QString json;
-    QTextStream ts(&json);
-    toJSon(ts);
-    json.replace("{", "");
-    json.replace("}", "");
-    return json;
+    return Tools::json2str(toJSon());
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -337,24 +326,24 @@ bool ChannelManager::removeClient(int id)
 
 
 #define CM_ENUM_JSON( __type__, __map__) \
-ts <<"[\n"; foreach(__type__* m, __map__) { m->toJSon(ts); ts << ",\n"; } ts <<"\n]";
+QJsonArray a; foreach(__type__* m, __map__) { a.append( m->toJSon() ); } return a;
 
-void ChannelManager::channelsToJSon(QTextStream &ts, int groupId )
+QJsonArray ChannelManager::channelsToJSon(int groupId )
 {
     if( groupId >= 0 ) {
         CM_ENUM_JSON(Channel, mChannels);
-    } else {
-        QList<Channel*> channels = channelsFromGroup(groupId);
-        CM_ENUM_JSON(Channel, channels);
     }
+
+    QList<Channel*> channels = channelsFromGroup(groupId);
+    CM_ENUM_JSON(Channel, channels);
 }
 
-void ChannelManager::clientsToJSon(QTextStream &ts)
+QJsonArray ChannelManager::clientsToJSon()
 {
     CM_ENUM_JSON(Client, mClients);
 }
 
-void ChannelManager::groupsToJSon(QTextStream &ts)
+QJsonArray ChannelManager::groupsToJSon()
 {
     CM_ENUM_JSON(Group, mGroups);
 }

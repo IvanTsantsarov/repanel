@@ -1,6 +1,10 @@
 #ifndef TOOLS_H
 #define TOOLS_H
 
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QJsonDocument>
+
 #include <QObject>
 
 class QAbstractSocket;
@@ -17,6 +21,8 @@ public:
     static double str2double(const QString& str);
     static QByteArray readAll(const QString& fileName);
     static QString readAllUtf8(const QString& fileName);
+    static QString json2str(const QJsonObject& json, bool isCompact = true);
+    static QString json2str(const QJsonArray& jarr, bool isCompact = true);
 
 signals:
 
