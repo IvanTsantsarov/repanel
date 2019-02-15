@@ -3,6 +3,7 @@
 #include <QDir>
 #include <QFile>
 
+
 #include "logger.h"
 #include "macros.h"
 
@@ -145,7 +146,7 @@ void Logger::debug(int verbose, const QString &txt)
     appendToFile(txt, Type::DEBG);
 
     if( canVerbose(verbose) ) {
-        print(txt, Color::FG_MAGENTA, Color::BG_BLACK_BR);
+        print(txt, Color::FG_MAGENTA);
     }
 }
 
@@ -319,8 +320,12 @@ void Logger::cuRegion(int top, int bottom)
 
 void Logger::cuExec()
 {
+    mMutex.lock();
+
     QTextStream(stdout) << mCuCmd;
     mCuCmd.clear();
+
+    mMutex.unlock();
 }
 
 

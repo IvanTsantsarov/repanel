@@ -55,7 +55,7 @@ void UnitId::fromJson(QJsonObject &json)
     }
 }
 
-QJsonObject UnitId::toJSon()
+QJsonObject UnitId::toJSon(int level)
 {
     QJsonObject json;
     json["id"] = mId;
@@ -65,7 +65,7 @@ QJsonObject UnitId::toJSon()
 
 QString UnitId::info()
 {
-    return Tools::json2str(toJSon(), false);
+    return Tools::json2str(toJSon(2), false);
 }
 
 
@@ -148,16 +148,27 @@ void Channel::fromJSon(QJsonObject& json)
     }
 }
 
-QJsonObject Channel::toJSon()
+QJsonObject Channel::toJSon(int level)
 {
     QJsonObject json = UnitId::toJSon();
-    json["src"] = mSource;
-    json["src_bk"] = mSourceBack;
-    json["cmd"] = mCmd;
+
     json["group"] = mGroup;
-    json["cpu"] = mCpuPerc;
-    json["mem"] = mMemPerc;
+    json["cpu"] = 100 * Tools::rnd(0.0f,1.0f);//mCpuPerc ;
+    json["mem"] = 100 * Tools::rnd(0.0f,1.0f);//mMemPerc;
     json["on"] = mStream->isAlive();
+/*
+    switch(level) {
+    case 3:
+
+    case 2:
+
+    case 1:
+    }
+*/
+//    QJsonObject json = UnitId::toJSon();
+//    json["src"] = mSource;
+//    json["src_bk"] = mSourceBack;
+//    json["cmd"] = mCmd;
     return json;
 }
 

@@ -31,7 +31,7 @@ public:
 
     virtual void save(int _section);
     virtual void fromJson(QJsonObject& json);
-    virtual QJsonObject toJSon();
+    virtual QJsonObject toJSon(int level = 0);
 
     QString info();
 };
@@ -76,7 +76,7 @@ public:
     void sendStream(const QByteArray& data);
 
     void fromJSon(QJsonObject& json);
-    QJsonObject toJSon();
+    QJsonObject toJSon(int level = 0);
 };
 
 

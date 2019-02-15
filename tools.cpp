@@ -84,3 +84,8 @@ QString Tools::json2str(const QJsonArray &jarr, bool isCompact)
     QJsonDocument doc(jarr);
     return doc.toJson(isCompact ? QJsonDocument::Compact : QJsonDocument::Indented);
 }
+
+float Tools::rnd(float min, float max)
+{
+    return min + (max - min) * (float)rand() / (float)RAND_MAX;
+}

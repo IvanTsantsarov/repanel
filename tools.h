@@ -23,6 +23,7 @@ public:
     static QString readAllUtf8(const QString& fileName);
     static QString json2str(const QJsonObject& json, bool isCompact = true);
     static QString json2str(const QJsonArray& jarr, bool isCompact = true);
+    static float rnd(float min, float max);
 
 signals:
 

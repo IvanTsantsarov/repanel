@@ -3,6 +3,7 @@
 
 #include <QString>
 #include <QMap>
+#include <QMutex>
 
 
 #define COUNTER_CLIENT_SOCKET 1
@@ -104,6 +105,7 @@ public:
     bool mIsShowHeader = false;
     void printHeader();
 
+    QMutex mMutex;
 public:
 
     // Fucked up VT102 standart
