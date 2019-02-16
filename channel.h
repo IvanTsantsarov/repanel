@@ -58,6 +58,8 @@ public:
     Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool isEnabled);
     Channel(int _section, int delay);
 
+    void overwriteId(int newId){ mId = newId; }
+
     QString source(){ return mSource; }
     QString sourceBk(){ return mSourceBack; }
     inline int group(){ return mGroup; }

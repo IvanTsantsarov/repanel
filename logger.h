@@ -4,6 +4,7 @@
 #include <QString>
 #include <QMap>
 #include <QMutex>
+#include <QTimer>
 
 
 #define COUNTER_CLIENT_SOCKET 1
@@ -12,8 +13,11 @@
 class QFile;
 class QTextStream;
 
-class Logger
+class Logger : public QObject
 {
+    Q_OBJECT
+
+    void cuInternal(const QString& str);
 public:
     enum struct Color {
 
@@ -73,7 +77,7 @@ public:
         WARN = 3,
         ERRO = 4,
         ASSE = 5,
-        CTRL = 6
+        COMD = 6
     };
 
     void appendToFile(const QString &str, Type type );
@@ -106,6 +110,8 @@ public:
     void printHeader();
 
     QMutex mMutex;
+
+    QTimer mTimerUpdate;
 public:
 
     // Fucked up VT102 standart
@@ -122,7 +128,8 @@ public:
     void cuSave();
     void cuLoad();
     void cuRegion(int top, int bottom);
-    void cuExec();
+
+
 
 
 public:
@@ -152,7 +159,8 @@ public:
     void warning(int verbose, const QString& txt, int registrantId = -1, int msgId = -1);
     void info(int verbose, const QString& txt, int registrantId = -1, int msgId = -1);
     void debug(int verbose, const QString& txt);
-    void ctrl(int verbose, const QString& txt);
+    void answer(const QString& txt);
+    void cmd(const QString& txt);
 
     void counterRegister(int id, const QString &name);
     bool counterHasRegistration(int id);
@@ -163,6 +171,9 @@ public:
     void setHeader(const QString& header);
     void showHeader(bool is){ mIsShowHeader = is; }
     bool isHeader(){ return mIsShowHeader; }
+
+private slots:
+    void onUpdate();
 };
 
 

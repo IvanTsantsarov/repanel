@@ -30,7 +30,7 @@ class Manager : public QObject
     ProcessTop* mProcessTop  = nullptr;
     ProcessNetwork* mProcessNetwork  = nullptr;
 
-    QTimer mTimerUpdate;
+    QTimer mTimerUpdate, mTimerOutput;
 
 public:
     explicit Manager(QObject *parent = nullptr);
@@ -47,10 +47,14 @@ public:
 
     ChannelManager* cm(){ return mChannelManager; }
 
+    QString printNetworkInterfaces();
+
+
 signals:
 
 public slots:
     void onUpdate();
+
 };
 
 #endif // MANAGER_H

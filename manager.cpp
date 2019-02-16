@@ -1,4 +1,7 @@
 #include <QCoreApplication>
+#include <QNetworkInterface>
+#include <QNetworkAccessManager>
+#include <QNetworkConfiguration>
 
 #include "manager.h"
 #include "pussy.h"
@@ -14,6 +17,7 @@
 #include "os.h"
 
 #define UPDATE_TIMEOUT 500
+#define UPDATE_OUTPUT_TIMEOUT 500
 
 Manager::Manager(QObject *parent) : QObject(parent)
 {
@@ -36,6 +40,8 @@ Manager::Manager(QObject *parent) : QObject(parent)
 
 Manager::~Manager()
 {
+    gLog.print("Deleting...");
+
     delete mServerStream;
     mServerStream = nullptr;
 
@@ -59,20 +65,44 @@ void Manager::init()
     QFile f(":/res/logo.txt");
     f.open(QIODevice::ReadOnly);
     gLog.print( QString::fromUtf8(f.readAll()), Logger::Color::FG_YELLOW );
-    gLog.print("Type \"help\" to see all commands...", Logger::Color::FG_CYAN);
     f.close();
 
-    QString interface = gPanelConfig.String("interface");
+    gLog.answer(printNetworkInterfaces());
+
+    QString ifaceName = gPanelConfig.String("interface");
     int refreshTimeout = gPanelConfig.Int("refreshTimeout");
 
-    if( interface.isEmpty() ) {
-        gLog.error(0, QString("*** Critical! *** Network interface name missing in %1. Add \"interface\" field in config file! Aborting...")
-                    .arg(PANEL_CONFIG_NAME) );
+    if( ifaceName.isEmpty() ) {
+        gLog.error(0, QString("*** Critical! *** Network interface NAME MISSING in %1. Add \"interface\" field in config file! Aborting...")
+                   .arg(PANEL_CONFIG_NAME) );
 
-        exit(0);
+        exit(1);
+    } else {
+
+        QNetworkInterface iface = QNetworkInterface::interfaceFromName(ifaceName);
+
+        if( !iface.isValid() ) {
+            gLog.error(0, QString("*** Critical! *** Network interface %1 from %2 is INVALID! Aborting...")
+                       .arg(ifaceName)
+                       .arg(PANEL_CONFIG_NAME));
+            exit(2);
+        };
+
+        QNetworkInterface::InterfaceFlags flags = iface.flags();
+        if( !flags.testFlag(QNetworkInterface::IsUp) ) {
+            gLog.warning(0, QString("Network interface %1 from %2 IS DOWN!")
+                         .arg(ifaceName)
+                         .arg(PANEL_CONFIG_NAME));
+        }
+
+        if( !flags.testFlag(QNetworkInterface::IsRunning) ) {
+            gLog.warning(0, QString("Network interface %1 from %2 is NOT RUNNING!")
+                         .arg(ifaceName)
+                         .arg(PANEL_CONFIG_NAME));
+        }
     }
-    mProcessNetwork->init(interface, refreshTimeout);
 
+    mProcessNetwork->init(ifaceName, refreshTimeout);
 
     if( gStreamsConfig.Bool("enabled") ) {
         mChannelManager->init();
@@ -88,29 +118,28 @@ void Manager::init()
         gLog.warning(0, QString("Panel HTTP server disabled from %1").arg(PANEL_CONFIG_NAME) );
     }
 
+    gLog.print("Loaded. Type \"help\" to see all commands...", Logger::Color::FG_CYAN);
 }
 
 void Manager::printHelp()
 {
-    Logger::Color c = Logger::Color::FG_BLUE_BR;
-
-    gLog.print( "Usage:repanel [command]\n"
-        "Commands:\n"
-        "~~~~~~~~~\n"
-        "   channel [id]: Prints chanel info with specified id\n"
-        " * client [id]: Prints client info specified id\n"
-        "   cls: Clear screen\n"
-        "   conf [1...4]: Prints config: 1-channels, 2-groups, 3-panel, 4-streams\n"
-        "   edc [id] [0..1]: Enable/disable channel\n"
-        "   exit: Quits programs\n"
-        "   head: Show/hide header\n"
-        "   help: Print this help\n"
-        "   pussy: Yet another sweety\n"
-        "   restart: Restart Repanel\n"
-        "   stream [id]: Print stream info\n"
-        "   verb [0..3]: Set verbose level\n"
-        "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
-        " * - To be announced", c );
+    gLog.answer( "Usage:repanel [command]\n"
+                 "Commands:\n"
+                 "~~~~~~~~~\n"
+                 "   channel [id]: Prints chanel info with specified id\n"
+                 " * client [id]: Prints client info specified id\n"
+                 "   cls: Clear screen\n"
+                 "   conf [1...4]: Prints config: 1-channels, 2-groups, 3-panel, 4-streams\n"
+                 "   edc [id] [0..1]: Enable/disable channel\n"
+                 "   exit: Quits programs\n"
+                 "   head: Show/hide header\n"
+                 "   help: Print this help\n"
+                 "   pussy: Yet another sweety\n"
+                 "   restart: Restart Repanel\n"
+                 "   stream [id]: Print stream info\n"
+                 "   verb [0..3]: Set verbose level\n"
+                 "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
+                 " * - To be announced" );
 }
 
 
@@ -122,8 +151,8 @@ void Manager::onCommand(const QString& str)
 
     QStringList ls = str.split(" ");
     QString cmd = ls.first().toLower();
+    gLog.cmd( str );
 
-    gLog.ctrl(0, QString(">%1").arg(str) );
     int argCount = ls.count() - 1;
     QString str1;
     int int1 = 0;
@@ -137,7 +166,7 @@ void Manager::onCommand(const QString& str)
         if( argCount ) {
             Channel* ch = mChannelManager->channel(int1);
             if( !ch ) {
-                gLog.print( QString("Error: Channel with id=%1 not found!").arg(int1) );
+                gLog.answer( QString("Error: Channel with id=%1 not found!").arg(int1) );
                 return;
             }
             gLog.print(ch->info());
@@ -147,13 +176,12 @@ void Manager::onCommand(const QString& str)
 
     } else if( cmd == "cls" ) {
         gLog.cuClear();
-        gLog.cuExec();
     } else if( cmd == "conf" ) {
         switch(int1) {
-        case 1: gLog.print( gChannelsConfig.toString() ); break;
-        case 2: gLog.print( gGroupsConfig.toString() ); break;
-        case 3: gLog.print( gPanelConfig.toString() ); break;
-        case 4: gLog.print( gStreamsConfig.toString() ); break;
+        case 1: gLog.answer( gChannelsConfig.toString() ); break;
+        case 2: gLog.answer( gGroupsConfig.toString() ); break;
+        case 3: gLog.answer( gPanelConfig.toString() ); break;
+        case 4: gLog.answer( gStreamsConfig.toString() ); break;
         }
 
     } else if( cmd == "exit" ) {
@@ -163,19 +191,19 @@ void Manager::onCommand(const QString& str)
     } else if( cmd == "help" ) {
         printHelp();
     } else if( cmd == "net" ) {
-        gLog.print( mProcessNetwork->string() );
+        gLog.answer( mProcessNetwork->string() );
     } else if( cmd == "pussy" ) {
-        gLog.print(gPussy.get(), Logger::Color::FG_RED_BR);
+        gLog.answer(gPussy.get() );
     } else if( cmd == "restart" ) {
         gOS.restartApp();
     } else if( cmd == "verb" ) {
         if( !argCount ) {
-            gLog.print( QString("Verbose level=%1").arg(gLog.verboseLevel()) );
+            gLog.answer( QString("Verbose level=%1").arg(gLog.verboseLevel()) );
         } else {
             gLog.setVerbose(int1);
         }
     } else {
-        gLog.print( QString("Unknown command: %1").arg(cmd) );
+        gLog.answer( QString("Unknown command: %1").arg(cmd) );
     }
 }
 
@@ -220,4 +248,29 @@ void Manager::onUpdate()
     onCommand( QString::fromUtf8( ba ) );
 
     gLog.setHeader(header(true));
+}
+
+
+
+QString Manager::printNetworkInterfaces()
+{
+    QString str;
+    QTextStream ts(&str);
+
+    ts << "Network intefaces:\n";
+
+    QList<QNetworkInterface> ifList = QNetworkInterface::allInterfaces();
+    foreach(QNetworkInterface iface, ifList)
+    {
+        ts << "  Name: " << iface.humanReadableName() << " Addr: " << iface.hardwareAddress() << "\n";
+
+        QList<QNetworkAddressEntry> addrList = iface.addressEntries();
+        foreach(QNetworkAddressEntry entry, addrList)
+            ts << "        IP: " << entry.ip().toString() << "\n";
+    }
+
+//    QNetworkAccessManager manager(this);
+//    ts << "Current connection:" << manager.activeConfiguration().name() << "\n";
+
+    return str;
 }

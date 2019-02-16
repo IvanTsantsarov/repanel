@@ -58,8 +58,13 @@ void UnitId::fromJson(QJsonObject &json)
 QJsonObject UnitId::toJSon(int level)
 {
     QJsonObject json;
+
     json["id"] = mId;
-    json["name"] = mName;
+
+    if( level > 0 ) {
+        json["name"] = mName;
+    }
+
     return json;
 }
 
@@ -135,6 +140,7 @@ void Channel::sendStream(const QByteArray &data)
 void Channel::fromJSon(QJsonObject& json)
 {
     UnitId::fromJson(json);
+
     mSource = json["src"].toString();
     mSourceBack = json["src_bk"].toString();
     mCmd = json["cmd"].toString();
@@ -150,25 +156,33 @@ void Channel::fromJSon(QJsonObject& json)
 
 QJsonObject Channel::toJSon(int level)
 {
-    QJsonObject json = UnitId::toJSon();
+    QJsonObject json = UnitId::toJSon(level);
 
-    json["group"] = mGroup;
-    json["cpu"] = 100 * Tools::rnd(0.0f,1.0f);//mCpuPerc ;
-    json["mem"] = 100 * Tools::rnd(0.0f,1.0f);//mMemPerc;
-    json["on"] = mStream->isAlive();
-/*
     switch(level) {
-    case 3:
-
     case 2:
+        // send all info
+        json["cmd"] = mCmd;
+        json["src"] = mSource;
+        json["srcBk"] = mSource;
 
+    [[clang::fallthrough]];
     case 1:
+        // send static fields of the channel
+        json["group"] = mGroup;
+
+    [[clang::fallthrough]];
+    case 0:
+        // realtime update
+        json["on"] = mStream->isAlive();
+
+        if( !level ) {
+            // only for realtime update
+            json["cpu"] = mCpuPerc; // 100 * Tools::rnd(0.0f,1.0f);
+            json["mem"] = mMemPerc; // 100 * Tools::rnd(0.0f,1.0f);;
+        }
+        break;
     }
-*/
-//    QJsonObject json = UnitId::toJSon();
-//    json["src"] = mSource;
-//    json["src_bk"] = mSourceBack;
-//    json["cmd"] = mCmd;
+
     return json;
 }
 
@@ -214,6 +228,7 @@ void ChannelManager::init()
     // Load channels
     int channelsCount = gChannelsConfig.Int("count");
     gLog.info(0, QString("Loading %1 channe lentries...").arg(channelsCount) );
+    int lastMultiplied = channelsCount + 1;
     for( int i = 0; i < channelsCount; i ++) {
 
         // multiply channels
@@ -225,7 +240,14 @@ void ChannelManager::init()
         for( int j = 0; j < multiply; j ++ ) {
             Channel* ch = new Channel(i, delay);
 
-            int id = !j ? ch->id() : ch->id() * 10000 + j;
+            int id = -1;
+            if( !j ) {
+                id = ch->id();
+            } else {
+
+                id = lastMultiplied + 10000;
+                lastMultiplied ++;
+            }
 
             if( mChannels.contains(id) ) {
                 gLog.error(0, QString("Channel ID=%1 already exist in %2. Skipping chanel from section %3")
@@ -234,8 +256,8 @@ void ChannelManager::init()
                 continue;
             }
 
-
             mChannels[id] = ch;
+            ch->overwriteId( id );
 
             // do not start streems if delayCannels is < 0
             if( delayChannels >= 0 )

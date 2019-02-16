@@ -67,7 +67,6 @@ HEADERS += \
     tools.h \
     process_network.h \
     client.h \
-    logger.h \
     macros.h \
     process_top.h \
     version.h \
