@@ -36,7 +36,7 @@ public:
     explicit Manager(QObject *parent = nullptr);
     ~Manager();
 
-    void init();
+    void init(QString ifaceName = QString());
 
     void onCommand(const QString &str);
     void printHelp();

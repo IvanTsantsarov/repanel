@@ -58,7 +58,7 @@ Manager::~Manager()
     mChannelManager = nullptr;
 }
 
-void Manager::init()
+void Manager::init(QString ifaceName)
 {
     gOS.init();
 
@@ -69,7 +69,10 @@ void Manager::init()
 
     gLog.answer(printNetworkInterfaces());
 
-    QString ifaceName = gPanelConfig.String("interface");
+    if( ifaceName.isEmpty() ) {
+        ifaceName = gPanelConfig.String("interface");
+    }
+
     int refreshTimeout = gPanelConfig.Int("refreshTimeout");
 
     if( ifaceName.isEmpty() ) {

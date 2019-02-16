@@ -48,6 +48,11 @@ int main(int argc, char *argv[])
 
     gLog.init();
 
+    QString ifaceName;
+    if( argc > 1 ) {
+        ifaceName = QString::fromUtf8(argv[1]);
+    }
+
     gPanelConfig.init(PANEL_CONFIG_NAME, true);
     gChannelsConfig.init(CHANNELS_CONFIG_NAME, true);
     gGroupsConfig.init(GROUPS_CONFIG_NAME, true);
@@ -57,7 +62,7 @@ int main(int argc, char *argv[])
 
     Manager manager(&a);
 
-    manager.init();
+    manager.init(ifaceName);
 
     return a.exec();
 }

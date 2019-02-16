@@ -30,8 +30,8 @@ QString Tools::printSocketOptions(QAbstractSocket *s)
     TOOLS_SOCKET_OPTION(s, MulticastLoopbackOption)
     TOOLS_SOCKET_OPTION(s, TypeOfServiceOption)
     TOOLS_SOCKET_OPTION(s, SendBufferSizeSocketOption)
-    TOOLS_SOCKET_OPTION(s, ReceiveBufferSizeSocketOption)
-    TOOLS_SOCKET_OPTION(s, PathMtuSocketOption);
+    TOOLS_SOCKET_OPTION(s, ReceiveBufferSizeSocketOption);
+    // TOOLS_SOCKET_OPTION(s, PathMtuSocketOption);
 
     return result;
 }
