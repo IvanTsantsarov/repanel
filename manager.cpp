@@ -13,6 +13,7 @@
 #include "process_stream.h"
 #include "process_network.h"
 #include "channel.h"
+#include "client.h"
 #include "macros.h"
 #include "os.h"
 
@@ -130,7 +131,7 @@ void Manager::printHelp()
                  "Commands:\n"
                  "~~~~~~~~~\n"
                  "   channel [id]: Prints chanel info with specified id\n"
-                 " * client [id]: Prints client info specified id\n"
+                 "   client [id]: Prints client info specified id\n"
                  "   cls: Clear screen\n"
                  "   conf [1...4]: Prints config: 1-channels, 2-groups, 3-panel, 4-streams\n"
                  "   edc [id] [0..1]: Enable/disable channel\n"
@@ -176,7 +177,14 @@ void Manager::onCommand(const QString& str)
             return;
         }
     } else if( cmd == "client" ) {
-
+        if( argCount ) {
+            Client* cl = mChannelManager->client(int1);
+            if( !cl ) {
+                gLog.answer( QString("Error: Client with id=%1 not found!").arg(int1) );
+                return;
+            }
+            gLog.print(cl->info());
+        }
     } else if( cmd == "cls" ) {
         gLog.cuClear();
     } else if( cmd == "conf" ) {
