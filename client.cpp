@@ -79,6 +79,14 @@ QString Client::info()
     return Tools::json2str(toJSon(), false);
 }
 
+void Client::forceDisconnect()
+{
+    if( mSocket && mSocket->isOpen() ) {
+        mSocket->setSocketOption(QAbstractSocket::KeepAliveOption, 0);
+        mSocket->close();
+    }
+}
+
 
 void Client::setBuffered(bool is)
 {

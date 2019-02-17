@@ -45,6 +45,7 @@ public:
     static int globalId();
     static void setGlobalId(int globalId);
 
+    void forceDisconnect();
 private slots:
     void  onTimerStream();
 };

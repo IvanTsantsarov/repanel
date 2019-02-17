@@ -358,9 +358,12 @@ ChannelManager::ClientList ChannelManager::clients(int channelId)
 
 Client* ChannelManager::addClient(int channelId, const QString &_ip, const QString &_agent, QTcpSocket *_socket)
 {
+    mMutex.lock();
+
     Channel* ch = channel(channelId);
 
     if( !ch ) {
+        mMutex.unlock();
         gLog.error(0, QString("ChannelManager::addClient(): Channel with id=%1 not found").arg(channelId) );
         return nullptr;
     }
@@ -370,15 +373,22 @@ Client* ChannelManager::addClient(int channelId, const QString &_ip, const QStri
 
     Client* cl = new Client(channelId, _ip, _agent, _socket );
     mClients[cl->id()] = cl;
-    return ch->addClient(cl);
+    ch->addClient(cl);
+
+    mMutex.unlock();
+
+    return cl;
 }
 
 bool ChannelManager::removeClient(int id)
 {
+    mMutex.lock();
+
     Q_ASSERT(id);
 
     Client* cl = mClients[id];
     if( !cl) {
+        mMutex.unlock();
         return false;
     }
 
@@ -392,6 +402,18 @@ bool ChannelManager::removeClient(int id)
 
     delete cl;
 
+    mMutex.unlock();
+    return true;
+}
+
+bool ChannelManager::kickClient(int id)
+{
+    Client* cl = mClients[id];
+    if( !cl) {
+        return false;
+    }
+
+    cl->forceDisconnect();
     return true;
 }
 

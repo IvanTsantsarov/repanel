@@ -244,7 +244,7 @@ void Manager::onCommand(const QString& str)
         ChannelManager::ClientList list = mChannelManager->clients(channelId);
 
         gLog.answer( channelId < 0 ?
-                         QString( "All clients are %1:")
+                         QString( "All clients are %1:").arg(list.count())
                        : QString("Found %1 clients for channel %1:").arg(list.count()).arg(int1) );
 
         foreach(Client* cl, list) {
@@ -268,16 +268,16 @@ void Manager::onCommand(const QString& str)
     } else if( cmd == "help" ) {
         printHelp();
     } else if( cmd == "kick" ) {
-        if( argCount < 2 ) {
+        if( argCount < 1 ) {
             gLog.answer("Error:Kick is missing client ID.");
         }else {
             Client* cl = mChannelManager->client(int1);
             if( !cl ) {
                 gLog.answer( QString("Error:Kick client with ID=%1 not found.").arg(int1) );
             }else {
-                mChannelManager->removeClient(int1);
+                // do not call removeClient()!! It will lock
+                mChannelManager->kickClient(int1);
             }
-
         }
     } else if( cmd == "net" ) {
         gLog.answer( mProcessNetwork->string() );

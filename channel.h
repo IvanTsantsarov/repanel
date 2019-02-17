@@ -7,6 +7,7 @@
 #include <QString>
 #include <QList>
 #include <QMap>
+#include <QMutex>
 
 class Settings;
 
@@ -119,6 +120,8 @@ class ChannelManager
     typedef  QMap<int, Client*> ClientMap;
     ClientMap mClients;
 
+    QMutex mMutex;
+
 public:
     void init();
 
@@ -128,6 +131,7 @@ public:
 
     Client* addClient(int channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket);
     bool removeClient(int id);
+    bool kickClient(int id);
 
     // Only for imediate use!!!
 

@@ -2,6 +2,7 @@
 #include <QTextStream>
 #include <QFile>
 #include <QFileInfo>
+#include <QThread>
 
 #include "tools.h"
 #include "logger.h"
@@ -89,3 +90,4 @@ float Tools::rnd(float min, float max)
 {
     return min + (max - min) * (float)rand() / (float)RAND_MAX;
 }
+
