@@ -68,9 +68,9 @@ QJsonObject UnitId::toJSon(int level)
     return json;
 }
 
-QString UnitId::info()
+QString UnitId::info(int level)
 {
-    return Tools::json2str(toJSon(2), false);
+    return Tools::json2str(toJSon(level), false);
 }
 
 
@@ -186,6 +186,24 @@ QJsonObject Channel::toJSon(int level)
     return json;
 }
 
+void Channel::on(bool is)
+{
+    if( mStream->isAlive() == is ) {
+        return;
+    }
+
+    if( is ) {
+        mStream->start();
+    } else {
+        mStream->terminate(true);
+    }
+}
+
+bool Channel::isOn()
+{
+    return mStream->isAlive();
+}
+
 
 //////////////////////////////////////////////////////////////////////
 /// Group
@@ -292,30 +310,20 @@ void ChannelManager::init()
 
 QList<Channel *> ChannelManager::channelsFromGroup(int groupId)
 {
-    QList<Channel*> list;
+    ChannelList list;
 
     if( groupId < 0 ) {
-        // List all chanels
-        list.reserve(mChannels.count());
-        foreach( Channel* ch, mChannels) {
-            if( ch ) {
-                list.append(ch);
-            }
-        }
+        return Tools::mapIntPtr2listPtr<Channel>(mChannels, true);
     }else {
         // List from specified group
         Group* gr = group(groupId);
 
-        if( !gr) {
-            return list;
-        }
-
-        list.reserve(gr->channelsCount());
-        QList<int> channels = gr->channels();
-        foreach( int channelId, channels) {
-            Channel* ch = channel(channelId);
-            if( ch ) {
-                list.append(ch);
+        if( gr) {
+            list.reserve(gr->channelsCount());
+            QList<int> channels = gr->channels();
+            foreach( int channelId, channels) {
+                Channel* ch = channel(channelId);
+                if( ch ) list.append(ch);
             }
         }
     }
@@ -323,6 +331,23 @@ QList<Channel *> ChannelManager::channelsFromGroup(int groupId)
     return list;
 }
 
+QList<Group *> ChannelManager::groups()
+{
+    return Tools::mapIntPtr2listPtr<Group>(mGroups, false);
+}
+
+ChannelManager::ClientList ChannelManager::clients(int channelId)
+{
+    if( channelId < 0 ) {
+        return Tools::mapIntPtr2listPtr<Client>(mClients, false);
+    }
+        Channel* ch = channel(channelId);
+        if( ch ) {
+            return ch->clients();
+        }
+
+    return ClientList();
+}
 
 Client* ChannelManager::addClient(int channelId, const QString &_ip, const QString &_agent, QTcpSocket *_socket)
 {
@@ -362,6 +387,7 @@ bool ChannelManager::removeClient(int id)
 
     return true;
 }
+
 
 
 #define CM_ENUM_JSON( __type__, __map__) \

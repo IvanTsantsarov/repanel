@@ -25,6 +25,24 @@ public:
     static QString json2str(const QJsonArray& jarr, bool isCompact = true);
     static float rnd(float min, float max);
 
+    template< typename Map, typename List, typename Ptr>
+    static List mapPtr2listPtr(const Map& map, bool checkNullPtr = false) {
+        List list;
+        list.reserve(map.size());
+        foreach( Ptr* ptr, map ) {
+            if( checkNullPtr && !ptr) continue;
+            list.append(ptr);
+        }
+
+        return list;
+    }
+
+    template< typename T>
+    static QList<T*> mapIntPtr2listPtr(const QMap<int, T*>& map, bool checkNullPtr = false)
+    {
+        return mapPtr2listPtr<QMap<int, T*>, QList<T*>, T>(map, checkNullPtr);
+    }
+
 signals:
 
 public slots:

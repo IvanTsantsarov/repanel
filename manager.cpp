@@ -8,6 +8,7 @@
 #include "server_panel.h"
 #include "server_stream.h"
 #include "settings.h"
+#include "tools.h"
 #include "logger.h"
 #include "process_top.h"
 #include "process_stream.h"
@@ -19,6 +20,7 @@
 
 #define UPDATE_TIMEOUT 500
 #define UPDATE_OUTPUT_TIMEOUT 500
+
 
 Manager::Manager(QObject *parent) : QObject(parent)
 {
@@ -130,14 +132,17 @@ void Manager::printHelp()
     gLog.answer( "Usage:repanel [command]\n"
                  "Commands:\n"
                  "~~~~~~~~~\n"
-                 "   channel [id]: Prints chanel info with specified id\n"
-                 "   client [id]: Prints client info specified id\n"
+                 "   groups: Print all groups\n"
+                 "   channel [id] [on/off]: Prints channel info with specified id or switch it ON or OFF\n"
+                 "   channels [groupId]: Prints channels from specified group id\n"
+                 "   client [id]: Prints client info for specified id\n"
+                 "   clients [channelId]: Prints all clients from specified channel with an id\n"
                  "   cls: Clear screen\n"
                  "   conf [1...4]: Prints config: 1-channels, 2-groups, 3-panel, 4-streams\n"
-                 "   edc [id] [0..1]: Enable/disable channel\n"
                  "   exit: Quits programs\n"
                  "   head: Show/hide header\n"
                  "   help: Print this help\n"
+                 "   kick [clientId]: Disconnect client with specified id \n"
                  "   pussy: Yet another sweety\n"
                  "   restart: Restart Repanel\n"
                  "   stream [id]: Print stream info\n"
@@ -158,24 +163,67 @@ void Manager::onCommand(const QString& str)
     gLog.cmd( str );
 
     int argCount = ls.count() - 1;
-    QString str1;
+    QString str1, str2;
     int int1 = 0;
 
     if( argCount ) {
         str1 = ls.at(1);
         QTextStream(&str1) >> int1;
+
+        if( argCount > 1)
+            str2 = ls.at(2);
     }
 
-    if( cmd == "channel" ) {
+    if( cmd == "groups" ) {
+        ChannelManager::GroupList list = mChannelManager->groups();
+
+        if( list.count() ) {
+            gLog.answer( QString("% froups found:").arg(list.count()) );
+            foreach( Group* g, list) {
+                gLog.answer( g->info() );
+            }
+        } else {
+            gLog.answer( "No groups found!" );
+        }
+    } else if( cmd == "channel" ) {
         if( argCount ) {
             Channel* ch = mChannelManager->channel(int1);
             if( !ch ) {
                 gLog.answer( QString("Error: Channel with id=%1 not found!").arg(int1) );
                 return;
             }
-            gLog.print(ch->info());
+
+            if( argCount == 1) {
+                gLog.print(ch->info());
+            } else {
+                if( str2 == "on" ) {
+                    if( ch->isOn() ) gLog.answer( QString("Channel %1 is already ON").arg(int1) );
+                    else ch->on(true);
+                } else if( str2 == "off" ) {
+                    if( !ch->isOn() ) gLog.answer( QString("Channel %1 is already OFF").arg(int1) );
+                    else ch->on(false);
+                } else {
+                    gLog.answer( "Error: channel second argument can be ON or OFF.");
+                }
+            }
+
             return;
         }
+    } else if( cmd == "channels" ) {
+
+        int groupId = -1;
+
+        if( argCount ) {
+            groupId = int1;
+        }
+
+        ChannelManager::ChannelList list = mChannelManager->channelsFromGroup(groupId);
+        gLog.answer( groupId < 0 ? "All channels:" : QString("Found %2 hhannels from group %1:").arg(groupId).arg(list.count()) );
+
+        foreach(Channel* ch, list) {
+            gLog.answer( ch->info() );
+        }
+
     } else if( cmd == "client" ) {
         if( argCount ) {
             Client* cl = mChannelManager->client(int1);
@@ -185,6 +233,24 @@ void Manager::onCommand(const QString& str)
             }
             gLog.print(cl->info());
         }
+    } else if( cmd == "clients" ) {
+        int channelId = -1;
+
+        if( argCount ) {
+            channelId = argCount;
+        }
+
+
+        ChannelManager::ClientList list = mChannelManager->clients(channelId);
+
+        gLog.answer( channelId < 0 ?
+                         QString( "All clients are %1:")
+                       : QString("Found %1 clients for channel %1:").arg(list.count()).arg(int1) );
+
+        foreach(Client* cl, list) {
+            gLog.answer( cl->info() );
+        }
+
     } else if( cmd == "cls" ) {
         gLog.cuClear();
     } else if( cmd == "conf" ) {
@@ -201,6 +267,18 @@ void Manager::onCommand(const QString& str)
         gLog.showHeader(!gLog.isHeader());
     } else if( cmd == "help" ) {
         printHelp();
+    } else if( cmd == "kick" ) {
+        if( argCount < 2 ) {
+            gLog.answer("Error:Kick is missing client ID.");
+        }else {
+            Client* cl = mChannelManager->client(int1);
+            if( !cl ) {
+                gLog.answer( QString("Error:Kick client with ID=%1 not found.").arg(int1) );
+            }else {
+                mChannelManager->removeClient(int1);
+            }
+
+        }
     } else if( cmd == "net" ) {
         gLog.answer( mProcessNetwork->string() );
     } else if( cmd == "pussy" ) {
@@ -285,3 +363,5 @@ QString Manager::printNetworkInterfaces()
 
     return str;
 }
+
+

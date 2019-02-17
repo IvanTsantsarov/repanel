@@ -33,7 +33,7 @@ public:
     virtual void fromJson(QJsonObject& json);
     virtual QJsonObject toJSon(int level = 0);
 
-    QString info();
+    QString info(int level = 2);
 };
 
 class ProcessStream;
@@ -48,7 +48,8 @@ class Channel : public UnitId
 
     ProcessStream* mStream = nullptr;
 
-    QList<Client*> mClients;
+    typedef QList<Client*> ClientList;
+    ClientList mClients;
 
     friend class ProcessTop;
 
@@ -74,11 +75,15 @@ public:
     Client* addClient(Client* c);
     void removeClient(Client* c);
 
+    ClientList clients(){ return mClients; }
     int clientsCount(){ return mClients.count(); }
     void sendStream(const QByteArray& data);
 
     void fromJSon(QJsonObject& json);
     QJsonObject toJSon(int level = 0);
+
+    void on(bool is);
+    bool isOn();
 };
 
 
@@ -102,9 +107,14 @@ class QTcpSocket;
 
 class ChannelManager
 {
-    QMap<int, Channel*> mChannels;
-    QMap<int, Group*> mGroups;
-    QMap<int, Client*> mClients;
+    typedef  QMap<int, Channel*> ChannelsMap;
+    ChannelsMap mChannels;
+
+    typedef  QMap<int, Group*> GroupMap;
+    GroupMap mGroups;
+
+    typedef  QMap<int, Client*> ClientMap;
+    ClientMap mClients;
 
 public:
     void init();
@@ -117,8 +127,17 @@ public:
     bool removeClient(int id);
 
     // Only for imediate use!!!
-    // if groupId ==-1 - list all channels
-    QList<Channel*> channelsFromGroup(int groupId = -1);
+
+    // if groupId ==-1 - list all channels/groups
+    typedef QList<Channel*> ChannelList;
+    ChannelList channelsFromGroup(int groupId = -1);
+
+    typedef QList<Group*> GroupList;
+    GroupList groups();
+
+    typedef QList<Client*> ClientList;
+    ClientList clients(int channelId = -1);
+    ////////////////////////////////////////
 
     QJsonArray channelsToJSon(int groupId = -1);
     QJsonArray clientsToJSon();
