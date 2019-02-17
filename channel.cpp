@@ -78,6 +78,13 @@ QString UnitId::info(int level)
 /// Channel
 //////////////////////////////////////////////////////////////////////
 
+QString Channel::makeStreamCommand(bool isBackStream)
+{
+    QString cmd = mCmd;
+    cmd.replace( "{src}", isBackStream ? mSourceBack : mSource);
+    return QString("ffmpeg %1").arg(cmd);
+}
+
 Channel::Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool isEnabled) :
     UnitId( _id, _name, &gChannelsConfig )
 {
@@ -86,7 +93,7 @@ Channel::Channel(int _id, QString _name, QString _source, QString _sourceBack, Q
     mCmd = _cmd;
     mGroup = _group;
 
-    mStream = new ProcessStream(mCmd, this, isEnabled ? 0 : -1);
+    mStream = new ProcessStream( makeStreamCommand(), this, isEnabled ? 0 : -1);
 
     // save channels if created with this constructor
     int section = gChannelsConfig.Int("count");
@@ -99,22 +106,22 @@ Channel::Channel(int _id, QString _name, QString _source, QString _sourceBack, Q
 Channel::Channel(int _section, int delay) :
     UnitId(_section, &gChannelsConfig)
 {
-    mSource = mSettings->String("src");
-    mSourceBack = mSettings->String("srcBk");
     mCmd = mSettings->String("cmd");
     mGroup = mSettings->Int("group");
+    mSource = mSettings->String("src");
+    mSourceBack = mSettings->String("srcBk");
 
     bool isEnabled = gChannelsConfig.Bool("enabled");
-    mStream = new ProcessStream(mCmd, this, isEnabled ? delay : -1);
+    mStream = new ProcessStream( makeStreamCommand(), this, isEnabled ? delay : -1);
 }
 
 void Channel::save(int _section)
 {
     UnitId::save(_section);
-    mSettings->set("src", mSource);
-    mSettings->set("srcBk", mSourceBack);
     mSettings->set("cmd", mCmd);
     mSettings->set("group", mGroup);
+    mSettings->set("src", mSource);
+    mSettings->set("srcBk", mSourceBack);
 }
 
 Client* Channel::addClient(Client *c)

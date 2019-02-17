@@ -47,11 +47,14 @@ class Channel : public UnitId
     int mGroup = -1;
 
     ProcessStream* mStream = nullptr;
+    ProcessStream* mStreamBk = nullptr; // back stream if mStream doesn't work
 
     typedef QList<Client*> ClientList;
     ClientList mClients;
 
     friend class ProcessTop;
+
+    QString makeStreamCommand(bool isBackStream = false);
 
     int mMemPerc = 0, mCpuPerc = 0;
 

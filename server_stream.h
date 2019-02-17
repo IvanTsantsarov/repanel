@@ -31,6 +31,7 @@ class SocketReader : public QObject
 
 public:
     SocketReader( ChannelManager* manager, QTcpSocket* socket, int maxRequestSize);
+    ~SocketReader();
 
 
 private slots:

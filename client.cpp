@@ -16,12 +16,16 @@ Client::Client(int _channelId, const QString &_ip, const QString& _agent, QTcpSo
 
 void Client::sendSocket(const QByteArray &data)
 {
+    mMutex.lock();
+
     if( !data.size() ) {
+        mMutex.unlock();
         return;
     }
 
     if( !mSocket || !mSocket->isValid() || !mSocket->isWritable() ) {
         gLog.error(0, QString("Client::sendSocket(): Invalid socket"), COUNTER_CLIENT_SOCKET, -2 );
+        mMutex.unlock();
         return;
     }
 
@@ -30,6 +34,7 @@ void Client::sendSocket(const QByteArray &data)
 
     if( dataSize > maxSize  ) {
         gLog.error(0, QString("Client::sendSocket(): Streaming data buffer (%1) bigger then SO_SNDBUF (%2). Skipping send...").arg(dataSize).arg(maxSize) );
+        mMutex.unlock();
         return;
     }
 
@@ -45,6 +50,8 @@ void Client::sendSocket(const QByteArray &data)
     if( mSocket->error() ) {
         gLog.error(1, QString("Client::sendSocket():  %1, %2").arg(mSocket->error()).arg(mSocket->errorString()), COUNTER_CLIENT_SOCKET, mSocket->error() );
     };
+
+    mMutex.unlock();
 }
 
 

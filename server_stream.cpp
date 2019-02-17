@@ -71,12 +71,26 @@ SocketReader::SocketReader(ChannelManager *manager, QTcpSocket *socket, int maxR
     mChannelManager = manager;
     mMaxRequestSize = maxRequestSize;
     mSocket = socket;
-    connect( mSocket, SIGNAL(readyRead()), this, SLOT(readyRead()) );
+    connect(mSocket, SIGNAL(readyRead()), this, SLOT(readyRead()) );
     connect(mSocket, SIGNAL(disconnected()), this, SLOT(onDisconnect()));
+}
+
+SocketReader::~SocketReader()
+{
+
 }
 
 void SocketReader::onDisconnect()
 {
+    if( !mClient ) {
+        // socket already closed and we dont need to do this
+        // it's called by Client::~Client() mSocket->close();
+        return;
+    }
+
+    disconnect(mSocket, SIGNAL(readyRead()), this, SLOT(readyRead()) );
+    disconnect(mSocket, SIGNAL(disconnected()), this, SLOT(onDisconnect()));
+
     gLog.info(1, QString("Disconnected from channel %1").arg(mClient->channelId()) );
     mChannelManager->removeClient(mClient->id());
 
@@ -121,6 +135,7 @@ void SocketReader::readyRead()
 
     QString agent = mHeaders["User-Agent"];
 
+    //// Create new client
     mClient = mChannelManager->addClient( channelId, mSocket->peerAddress().toString(), agent, mSocket);
     mClient->setBuffered( gStreamsConfig.Bool("buffered") );
     if( !mClient ) {

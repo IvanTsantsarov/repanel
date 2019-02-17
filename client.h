@@ -4,6 +4,7 @@
 #include <QJsonObject>
 #include <QString>
 #include <QTimer>
+#include <QMutex>
 
 class QTcpSocket;
 
@@ -26,6 +27,8 @@ class Client : public QObject
     void sendSocket(const QByteArray& data);
 
     bool mIsBuffered = false;
+
+    QMutex mMutex;
 
 public:
     Client(int _channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket);
