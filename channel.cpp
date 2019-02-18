@@ -461,30 +461,32 @@ bool ChannelManager::importM3u(const QString &path)
 
     p.goAfter('\n');
 
+    gChannelsConfig.resetSection();
     int count = gChannelsConfig.Int("count");
     int countInitial = count;
 
     while(p.goTo("#EXTINF:", true)) {
 
         QString line = p.firstLine();
-        QString name;
 
         int index = line.lastIndexOf(',');
         if( index < 0) {
             index = 0;
         }
-        QString path = line.right(line.length() - index);
 
+        QString name = line.right(line.length() - index -1);
         p.goAfter('\n');
-
+        QString path = p.firstLine();
 
         gChannelsConfig.setSection(QSTR(count++));
-
         gChannelsConfig.set("enabled", 1);
         gChannelsConfig.set("name", name);
         gChannelsConfig.set("src", path);
         gChannelsConfig.set("group", -1);
     }
+
+    gChannelsConfig.resetSection();
+    gChannelsConfig.set("count", count);
 
     gLog.info(0, QString("Imported %1 channels from %2").arg(count-countInitial).arg(path) );
 
@@ -502,7 +504,7 @@ QString ChannelManager::exportM3u()
 
     for( int i = 0; i < count; i ++ ) {
         gChannelsConfig.setSection(QSTR(i));
-        ts << "\n#EXTINF:" << gChannelsConfig.Int("id") << "," << gChannelsConfig.Int("name") << "\n";
+        ts << "\n#EXTINF:" << gChannelsConfig.Int("id") << "," << gChannelsConfig.String("name") << "\n";
         ts << gChannelsConfig.String("src");
     }
 
