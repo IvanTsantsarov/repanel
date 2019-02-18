@@ -441,3 +441,70 @@ QJsonArray ChannelManager::groupsToJSon()
 {
     CM_ENUM_JSON(Group, mGroups);
 }
+
+
+#include "parser.h"
+
+bool ChannelManager::importM3u(const QString &path)
+{
+    bool isOk =true;
+    QString str = Tools::readAllUtf8(path, &isOk);
+    if( !isOk)
+        return false;
+
+    Parser p(str);
+    const QString header = p.firstLine();
+    if( header != "#EXTM3U" ) {
+        gLog.error( 0, QString("Import:Invalid m3u header %1").arg(header) );
+        return false;
+    }
+
+    p.goAfter('\n');
+
+    int count = gChannelsConfig.Int("count");
+    int countInitial = count;
+
+    while(p.goTo("#EXTINF:", true)) {
+
+        QString line = p.firstLine();
+        QString name;
+
+        int index = line.lastIndexOf(',');
+        if( index < 0) {
+            index = 0;
+        }
+        QString path = line.right(line.length() - index);
+
+        p.goAfter('\n');
+
+
+        gChannelsConfig.setSection(QSTR(count++));
+
+        gChannelsConfig.set("enabled", 1);
+        gChannelsConfig.set("name", name);
+        gChannelsConfig.set("src", path);
+        gChannelsConfig.set("group", -1);
+    }
+
+    gLog.info(0, QString("Imported %1 channels from %2").arg(count-countInitial).arg(path) );
+
+    return true;
+}
+
+QString ChannelManager::exportM3u()
+{
+    QString result;
+    QTextStream ts(&result);
+
+    ts << "#EXTM3U";
+
+    int count = gChannelsConfig.Int("count");
+
+    for( int i = 0; i < count; i ++ ) {
+        gChannelsConfig.setSection(QSTR(i));
+        ts << "\n#EXTINF:" << gChannelsConfig.Int("id") << "," << gChannelsConfig.Int("name") << "\n";
+        ts << gChannelsConfig.String("src");
+    }
+
+    return result;
+}

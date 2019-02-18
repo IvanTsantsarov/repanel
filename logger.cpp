@@ -239,6 +239,11 @@ void Logger::setHeader(const QString &header)
     printHeader();
 }
 
+void Logger::flush()
+{
+    onUpdate();
+}
+
 
 void Logger::setVerbose(int verbose)
 {

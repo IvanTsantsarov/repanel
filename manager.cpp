@@ -72,6 +72,9 @@ void Manager::init(QString ifaceName)
 
     gLog.answer(printNetworkInterfaces());
 
+    mChannelManager->importM3u("../repanel/res/samples/playlist.m3u"); // trash
+    QString result = mChannelManager->exportM3u(); // trash
+
     if( ifaceName.isEmpty() ) {
         ifaceName = gPanelConfig.String("interface");
     }
@@ -82,6 +85,7 @@ void Manager::init(QString ifaceName)
         gLog.error(0, QString("*** Critical! *** Network interface NAME MISSING in %1. Add \"interface\" field in config file! Aborting...")
                    .arg(PANEL_CONFIG_NAME) );
 
+        gLog.flush();
         exit(1);
     } else {
 
@@ -91,6 +95,7 @@ void Manager::init(QString ifaceName)
             gLog.error(0, QString("*** Critical! *** Network interface %1 from %2 is INVALID! Aborting...")
                        .arg(ifaceName)
                        .arg(PANEL_CONFIG_NAME));
+            gLog.flush();
             exit(2);
         };
 
@@ -140,6 +145,7 @@ void Manager::printHelp()
                  "   cls: Clear screen\n"
                  "   conf [1...4]: Prints config: 1-channels, 2-groups, 3-panel, 4-streams\n"
                  "   exit: Quits programs\n"
+                 "   import [path to m3u]: Import m3u channels list"
                  "   head: Show/hide header\n"
                  "   help: Print this help\n"
                  "   kick [clientId]: Disconnect client with specified id \n"
@@ -263,6 +269,14 @@ void Manager::onCommand(const QString& str)
 
     } else if( cmd == "exit" ) {
         qApp->quit();
+    } else if( cmd == "import" ) {
+        if( str1.isEmpty() ) {
+            gLog.answer("Error: path is empty");
+            return;
+        }
+
+        mChannelManager->importM3u(str1);
+
     } else if( cmd == "head" ) {
         gLog.showHeader(!gLog.isHeader());
     } else if( cmd == "help" ) {

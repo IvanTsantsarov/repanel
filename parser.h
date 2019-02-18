@@ -19,7 +19,7 @@ public:
     bool isError(){ return mIndex < 0; }
 
     bool goTo(const QString& str, bool isAfter = false);
-    bool goAfter(const QChar ch, int howManyTimes = 1);
+    bool goAfter(const QChar ch, int howManyTimes = 1); // -1: goto last
 
     bool skipSpaceChunks(int howManyTimes);
 
@@ -64,6 +64,8 @@ public:
     QString tillChar(const QChar ch);
 
     QString remains(){ return mStr.right(mLength - mIndex); }
+
+    QString firstLine();
 };
 
 

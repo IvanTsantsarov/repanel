@@ -1,0 +1,13 @@
+#EXTM3U
+#EXTINF:-1,Polsat Sport Premium 1
+http://192.168.98.75:3000/1
+#EXTINF:-1,Polsat Sport Premium 2
+http://192.168.98.75:3000/2
+#EXTINF:-1,Polsat Sport Premium 3
+http://192.168.98.75:3000/3
+#EXTINF:-1,Polsat Sport Premium 4
+http://192.168.98.75:3000/4
+#EXTINF:-1,Polsat Sport Premium 5
+http://192.168.98.75:3000/5
+#EXTINF:-1,Polsat Sport Premium 6
+http://192.168.98.75:3000/6

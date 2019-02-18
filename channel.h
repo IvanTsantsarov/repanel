@@ -149,6 +149,9 @@ public:
     QJsonArray channelsToJSon(int groupId = -1);
     QJsonArray clientsToJSon();
     QJsonArray groupsToJSon();
+
+    bool importM3u(const QString& path); // inputs
+    QString exportM3u(); // outputs
 };
 
 #endif // CHANNEL_H

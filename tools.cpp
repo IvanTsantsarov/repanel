@@ -52,26 +52,29 @@ double Tools::str2double(const QString &str)
     return atof(str.toUtf8().data());
 }
 
-QByteArray Tools::readAll(const QString &fileName)
+QByteArray Tools::readAll(const QString &fileName, bool* isOk)
 {
     QFile f(fileName);
 
     if( !f.exists() ) {
+        if( isOk ) *isOk = false;
         gLog.error(2, QString("Tools::readAll(): File not exists %1").arg(fileName));
         return QByteArray();
     }
 
     if( !f.open(QIODevice::ReadOnly)) {
+        if( isOk ) *isOk = false;
         gLog.error(2, QString("Tools::readAll(): Error opening %1").arg(fileName));
         return QByteArray();
     }
 
+    if( isOk ) *isOk = true;
     return f.readAll();
 }
 
-QString Tools::readAllUtf8(const QString &fileName)
+QString Tools::readAllUtf8(const QString &fileName, bool* isOk )
 {
-    return QString::fromUtf8(readAll(fileName));
+    return QString::fromUtf8(readAll(fileName, isOk));
 }
 
 QString Tools::json2str(const QJsonObject &json, bool isCompact)

@@ -172,6 +172,8 @@ public:
     void showHeader(bool is){ mIsShowHeader = is; }
     bool isHeader(){ return mIsShowHeader; }
 
+    void flush();
+
 private slots:
     void onUpdate();
 };

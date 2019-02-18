@@ -42,6 +42,27 @@ bool Parser::goAfter(const QChar ch, int howManyTimes)
 {
     PARSER_CHECK_INDEX(false);
 
+    if( howManyTimes < 0) {
+
+        int lastPos = -1;
+        int index = mIndex;
+        while( index < mLength) {
+            if( ch == mStr[index] ) {
+                lastPos = index;
+            }
+            index ++;
+        }
+
+        if( lastPos < 0 ) {
+            return false;
+        }
+
+        mIndex = index + 1;
+
+        PARSER_CHECK_LENGTH(false);
+        return true;
+    }
+
     int count = 0;
     while( (mIndex < mLength) && (count < howManyTimes) ) {
         if( ch == mStr[mIndex] ) {
@@ -161,6 +182,29 @@ QString Parser::tillChar(const QChar ch)
     PARSER_CHECK_INDEX(QString());
     int start = mIndex;
     mIndex = mStr.indexOf(ch, mIndex);
+    PARSER_CHECK_LENGTH(QString());
+
+    return mStr.mid(start, mIndex - start);
+}
+
+QString Parser::firstLine()
+{
+    PARSER_CHECK_INDEX(QString());
+
+    int start = mIndex;
+    while( mIndex < mLength ) {
+        const QChar ch = mStr[mIndex];
+        if( ch == '\r' || ch == '\n'  ) {
+            break;
+        }
+
+        mIndex ++;
+    }
+
+    if( start != mIndex && mIndex >= mLength ) {
+        return mStr.mid(start, mIndex - start);
+    }
+
     PARSER_CHECK_LENGTH(QString());
 
     return mStr.mid(start, mIndex - start);
