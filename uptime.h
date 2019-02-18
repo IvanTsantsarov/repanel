@@ -6,14 +6,14 @@
 
 class UpTime
 {
-    QDateTime mStart;
+    QDateTime mStart, mPause;
     void reset();
     bool mIsPaused = false;
 public:
     UpTime();
 
     QString string();
-    void setPause(bool is);
+    void setPause(const bool is);
     bool paused(){ return mIsPaused; }
 
 };

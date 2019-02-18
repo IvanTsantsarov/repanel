@@ -8,8 +8,7 @@ class Channel;
 class ProcessStream : public Process
 {
     Channel* mChanel;
-    QString mInputBitrate;
-    QString mInputBitrateSuffix;
+    QString mInputInfo;
 
     float mOutputBitrate;
     QString mOutputBitrateSuffix;
@@ -19,12 +18,17 @@ public:
     QString describe();
     Channel* channel(){ return mChanel; }
 
-    QString inputBitrate(){ return mInputBitrate;}
+    QString inputInfo();
+
+    float outputBitrate(){ return mOutputBitrate;}
+    QString outputBitrateSuffix(){ return mOutputBitrateSuffix;}
 
 protected:
     void onStdoutBin(const QByteArray& data);
     void onErrout(const QString& data);
 
 };
+
+
 
 #endif // PROCESS_STREAM_H

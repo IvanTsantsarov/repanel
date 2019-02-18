@@ -190,7 +190,7 @@ QJsonObject Channel::toJSon(int level)
         json["bru"] = "Kb";
         json["cpu"] = mCpuPerc;
         json["mem"] = mMemPerc;
-        json["ut"] = "0:00:02:53";
+        json["ut"] = mStream->uptime();
         json["bk"] = INT(2 * Tools::rnd(0.0f,1.0f));
         break;
     }

@@ -27,7 +27,9 @@ void ProcessStream::onErrout(const QString &data)
 
     // stream just started - read input params
     if( p.exists("ffmpeg version") ) {
+        // gather here input info
 
+        return;
     }
 
     // read on-thy-fly params
@@ -44,3 +46,4 @@ void ProcessStream::onErrout(const QString &data)
 
  //  gLog.print(data);
 }
+

@@ -21,6 +21,7 @@ Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject
     connect(mProcess, static_cast<void(QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),
             [=](int exitCode, QProcess::ExitStatus exitStatus){
 
+        mUpTime->setPause(true);
 
         gLog.info(2, QString("%1 finished with code %3 and status %4")
                   .arg(describe())
@@ -53,6 +54,8 @@ Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject
     });
 
     gLog.info( 3, QString("Starting %1...").arg(describe()) );
+
+    mUpTime->setPause(true);
 
     if( delayStart < 0 ) {
         return;
@@ -133,6 +136,7 @@ void Process::onStart()
 {
     gLog.info( 3, QString("Starting %1...").arg(describe()) );
     mProcess->start(mCmd);
+    mUpTime->setPause(false);
 }
 
 void Process::onStarted()
