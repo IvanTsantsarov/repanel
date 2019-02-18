@@ -3,11 +3,14 @@
 
 #include <QProcess>
 
+class UpTime;
+
 class Process : public QObject
 {
     Q_OBJECT
 
     QProcess* mProcess = nullptr;
+    UpTime* mUpTime = nullptr;
 
     QString mCmd;
     uint mRestartTimout;
@@ -29,6 +32,7 @@ public:
     void start();
     virtual QString describe();
     qint64 pid();
+    QString uptime();
 protected:
     virtual void onStdout(const QString& ) { }
     virtual void onStdoutBin(const QByteArray& ) { }

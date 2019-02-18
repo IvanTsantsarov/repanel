@@ -46,14 +46,10 @@ void RequestHandlerPanel::service(HttpRequest &request, HttpResponse &response)
     }
 
 
-    QString requestType = request.getParameter("request");
-    if( !requestType.isEmpty() ) {
-        if( !serviceRequest(requestType, request, response) ) {
-            response.setStatus(200, "OK");
-            return;
-        }
-    } else
-    {
+    if( serviceRequest(request, response) ) {
+        response.setStatus(200, "OK");
+        return;
+    } else {
         QFileInfo fi(file);
         const QString ext = fi.suffix();
         QString contentType;
@@ -72,7 +68,7 @@ void RequestHandlerPanel::service(HttpRequest &request, HttpResponse &response)
         } else if( !ext.compare("ico", Qt::CaseInsensitive)) {
             contentType = "image/ico";
         } else {
-            gLog.warning(0, QString("Site:Not supported file extensio for Content-type:").arg(ext) );
+            gLog.warning(0, QString("Site:Not supported file extension for Content-type:").arg(ext) );
             response.setStatus(415, "File format not supported");
         }
 
@@ -86,30 +82,42 @@ void RequestHandlerPanel::service(HttpRequest &request, HttpResponse &response)
     response.setStatus(200, "OK");
 }
 
-bool RequestHandlerPanel::serviceRequest(const QString& requestType,
-                                         HttpRequest &request,
+bool RequestHandlerPanel::serviceRequest(HttpRequest &request,
                                          HttpResponse &response)
 {
     response.setHeader("Content-Type", "application/json");
 
-    if( requestType == "channels") {
-        respChannels(response, request.getParameter("groupId").toInt());
-    } else {
-        return false;
+    const QString cmd = QString::fromUtf8(request.getParameter("cmd"));
+    int i0 = request.getParameter("p0").toInt();
+
+    if( respChannels(cmd, response, i0 )) {
+        return true;
     }
 
-    return true;
+    return false;
 }
 
 
 
-void RequestHandlerPanel::respChannels(HttpResponse &response, int groupId)
+bool RequestHandlerPanel::respChannels(const QString& cmd, HttpResponse &response, int groupId)
 {
     QList<Channel*> list = mManager->cm()->channelsFromGroup(groupId);
 
+    int level;
+
+    if( cmd == "chR") {
+        level = 0;
+    }else if( cmd == "chP") {
+        level = 1;
+    }else if( cmd == "chS") {
+        level = 2;
+    } else {
+        return false;
+    }
+
     QJsonArray jarr;
     foreach( Channel* ch, list) {
-        jarr.append(ch->toJSon());
+        jarr.append(ch->toJSon(level));
     }
 
     QJsonObject all;
@@ -118,4 +126,6 @@ void RequestHandlerPanel::respChannels(HttpResponse &response, int groupId)
 
     QJsonDocument jdoc(all);
     response.write( jdoc.toJson() );
+
+    return true;
 }

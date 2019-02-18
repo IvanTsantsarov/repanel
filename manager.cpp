@@ -17,6 +17,8 @@
 #include "client.h"
 #include "macros.h"
 #include "os.h"
+#include "uptime.h"
+
 
 #define UPDATE_TIMEOUT 500
 #define UPDATE_OUTPUT_TIMEOUT 500
@@ -24,7 +26,7 @@
 
 Manager::Manager(QObject *parent) : QObject(parent)
 {
-    mStart = QDateTime::currentDateTime();
+    mUpTime = new UpTime;
 
     mChannelManager = new ChannelManager;
 
@@ -307,23 +309,12 @@ void Manager::onCommand(const QString& str)
     }
 }
 
-#define DAY_IN_SECONDS (60*60*24)
-QString Manager::timeUp()
-{
-    qint64 sec = mStart.secsTo(QDateTime::currentDateTime());
-    qint64 days = sec / DAY_IN_SECONDS;
-    sec -= days * DAY_IN_SECONDS;
-    QTime t = QTime(0, 0).addSecs(INT(sec));
-
-    return QString("%1d:%2h:%3m:%4s")
-            .arg(static_cast<int>(days)).arg(t.hour()).arg(t.minute()).arg(t.second());
-}
 
 QString Manager::header(bool isName)
 {
     return QString("%1%2 %3 %4")
             .arg(isName ? "Repanel " : "")
-            .arg(timeUp())
+            .arg(mUpTime->string())
             .arg(mProcessNetwork->string())
             .arg(mProcessTop->string());
 }
@@ -331,7 +322,7 @@ QString Manager::header(bool isName)
 QJsonObject Manager::headerJSon()
 {
     QJsonObject json;
-    json["tm"] = timeUp();
+    json["tm"] = mUpTime->string();
     json["net"] = mProcessNetwork->string();
     json["cpu"] = mProcessTop->stringCpu();
     json["mem"] = mProcessTop->stringMem();

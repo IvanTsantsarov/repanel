@@ -132,11 +132,12 @@
 							<thead>
 								<tr>
 									<th>ID</th>
-									<th>Name</th>
-									<th data-breakpoints="xs sm">Group</th>
-									<th data-breakpoints="xs sm">Mem</th>
+									<th>Name (Groupname)</th>
 									<th data-breakpoints="xs sm">CPU</th>
-									<th data-breakpoints="xs sm">On</th>
+									<th data-breakpoints="xs sm">MEM</th>
+									<th data-breakpoints="xs sm">Uptime</th>
+									<th data-breakpoints="xs sm">Bitrate</th>
+									<th data-breakpoints="xs sm" colspan="2">Action</th>
 								</tr>
 							</thead>
 								
@@ -160,16 +161,74 @@
 		</section>
 		
 		<script>
-			var interval = 1000;
+			var onmain = "CFC";
+			var onback = "CCF";
+			var off = "FCC";
 			
+			var color = off;
+						
+			$.ajax({
+				type: 'POST',
+				url: '/',
+				data: {
+					'cmd': 'chP',
+					'p0': '-1'
+				},
+				dataType: 'json',
+				success: function(data) {
+					// console.log(data);
+					$('#tm').text(data.header.tm);
+					$('#net').text(data.header.net);
+					$('#mem').text(data.header.mem);
+					$('#cpu').text(data.header.cpu);
+					
+					var channelsData = data.channels;
+					// console.log(channelsData);
+					var result = "";
+					for(var i=0; i<channelsData.length; i++) {
+						var row = channelsData[i];
+						
+						if (row.on == true) {
+							if (row.bk == true) {
+								color = onback;
+							}
+							else {
+								color = onmain;
+							}
+						}
+						
+						result += "<tr id='data"+row.id+"' class='data' data-info='info"+row.id+"' style='background: #"+color+"'>";
+						result += "<td>"+row.id+"</td>";
+						result += "<td><a href='#' class='info'>"+row.name+" ("+row.gr+")</a></td>";
+						result += "<td id='cpu"+row.id+"'>"+row.cpu+"</td>";
+						result += "<td id='mem"+row.id+"'>"+row.mem+"</td>";
+						result += "<td id='ut"+row.id+"'>"+row.ut+"</td>";
+						result += "<td id='br"+row.id+"'>"+row.br+"</td>";
+						result += "<td id='on"+row.id+"'>"+row.on+"</td>";
+						result += "<td>"+row.del+"</td>";
+						result += "</tr>";
+						
+						result += "<tr class='info' id='info"+row.id+"' style='background: #"+color+"'>";
+						result += "<td colspan='8'>"+row.txt+"</td>";
+						result += "</tr>";
+					}
+					
+					$('tbody.channelsData').html(result);
+				},
+				complete: function (data) {
+					setTimeout(doAjax, interval);
+				}
+			});
+			
+			var interval = 1000;
 			//$('#getdata').click(function() {
 			function doAjax() {
 				$.ajax({
 					type: 'POST',
 					url: '/',
 					data: {
-						'request': 'channels',
-						'groupId': '-1'
+						'cmd': 'chR',
+						'p0': '-1'
 					},
 					dataType: 'json',
 					success: function(data) {
@@ -180,22 +239,33 @@
 						$('#cpu').text(data.header.cpu);
 						
 						var channelsData = data.channels;
-						// console.log(channelsData);
+						//console.log(data);
 						var result = "";
 						for(var i=0; i<channelsData.length; i++) {
 							var row = channelsData[i];
 							
-							result += "<tr>";
-							result += "<td>"+row.id+"</td>";
-							result += "<td>"+row.name+"</td>";
-							result += "<td>"+row.group+"</td>";
-							result += "<td>"+row.mem+"</td>";
-							result += "<td>"+row.cpu+"</td>";
-							result += "<td>"+row.on+"</td>";
-							result += "</tr>";
+							$('#cpu'+row.id).text(row.cpu);
+							$('#mem'+row.id).text(row.mem);
+							$('#ut'+row.id).text(row.ut);
+							$('#br'+row.id).text(row.br);
+							$('#on'+row.id).text(row.on);
+							
+							if (row.on == true) {
+								if (row.bk == true) {
+									color = onback;
+								}
+								else {
+									color = onmain;
+								}
+							}
+							else {
+								color = off;
+							}
+							
+							$('#data'+row.id).css("background-color", "#"+color);
+							$('#info'+row.id).css("background-color", "#"+color);
 						}
 						
-						$('tbody.channelsData').html(result);
 					},
 					complete: function (data) {
 						setTimeout(doAjax, interval);
@@ -204,7 +274,16 @@
 			//});
 			}
 			
-			setTimeout(doAjax, interval);
+			$(document).ready(function(){
+				$('body').on('click', 'a.info', function(e) {
+					e.preventDefault();
+				});
+				
+				$('body').on('click', 'tr.data', function(e) {
+					var dr = $(this).attr('data-info');
+					$("#"+dr).toggle();
+				});
+			});
 		</script>
 		
 	</body>

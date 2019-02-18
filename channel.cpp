@@ -166,27 +166,32 @@ QJsonObject Channel::toJSon(int level)
     QJsonObject json = UnitId::toJSon(level);
 
     switch(level) {
-    case 2:
+    case 3: // On Settings Page (request param = chS)
         // send all info
         json["cmd"] = mCmd;
         json["src"] = mSource;
         json["srcBk"] = mSource;
+        break;
 
-    [[clang::fallthrough]];
-    case 1:
-        // send static fields of the channel
-        json["group"] = mGroup;
+    case 1: // On loading Page (request param = chP)
+        if( mGroup >= 0) {
+            json["gr"] = mGroup;
+        }else {
+            json["gr"] = "<none>";
+        }
+
+        json["txt"] = "Some channel information dslkjas lasdkj calk  asdlcjalsdcj dlscald lsd";
 
     [[clang::fallthrough]];
     case 0:
-        // realtime update
+        // On realtime (refresh) (request param = chR)
         json["on"] = mStream->isAlive();
-
-        if( !level ) {
-            // only for realtime update
-            json["cpu"] = mCpuPerc; // 100 * Tools::rnd(0.0f,1.0f);
-            json["mem"] = mMemPerc; // 100 * Tools::rnd(0.0f,1.0f);;
-        }
+        json["br"] = INT(1000.0f * Tools::rnd(0.0f,1.0f));
+        json["bru"] = "Kb";
+        json["cpu"] = mCpuPerc;
+        json["mem"] = mMemPerc;
+        json["ut"] = "0:00:02:53";
+        json["bk"] = INT(2 * Tools::rnd(0.0f,1.0f));
         break;
     }
 

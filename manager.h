@@ -15,11 +15,13 @@ class ChannelManager;
 class Group;
 
 class ProcessNetwork;
+class UpTime;
 
 class Manager : public QObject
 {
     Q_OBJECT
-    QDateTime mStart;
+    UpTime* mUpTime = nullptr;
+
     QFile* mStdOut = nullptr;
 
     ChannelManager* mChannelManager = nullptr;

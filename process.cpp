@@ -2,6 +2,7 @@
 #include "logger.h"
 #include "process.h"
 #include "macros.h"
+#include "uptime.h"
 
 
 Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject *parent ):
@@ -121,6 +122,11 @@ qint64 Process::pid()
 {
     Q_ASSERT(mProcess);
     return mProcess->pid();
+}
+
+QString Process::uptime()
+{
+    return mUpTime->string();
 }
 
 void Process::onStart()

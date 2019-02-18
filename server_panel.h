@@ -13,8 +13,8 @@ class RequestHandlerPanel : public HttpRequestHandler
 {
     void service(HttpRequest& request, HttpResponse& response);
 
-    bool serviceRequest( const QString& requestType, HttpRequest& request, HttpResponse& response );
-    void respChannels(HttpResponse &response, int groupId);
+    bool serviceRequest( HttpRequest& request, HttpResponse& response );
+    bool respChannels(const QString &cmd, HttpResponse &response, int groupId);
 
     Manager* mManager;
 public:
