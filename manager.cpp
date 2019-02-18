@@ -72,9 +72,6 @@ void Manager::init(QString ifaceName)
 
     gLog.answer(printNetworkInterfaces());
 
-    mChannelManager->importM3u("../repanel/res/samples/playlist.m3u"); // trash
-    gLog.answer(mChannelManager->exportM3u() ); // trash
-
     if( ifaceName.isEmpty() ) {
         ifaceName = gPanelConfig.String("interface");
     }

@@ -291,3 +291,7 @@ cuLoad();
 // const QByteArray &data
 // QJsonDocument jsonDoc = QJsonDocument::fromJson(data);
 
+
+
+mChannelManager->importM3u("../repanel/res/samples/playlist.m3u"); // trash
+gLog.answer(mChannelManager->exportM3u() ); // trash
