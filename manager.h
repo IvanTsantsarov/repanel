@@ -40,7 +40,7 @@ public:
 
     void init(QString ifaceName = QString());
 
-    void onCommand(const QString &str);
+    void onCommand(QString str);
     void printHelp();
     QString timeUp();
 

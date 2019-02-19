@@ -55,22 +55,22 @@ void UnitId::fromJson(QJsonObject &json)
     }
 }
 
-QJsonObject UnitId::toJSon(int level)
+QJsonObject UnitId::toJSon(JsonMode mode)
 {
     QJsonObject json;
 
     json["id"] = mId;
 
-    if( level > 0 ) {
+    if( mode != JsonMode::Refresh ) {
         json["name"] = mName;
     }
 
     return json;
 }
 
-QString UnitId::info(int level)
+QString UnitId::info()
 {
-    return Tools::json2str(toJSon(level), false);
+    return Tools::json2str(toJSon(JsonMode::Info), false);
 }
 
 
@@ -85,15 +85,18 @@ QString Channel::makeStreamCommand(bool isBackStream)
     return QString("ffmpeg %1").arg(cmd);
 }
 
-Channel::Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool isEnabled) :
+Channel::Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled) :
     UnitId( _id, _name, &gChannelsConfig )
 {
     mSource = _source;
     mSourceBack = _sourceBack;
     mCmd = _cmd;
     mGroup = _group;
+    mIsEnabled = _isEnabled;
 
-    mStream = new ProcessStream( makeStreamCommand(), this, isEnabled ? 0 : -1);
+    int delay =  mIsEnabled ? 0 : -1;
+    mStream = new ProcessStream( makeStreamCommand(), this, delay );
+    mStreamBk = new ProcessStream( makeStreamCommand(true), this, delay );
 
     // save channels if created with this constructor
     int section = gChannelsConfig.Int("count");
@@ -103,16 +106,19 @@ Channel::Channel(int _id, QString _name, QString _source, QString _sourceBack, Q
     gLog.info(0, QString(" * New channel with id=%1 added and saved as last sections in %2").arg(_id).arg(CHANNELS_CONFIG_NAME) );
 }
 
-Channel::Channel(int _section, int delay) :
+Channel::Channel(int _section, int _delay) :
     UnitId(_section, &gChannelsConfig)
 {
+    mIsEnabled = gChannelsConfig.Bool("enabled");
+
     mCmd = mSettings->String("cmd");
     mGroup = mSettings->Int("group");
     mSource = mSettings->String("src");
     mSourceBack = mSettings->String("srcBk");
 
-    bool isEnabled = gChannelsConfig.Bool("enabled");
-    mStream = new ProcessStream( makeStreamCommand(), this, isEnabled ? delay : -1);
+    int delay =  mIsEnabled ? _delay : -1;
+    mStream = new ProcessStream( makeStreamCommand(), this, delay );
+    mStreamBk = new ProcessStream( makeStreamCommand(true), this, delay );
 }
 
 void Channel::save(int _section)
@@ -161,44 +167,50 @@ void Channel::fromJSon(QJsonObject& json)
     }
 }
 
-QJsonObject Channel::toJSon(int level)
+QJsonObject Channel::toJSon(JsonMode mode)
 {
-    QJsonObject json = UnitId::toJSon(level);
+    QJsonObject json = UnitId::toJSon(mode);
 
-    switch(level) {
-    case 3: // On Settings Page (request param = chS)
+    switch(mode) {
+    case JsonMode::Info:
+    case JsonMode::Set: // On Settings Page (request param = chS)
         // send all info
         json["cmd"] = mCmd;
         json["src"] = mSource;
         json["srcBk"] = mSource;
-        break;
+        if( mode != JsonMode::Info ) {
+            break;
+        }
 
-    case 1: // On loading Page (request param = chP)
+    [[clang::fallthrough]];
+    case JsonMode::Page: // On loading Page (request param = chP)
         if( mGroup >= 0) {
             json["gr"] = mGroup;
         }else {
             json["gr"] = "<none>";
         }
 
-        json["txt"] = "Some channel information dslkjas lasdkj calk  asdlcjalsdcj dlscald lsd";
+        json["txt"] = mStream->inputInfo();
 
     [[clang::fallthrough]];
-    case 0:
+    case JsonMode::Refresh:
         // On realtime (refresh) (request param = chR)
+        json["en"] = mIsEnabled;
         json["on"] = mStream->isAlive();
+        json["onbk"] = mStreamBk->isAlive();
         json["br"] = INT(1000.0f * Tools::rnd(0.0f,1.0f));
         json["bru"] = "Kb";
         json["cpu"] = mCpuPerc;
         json["mem"] = mMemPerc;
         json["ut"] = mStream->uptime();
-        json["bk"] = INT(2 * Tools::rnd(0.0f,1.0f));
+
         break;
     }
 
     return json;
 }
 
-void Channel::on(bool is)
+void Channel::setEnabled(bool is)
 {
     if( mStream->isAlive() == is ) {
         return;
@@ -214,6 +226,11 @@ void Channel::on(bool is)
 bool Channel::isOn()
 {
     return mStream->isAlive();
+}
+
+void Channel::update()
+{
+
 }
 
 
@@ -252,7 +269,7 @@ void Group::save(int _section)
 
 void ChannelManager::init()
 {
-    int delayChannels = gStreamsConfig.Int("delay");
+    int delayChannels = gStreamsConfig.Int("delayStart");
     int delay = delayChannels;
 
     // Load channels

@@ -19,7 +19,6 @@ protected:
 
     int mId = -1;
     QString mName;
-
     Settings* mSettings = nullptr;
 public:
     UnitId(int _id, QString _name, Settings* _settings);
@@ -32,9 +31,18 @@ public:
 
     virtual void save(int _section);
     virtual void fromJson(QJsonObject& json);
-    virtual QJsonObject toJSon(int level = 0);
 
-    QString info(int level = 2);
+
+    enum struct JsonMode
+    {
+        Refresh = 0,  // refresh (realtime)
+        Page = 1,  // page (on opening page with statistics)
+        Set = 2,  // settings (on opening settings page)
+        Info = 3  // info (on terminal command)
+    };
+
+    virtual QJsonObject toJSon(JsonMode mode = JsonMode::Refresh);
+    virtual QString info();
 };
 
 class ProcessStream;
@@ -42,6 +50,7 @@ class Client;
 
 class Channel : public UnitId
 {
+    bool mIsEnabled = false;
     QString mSource;
     QString mSourceBack;
     QString mCmd;
@@ -60,8 +69,8 @@ class Channel : public UnitId
     int mMemPerc = 0, mCpuPerc = 0;
 
 public:
-    Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool isEnabled);
-    Channel(int _section, int delay);
+    Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled);
+    Channel(int _section, int _delay);
 
     void overwriteId(int newId){ mId = newId; }
 
@@ -84,10 +93,13 @@ public:
     void sendStream(const QByteArray& data);
 
     void fromJSon(QJsonObject& json);
-    QJsonObject toJSon(int level = 0);
+    QJsonObject toJSon(JsonMode mode = JsonMode::Refresh);
 
-    void on(bool is);
+    void setEnabled(bool is);
+    bool isEnabled(){ return mIsEnabled; }
     bool isOn();
+
+    void update();
 };
 
 

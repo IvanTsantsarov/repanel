@@ -103,21 +103,21 @@ bool RequestHandlerPanel::respChannels(const QString& cmd, HttpResponse &respons
 {
     QList<Channel*> list = mManager->cm()->channelsFromGroup(groupId);
 
-    int level;
+    UnitId::JsonMode mode;
 
     if( cmd == "chR") {
-        level = 0;
+        mode = UnitId::JsonMode::Refresh;
     }else if( cmd == "chP") {
-        level = 1;
+        mode =  UnitId::JsonMode::Page;
     }else if( cmd == "chS") {
-        level = 2;
+        mode = UnitId::JsonMode::Set;
     } else {
         return false;
     }
 
     QJsonArray jarr;
     foreach( Channel* ch, list) {
-        jarr.append(ch->toJSon(level));
+        jarr.append(ch->toJSon(mode));
     }
 
     QJsonObject all;

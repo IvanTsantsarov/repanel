@@ -157,14 +157,16 @@ void Manager::printHelp()
 }
 
 
-void Manager::onCommand(const QString& str)
+void Manager::onCommand(QString str)
 {
     if( str.isEmpty() ) {
         return;
     }
 
+    str = str.toLower();
+
     QStringList ls = str.split(" ");
-    QString cmd = ls.first().toLower();
+    QString cmd = ls.first();
     gLog.cmd( str );
 
     int argCount = ls.count() - 1;
@@ -203,10 +205,10 @@ void Manager::onCommand(const QString& str)
             } else {
                 if( str2 == "on" ) {
                     if( ch->isOn() ) gLog.answer( QString("Channel %1 is already ON").arg(int1) );
-                    else ch->on(true);
+                    else ch->setEnabled(true);
                 } else if( str2 == "off" ) {
                     if( !ch->isOn() ) gLog.answer( QString("Channel %1 is already OFF").arg(int1) );
-                    else ch->on(false);
+                    else ch->setEnabled(false);
                 } else {
                     gLog.answer( "Error: channel second argument can be ON or OFF.");
                 }

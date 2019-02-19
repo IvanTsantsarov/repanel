@@ -11,6 +11,7 @@ Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject
     mRestartTimout(restartTimout)
 {
     mProcess = new QProcess();
+    mUpTime = new UpTime;
 
 
     connect( mProcess, SIGNAL(started()), this, SLOT(onStarted()) );
@@ -84,9 +85,11 @@ Process::~Process()
         }
     }
 
-
     delete mProcess;
     mProcess = nullptr;
+
+    delete mUpTime;
+    mUpTime = nullptr;
 }
 
 

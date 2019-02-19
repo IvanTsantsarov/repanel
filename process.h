@@ -9,14 +9,15 @@ class Process : public QObject
 {
     Q_OBJECT
 
+    QString mCmd;
     QProcess* mProcess = nullptr;
     UpTime* mUpTime = nullptr;
 
-    QString mCmd;
     uint mRestartTimout;
     uint mTimeToKill;
 
     bool mIsBinaryStdout = false;
+protected:
 
 public:
 
@@ -33,6 +34,8 @@ public:
     virtual QString describe();
     qint64 pid();
     QString uptime();
+
+    QString cmd(){ return mCmd; }
 protected:
     virtual void onStdout(const QString& ) { }
     virtual void onStdoutBin(const QByteArray& ) { }
