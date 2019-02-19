@@ -34,17 +34,8 @@ QString ProcessStream::describe()
 
 void ProcessStream::onStdoutBin(const QByteArray &data)
 {
-    bool startTimer = false;
-
-    if( Status::Buffering == mStatus ) {
+    if( Status::NotStreaming != mStatus ) {
         emit onStreamingStart();
-        startTimer = true;
-    } else if( Status::NotStreaming == mStatus ) {
-        emit onStreamingRestart();
-        startTimer = true;
-    }
-
-    if( startTimer) {
         mCheckStreamingTimer.start(mNoStreamTimeout);
     }
 

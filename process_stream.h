@@ -60,8 +60,6 @@ signals:
     void onStreamingNotStarting();
     void onStreamingStopped();
     void onStreamingStart();
-    void onStreamingRestart();
-
 };
 
 
