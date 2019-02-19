@@ -75,11 +75,12 @@ class Channel : public UnitId
 
 public:
     enum struct Status {
-        NotRunning = 0,
-        Starting = 1,
-        Running = 2,
-        StartingBk = 3,
-        RunningBk = 4
+        NotRunning = 0,     // white
+        Starting = 1,       // yellow br
+        Running = 2,        // green
+        StartingBk = 3,     // yellow
+        RunningBk = 4,      // blue
+        Error = 5           // red
     };
 private:
     Status mStatus;
@@ -117,12 +118,12 @@ public:
     void update();
 
 private slots:
-    void onPrimatyNotStarting();
-    void onPrimatyStopped();
-    void onPrimatyStart();
+    void onPrimaryNotStarting();
+    void onPrimaryStop();
+    void onPrimaryStart();
 
     void onSecondaryNotStarting();
-    void onSecondaryStopped();
+    void onSecondaryStop();
     void onSecondaryStart();
 };
 

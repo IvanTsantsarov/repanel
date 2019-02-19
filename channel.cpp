@@ -84,7 +84,7 @@ void Channel::createStreams(int delay)
         mStream = new ProcessStream( makeStreamCommand(), this, delay );
         connect( mStream, SIGNAL(onStreamNotStarting()), this, SLOT(onPrimaryNotStarting()) );
         connect( mStream, SIGNAL(onStreamStart()), this, SLOT(onPrimaryStart()) );
-        connect( mStream, SIGNAL(onStreamStopped()), this, SLOT(onPrimaryStopped()) );
+        connect( mStream, SIGNAL(onStreamStop()), this, SLOT(onPrimaryStop()) );
     } else {
         gLog.warning(0, QString("Channel %1 missing source.").arg(mId) );
     }
@@ -93,7 +93,7 @@ void Channel::createStreams(int delay)
         mStreamBk = new ProcessStream( makeStreamCommand(true), this, -1 );
         connect( mStreamBk, SIGNAL(onStreamNotStarting()), this, SLOT(onSecondaryNotStarting()) );
         connect( mStreamBk, SIGNAL(onStreamStart()), this, SLOT(onSecondaryStart()) );
-        connect( mStreamBk, SIGNAL(onStreamStopped()), this, SLOT(onSecondaryStopped()) );
+        connect( mStreamBk, SIGNAL(onStreamStop()), this, SLOT(onSecondaryStop()) );
     }else {
         gLog.warning(0, QString("Channel %1 missing back source.").arg(mId) );
     }
@@ -218,7 +218,7 @@ QJsonObject Channel::toJSon(JsonMode mode)
     case JsonMode::Refresh:
         // On realtime (refresh) (request param = chR)
 
-        json["st"] = static_cast<int>(mStatus);
+        json["st"] = static_cast<int>(mStatus); // static_cast<int>(4 * Tools::rnd(0, 1));
 //        json["br"] = mStream->outputBitrate(); // bitrate
 //        json["bru"] = mStream->outputBitrateSuffix(); // // bitrate unit
         json["br"] = QString( "%1%2").arg(mStream->outputBitrate(), 0, 'f', 1).arg(mStream->outputBitrateSuffix());
@@ -267,7 +267,7 @@ void Channel::update()
 ///
 ///
 
-void Channel::onPrimatyNotStarting()
+void Channel::onPrimaryNotStarting()
 {
     gLog.error(0, QString("Primary source %1 for channel %2 not starting.").arg(mSource).arg(mId) );
 
@@ -278,7 +278,7 @@ void Channel::onPrimatyNotStarting()
     }
 }
 
-void Channel::onPrimatyStopped()
+void Channel::onPrimaryStop()
 {
     mStatus = Status::StartingBk;
 
@@ -289,7 +289,7 @@ void Channel::onPrimatyStopped()
     }
 }
 
-void Channel::onPrimatyStart()
+void Channel::onPrimaryStart()
 {
     gLog.info(1, QString("Started source %1 for channel %2...").arg(mSource).arg(mId) );
 
@@ -306,7 +306,7 @@ void Channel::onSecondaryNotStarting()
     gLog.error(1, QString("Starting back source %1 for channel %2 not starting").arg(mSourceBack).arg(mId) );
 }
 
-void Channel::onSecondaryStopped()
+void Channel::onSecondaryStop()
 {
     mStatus = Status::NotRunning;
 

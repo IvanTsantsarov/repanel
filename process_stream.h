@@ -32,7 +32,7 @@ public:
     };
 
 private:
-    Status mStatus;
+    Status mStatus = Status::NotStreaming;
 
 public:
 
@@ -62,7 +62,7 @@ private slots:
 
 signals:
     void onStreamNotStarting();
-    void onStreamStopped();
+    void onStreamStop();
     void onStreamStart();
 };
 

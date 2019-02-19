@@ -161,11 +161,7 @@
 		</section>
 		
 		<script>
-			var onmain = "CFC";
-			var onback = "CCF";
-			var off = "FCC";
-			
-			var color = off;
+			var color = ["FFF", "FFC", "CFC", "FF8", "CCF", "FCC"];
 						
 			$.ajax({
 				type: 'POST',
@@ -187,28 +183,20 @@
 					var result = "";
 					for(var i=0; i<channelsData.length; i++) {
 						var row = channelsData[i];
+						var btn = (row.st == 0) ? "<i class='fa fa-play' aria-hidden='true'></i>" : "<i class='fa fa-stop' aria-hidden='true'></i>";
 						
-						if (row.on == true) {
-							if (row.bk == true) {
-								color = onback;
-							}
-							else {
-								color = onmain;
-							}
-						}
-						
-						result += "<tr id='data"+row.id+"' class='data' data-info='info"+row.id+"' style='background: #"+color+"'>";
+						result += "<tr id='data"+row.id+"' class='data' data-info='info"+row.id+"' style='background: #"+color[row.st]+"'>";
 						result += "<td>"+row.id+"</td>";
 						result += "<td><a href='#' class='info'>"+row.name+" ("+row.gr+")</a></td>";
 						result += "<td id='cpu"+row.id+"'>"+row.cpu+"</td>";
 						result += "<td id='mem"+row.id+"'>"+row.mem+"</td>";
 						result += "<td id='ut"+row.id+"'>"+row.ut+"</td>";
 						result += "<td id='br"+row.id+"'>"+row.br+"</td>";
-						result += "<td id='on"+row.id+"'>"+row.on+"</td>";
-						result += "<td>"+row.del+"</td>";
+						result += "<td id='on"+row.id+"'><a href='?cmd=chOn&p0="+row.id+"' title='on'>"+btn+"</a></td>";
+						result += "<td><a href='#' title='del'><i class='fa fa-trash' aria-hidden='true'></i></a></td>";
 						result += "</tr>";
 						
-						result += "<tr class='info' id='info"+row.id+"' style='background: #"+color+"'>";
+						result += "<tr class='inf' id='info"+row.id+"' style='background: #"+color[row.st]+"'>";
 						result += "<td colspan='8'>"+row.txt+"</td>";
 						result += "</tr>";
 					}
@@ -239,36 +227,28 @@
 						$('#cpu').text(data.header.cpu);
 						
 						var channelsData = data.channels;
-						//console.log(data);
+						console.log(data.channels);
 						var result = "";
 						for(var i=0; i<channelsData.length; i++) {
 							var row = channelsData[i];
+							var btn = (row.st == 0) ? "<i class='fa fa-play' aria-hidden='true'></i>" : "<i class='fa fa-stop' aria-hidden='true'></i>";
+							var btnCmd = (row.st == 0) ? "On" : "Off";
 							
 							$('#cpu'+row.id).text(row.cpu);
 							$('#mem'+row.id).text(row.mem);
 							$('#ut'+row.id).text(row.ut);
 							$('#br'+row.id).text(row.br);
-							$('#on'+row.id).text(row.on);
+							$('#on'+row.id+' a').html(btn);
+							$('#on'+row.id+' a').attr('href', '?cmd=ch'+btnCmd+'&p0='+row.id);
+							$('#on'+row.id+' a').attr('title', btnCmd);
 							
-							if (row.on == true) {
-								if (row.bk == true) {
-									color = onback;
-								}
-								else {
-									color = onmain;
-								}
-							}
-							else {
-								color = off;
-							}
-							
-							$('#data'+row.id).css("background-color", "#"+color);
-							$('#info'+row.id).css("background-color", "#"+color);
+							$('#data'+row.id).css("background-color", "#"+color[row.st]);
+							$('#info'+row.id).css("background-color", "#"+color[row.st]);
 						}
 						
 					},
 					complete: function (data) {
-						setTimeout(doAjax, interval);
+						// setTimeout(doAjax, interval);
 					}
 				});
 			//});

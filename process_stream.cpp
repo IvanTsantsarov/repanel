@@ -34,12 +34,11 @@ QString ProcessStream::describe()
 
 void ProcessStream::onStdoutBin(const QByteArray &data)
 {
-    if( Status::NotStreaming != mStatus ) {
+    if( Status::Streaming != mStatus ) {
         emit onStreamStart();
         mCheckStreamingTimer.start(mNoStreamTimeout);
+        mStatus = Status::Streaming;
     }
-
-    mStatus = Status::Streaming;
 
     mChanel->sendStream(data);
     mNoStreamTimer.restart();
@@ -56,7 +55,7 @@ void ProcessStream::onCheckStream()
         emit onStreamNotStarting();
         stopTimer = true;
     } else if( Status::NotStreaming == mStatus && mNoStreamTimer.elapsed() > mNoStreamTimeout ) {
-        emit onStreamStopped();
+        emit onStreamStop();
         stopTimer = true;
     }
 

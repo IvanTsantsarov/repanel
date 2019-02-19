@@ -30,26 +30,26 @@ RequestHandlerPanel::RequestHandlerPanel(Manager *manager, QObject *parent) :
 
 void RequestHandlerPanel::service(HttpRequest &request, HttpResponse &response)
 {
-    QString path = request.getPath().trimmed();
-    if( path == "/") {
-        path = "/index.html";
-    }
-
-    QFile file(QString("../repanel/res/site%1").arg(path));
-
-    if( !file.exists() ) {
-        gLog.error(0, QString("Site:File from panel site not exists: %1").arg(path));
-    }
-
-    if( !file.open(QIODevice::ReadOnly) ) {
-        gLog.error(0, QString("Site:Error opening file from panel site: %1").arg(path));
-    }
-
-
-    if( serviceRequest(request, response) ) {
+    if( !request.getParameter("cmd").isEmpty() && serviceRequest(request, response) ) {
         response.setStatus(200, "OK");
         return;
     } else {
+
+        QString path = request.getPath().trimmed();
+        if( path == "/") {
+            path = "/index.html";
+        }
+
+        QFile file(QString("../repanel/res/site%1").arg(path));
+
+        if( !file.exists() ) {
+            gLog.error(0, QString("Site:File from panel site not exists: %1").arg(path));
+        }
+
+        if( !file.open(QIODevice::ReadOnly) ) {
+            gLog.error(0, QString("Site:Error opening file from panel site: %1").arg(path));
+        }
+
         QFileInfo fi(file);
         const QString ext = fi.suffix();
         QString contentType;
@@ -92,6 +92,8 @@ bool RequestHandlerPanel::serviceRequest(HttpRequest &request,
 
     if( respChannels(cmd, response, i0 )) {
         return true;
+    } else if( respChannelsOnOff(cmd, response, i0)) {
+        return true;
     }
 
     return false;
@@ -110,8 +112,8 @@ bool RequestHandlerPanel::respChannels(const QString& cmd, HttpResponse &respons
     }else if( cmd == "chP") {
         mode =  UnitId::JsonMode::Page;
     }else if( cmd == "chS") {
-        mode = UnitId::JsonMode::Set;
-    } else {
+        mode = UnitId::JsonMode::Set;                
+    }else {
         return false;
     }
 
@@ -126,6 +128,18 @@ bool RequestHandlerPanel::respChannels(const QString& cmd, HttpResponse &respons
 
     QJsonDocument jdoc(all);
     response.write( jdoc.toJson() );
+
+    return true;
+}
+
+bool RequestHandlerPanel::respChannelsOnOff(const QString &cmd, HttpResponse &response, int channelId)
+{
+
+    if( cmd == "chOn") {
+    }else if( cmd == "chOff") {
+    }else {
+        return false;
+    }
 
     return true;
 }
