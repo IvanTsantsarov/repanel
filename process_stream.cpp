@@ -1,3 +1,4 @@
+#include <QTimer>
 #include "logger.h"
 #include "parser.h"
 #include "channel.h"
@@ -10,7 +11,18 @@ ProcessStream::ProcessStream(const QString &terminalCmd, Channel *channel, int d
 {
     Q_ASSERT(channel);
     setBinaryStdout(true);
+
+    mBufferingStreamTimeout = gStreamsConfig.Int("bufferingStreamTimeout");
     mNoStreamTimeout = gStreamsConfig.Int("noStreamTimeout");
+
+    connect( &mCheckStreamingTimer, SIGNAL(timeout()), this, SLOT(onCheckStream()) );
+
+    mStatus = Status::NotStreaming;
+}
+
+ProcessStream::~ProcessStream()
+{
+    disconnect( &mCheckStreamingTimer, SIGNAL(timeout()), this, SLOT(onCheckStream()) );
 }
 
 QString ProcessStream::describe()
@@ -22,8 +34,44 @@ QString ProcessStream::describe()
 
 void ProcessStream::onStdoutBin(const QByteArray &data)
 {
-    mNoStreamTimer.restart();
+    bool startTimer = false;
+
+    if( Status::Buffering == mStatus ) {
+        emit onStreamingStart();
+        startTimer = true;
+    } else if( Status::NotStreaming == mStatus ) {
+        emit onStreamingRestart();
+        startTimer = true;
+    }
+
+    if( startTimer) {
+        mCheckStreamingTimer.start(mNoStreamTimeout);
+    }
+
+    mStatus = Status::Streaming;
+
     mChanel->sendStream(data);
+    mNoStreamTimer.restart();
+}
+
+void ProcessStream::onCheckStream()
+{
+    if( Status::Streaming == mStatus ) {
+        return;
+    }
+
+    bool stopTimer = false;
+    if( Status::Buffering == mStatus && mNoStreamTimer.elapsed() > mBufferingStreamTimeout ) {
+        emit onStreamingNotStarting();
+        stopTimer = true;
+    } else if( Status::NotStreaming == mStatus && mNoStreamTimer.elapsed() > mNoStreamTimeout ) {
+        emit onStreamingStopped();
+        stopTimer = true;
+    }
+
+    if( stopTimer ) {
+        mCheckStreamingTimer.stop();
+    }
 }
 
 void ProcessStream::onErrout(const QString &data)
@@ -67,9 +115,13 @@ void ProcessStream::onErrout(const QString &data)
     mOutputBitrateSuffix = p.firstChunk();
 }
 
+
 void ProcessStream::onStarted()
 {
+    mStatus = Status::Buffering;
     Process::onStarted();
     mNoStreamTimer.restart();
+    mCheckStreamingTimer.start(mBufferingStreamTimeout);
 }
+
 

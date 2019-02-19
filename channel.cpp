@@ -211,9 +211,7 @@ QJsonObject Channel::toJSon(JsonMode mode)
     [[clang::fallthrough]];
     case JsonMode::Refresh:
         // On realtime (refresh) (request param = chR)
-        json["en"] = mIsEnabled;
-        json["on"] = mStream->isAlive();
-        json["onbk"] = mStreamBk->isAlive();
+
         json["br"] = INT(1000.0f * Tools::rnd(0.0f,1.0f));
         json["bru"] = "Kb";
         json["cpu"] = mCpuPerc;
