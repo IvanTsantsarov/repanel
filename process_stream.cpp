@@ -48,6 +48,7 @@ void ProcessStream::onErrout(const QString &data)
             return;
         }
 
+        mInputInfo.append("\n");
         mInputInfo.append(p.firstLine());
 
         return;
