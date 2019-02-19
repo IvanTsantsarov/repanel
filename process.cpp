@@ -139,12 +139,12 @@ void Process::onStart()
 {
     gLog.info( 3, QString("Starting %1...").arg(describe()) );
     mProcess->start(mCmd);
-    mUpTime->setPause(false);
 }
 
 void Process::onStarted()
 {
     gLog.info( 2, QString("Started %1!").arg(describe()) );
+    mUpTime->setPause(false);
 }
 
 void Process::onRestart()

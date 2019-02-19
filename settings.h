@@ -7,7 +7,7 @@
 #define PANEL_CONFIG_NAME "panel.ini"
 #define CHANNELS_CONFIG_NAME "channels.ini"
 #define GROUPS_CONFIG_NAME "groups.ini"
-#define STREAMS_CONFIG_NAME "streams.ini"
+#define STREAMS_CONFIG_NAME "stream.ini"
 
 class QSettings;
 class Settings : public QObject

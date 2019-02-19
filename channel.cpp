@@ -78,6 +78,21 @@ QString UnitId::info()
 /// Channel
 //////////////////////////////////////////////////////////////////////
 
+void Channel::createStreams(int delay)
+{
+    if( !mSource.isEmpty() ) {
+        mStream = new ProcessStream( makeStreamCommand(), this, delay );
+    } else {
+        gLog.warning(0, QString("Channel %1 missing source.").arg(mId) );
+    }
+
+    if( !mSourceBack.isEmpty() ) {
+        mStreamBk = new ProcessStream( makeStreamCommand(true), this, -1 );
+    }else {
+        gLog.warning(0, QString("Channel %1 missing back source.").arg(mId) );
+    }
+}
+
 QString Channel::makeStreamCommand(bool isBackStream)
 {
     QString cmd = mCmd;
@@ -95,8 +110,7 @@ Channel::Channel(int _id, QString _name, QString _source, QString _sourceBack, Q
     mIsEnabled = _isEnabled;
 
     int delay =  mIsEnabled ? 0 : -1;
-    mStream = new ProcessStream( makeStreamCommand(), this, delay );
-    mStreamBk = new ProcessStream( makeStreamCommand(true), this, delay );
+    createStreams(delay);
 
     // save channels if created with this constructor
     int section = gChannelsConfig.Int("count");
@@ -117,8 +131,7 @@ Channel::Channel(int _section, int _delay) :
     mSourceBack = mSettings->String("srcBk");
 
     int delay =  mIsEnabled ? _delay : -1;
-    mStream = new ProcessStream( makeStreamCommand(), this, delay );
-    mStreamBk = new ProcessStream( makeStreamCommand(true), this, delay );
+    createStreams(delay);
 }
 
 void Channel::save(int _section)
@@ -160,10 +173,13 @@ void Channel::fromJSon(QJsonObject& json)
     mGroup = json["group"].toInt();
 
     bool isOn = json["on"].toBool();
-    if( isOn && !mStream->isAlive() ) {
-        mStream->start();
-    } else if( !isOn && mStream->isAlive()){
-        mStream->terminate(true);
+
+    if( mStream ) {
+        if( isOn && !mStream->isAlive() ) {
+            mStream->start();
+        } else if( !isOn && mStream->isAlive()){
+            mStream->terminate(true);
+        }
     }
 }
 
@@ -212,6 +228,10 @@ QJsonObject Channel::toJSon(JsonMode mode)
 
 void Channel::setEnabled(bool is)
 {
+    if( !mStream ) {
+        return;
+    }
+
     if( mStream->isAlive() == is ) {
         return;
     }
@@ -225,6 +245,10 @@ void Channel::setEnabled(bool is)
 
 bool Channel::isOn()
 {
+    if( !mStream ) {
+        return false;
+    }
+
     return mStream->isAlive();
 }
 
@@ -307,8 +331,8 @@ void ChannelManager::init()
             ch->overwriteId( id );
 
             // do not start streems if delayCannels is < 0
-            if( delayChannels >= 0 )
-                delay += delayChannels;
+            if( delayChannels >= 0 && ch->isEnabled())
+                delay +=  delayChannels;
         }
 
     }

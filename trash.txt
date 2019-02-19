@@ -295,3 +295,23 @@ cuLoad();
 
 mChannelManager->importM3u("../repanel/res/samples/playlist.m3u"); // trash
 gLog.answer(mChannelManager->exportM3u() ); // trash
+
+
+// stream just started - read input params
+if( p.exists("Input #0") ) {
+    // gather here input info
+
+    if( !p.goTo("bitrate:", true)) {
+        return;
+    }
+
+    mInputInfo = p.firstLine();
+
+    if( !p.goTo("Video:", true)) {
+        return;
+    }
+
+    mInputInfo.append(p.firstLine());
+
+    return;
+}

@@ -14,7 +14,7 @@
         <file>res/scripts/start.sh</file>
         <file>res/conf/channels.ini</file>
         <file>res/conf/panel.ini</file>
-        <file>res/conf/streams.ini</file>
+        <file>res/conf/stream.ini</file>
         <file>res/conf/groups.ini</file>
         <file>res/scripts/update.sh</file>
         <file>res/site/index.html</file>

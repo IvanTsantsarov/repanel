@@ -58,6 +58,7 @@ class Channel : public UnitId
 
     ProcessStream* mStream = nullptr;
     ProcessStream* mStreamBk = nullptr; // back stream if mStream doesn't work
+    void createStreams(int delay);
 
     typedef QList<Client*> ClientList;
     ClientList mClients;

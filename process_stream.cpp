@@ -28,26 +28,23 @@ void ProcessStream::onStdoutBin(const QByteArray &data)
 
 void ProcessStream::onErrout(const QString &data)
 {
-    // trash begin
-    gLog.debug(0, data);
-    gLog.debug(0, "=================================================");
-    gLog.debug(0, cmd() );
-    gLog.debug(0, "-------------------------------------------------");
-    // trash end
+    // gLog.debug(0, data); // trash
 
     Parser p(data);
 
     // stream just started - read input params
-    if( p.exists("Input #0") ) {
+    if( p.exists("Metadata") ) {
         // gather here input info
 
-        if( !p.goTo("bitrate:", true)) {
+        // Video
+        if( !p.goTo("Stream #0:0:", true)) {
             return;
         }
 
         mInputInfo = p.firstLine();
 
-        if( !p.goTo("Video:", true)) {
+        // Audio
+        if( !p.goTo("Stream #0:1:", true)) {
             return;
         }
 
@@ -67,8 +64,6 @@ void ProcessStream::onErrout(const QString &data)
 
     mOutputBitrate = p.firstFloat();
     mOutputBitrateSuffix = p.firstChunk();
-
-    //  gLog.print(data);
 }
 
 void ProcessStream::onStarted()
