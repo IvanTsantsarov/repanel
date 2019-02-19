@@ -15,7 +15,7 @@ class ProcessStream : public Process
     Channel* mChanel;
     QString mInputInfo;
 
-    float mOutputBitrate;
+    qreal mOutputBitrate;
     QString mOutputBitrateSuffix;
 
     QTimer mCheckStreamingTimer;
@@ -43,10 +43,14 @@ public:
 
     QString inputInfo() { return mInputInfo; }
 
-    float outputBitrate(){ return mOutputBitrate;}
+    qreal outputBitrate(){ return mOutputBitrate;}
     QString outputBitrateSuffix(){ return mOutputBitrateSuffix;}
 
     Status status() { return mStatus; }
+
+    bool isNotStreaming(){ return Status::NotStreaming == mStatus; }
+    bool isBuffering(){ return Status::Buffering == mStatus; }
+    bool isStreaming(){ return Status::Streaming == mStatus; }
 
 protected:
     void onStdoutBin(const QByteArray& data);
@@ -57,9 +61,9 @@ private slots:
     void onCheckStream();
 
 signals:
-    void onStreamingNotStarting();
-    void onStreamingStopped();
-    void onStreamingStart();
+    void onStreamNotStarting();
+    void onStreamStopped();
+    void onStreamStart();
 };
 
 

@@ -11,8 +11,10 @@
 
 class Settings;
 
-class UnitId
+class UnitId : public QObject
 {
+    Q_OBJECT
+
 protected:
 
     static int gGlobalId;
@@ -50,6 +52,8 @@ class Client;
 
 class Channel : public UnitId
 {
+    Q_OBJECT
+
     bool mIsEnabled = false;
     QString mSource;
     QString mSourceBack;
@@ -77,7 +81,9 @@ public:
         StartingBk = 3,
         RunningBk = 4
     };
-
+private:
+    Status mStatus;
+public:
     Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled);
     Channel(int _section, int _delay);
 
@@ -109,6 +115,15 @@ public:
     bool isOn();
 
     void update();
+
+private slots:
+    void onPrimatyNotStarting();
+    void onPrimatyStopped();
+    void onPrimatyStart();
+
+    void onSecondaryNotStarting();
+    void onSecondaryStopped();
+    void onSecondaryStart();
 };
 
 

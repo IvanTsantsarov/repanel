@@ -35,7 +35,7 @@ QString ProcessStream::describe()
 void ProcessStream::onStdoutBin(const QByteArray &data)
 {
     if( Status::NotStreaming != mStatus ) {
-        emit onStreamingStart();
+        emit onStreamStart();
         mCheckStreamingTimer.start(mNoStreamTimeout);
     }
 
@@ -53,10 +53,10 @@ void ProcessStream::onCheckStream()
 
     bool stopTimer = false;
     if( Status::Buffering == mStatus && mNoStreamTimer.elapsed() > mBufferingStreamTimeout ) {
-        emit onStreamingNotStarting();
+        emit onStreamNotStarting();
         stopTimer = true;
     } else if( Status::NotStreaming == mStatus && mNoStreamTimer.elapsed() > mNoStreamTimeout ) {
-        emit onStreamingStopped();
+        emit onStreamStopped();
         stopTimer = true;
     }
 
@@ -102,7 +102,7 @@ void ProcessStream::onErrout(const QString &data)
         return;
     }
 
-    mOutputBitrate = p.firstFloat();
+    mOutputBitrate = p.firstDouble();
     mOutputBitrateSuffix = p.firstChunk();
 }
 
