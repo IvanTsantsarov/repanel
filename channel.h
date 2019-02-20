@@ -88,6 +88,8 @@ public:
     Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled);
     Channel(int _section, int _delay);
 
+    ~Channel();
+
     void overwriteId(int newId){ mId = newId; }
 
     QString source(){ return mSource; }
@@ -189,6 +191,8 @@ public:
 
     bool importM3u(const QString& path); // inputs
     QString exportM3u(); // outputs
+
+    bool channelDelete(int id);
 };
 
 #endif // CHANNEL_H

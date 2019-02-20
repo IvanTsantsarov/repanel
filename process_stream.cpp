@@ -1,5 +1,6 @@
 #include <QTimer>
 #include "logger.h"
+#include "macros.h"
 #include "parser.h"
 #include "channel.h"
 #include "settings.h"
@@ -11,6 +12,8 @@ ProcessStream::ProcessStream(const QString &terminalCmd, Channel *channel, int d
 {
     Q_ASSERT(channel);
     setBinaryStdout(true);
+
+    mTimeToKill = gStreamsConfig.UInt("timeToKill");
 
     mBufferingStreamTimeout = gStreamsConfig.Int("bufferingStreamTimeout");
     mNoStreamTimeout = gStreamsConfig.Int("noStreamTimeout");
@@ -30,38 +33,9 @@ QString ProcessStream::describe()
     return QString("%1 Channel=%2 (%3)").arg(Process::describe()).arg(mChanel->id()).arg(mChanel->name());
 }
 
-
-
-void ProcessStream::onStdoutBin(const QByteArray &data)
+void ProcessStream::terminate(bool noRestart, uint timeoutToKill)
 {
-    if( Status::Streaming != mStatus ) {
-        emit onStreamStart();
-        mCheckStreamingTimer.start(mNoStreamTimeout);
-        mStatus = Status::Streaming;
-    }
-
-    mChanel->sendStream(data);
-    mNoStreamTimer.restart();
-}
-
-void ProcessStream::onCheckStream()
-{
-    if( Status::Streaming == mStatus ) {
-        return;
-    }
-
-    bool stopTimer = false;
-    if( Status::Buffering == mStatus && mNoStreamTimer.elapsed() > mBufferingStreamTimeout ) {
-        emit onStreamNotStarting();
-        stopTimer = true;
-    } else if( Status::NotStreaming == mStatus && mNoStreamTimer.elapsed() > mNoStreamTimeout ) {
-        emit onStreamStop();
-        stopTimer = true;
-    }
-
-    if( stopTimer ) {
-        mCheckStreamingTimer.stop();
-    }
+    Process::terminate(noRestart, mTimeToKill);
 }
 
 void ProcessStream::onErrout(const QString &data)
@@ -106,12 +80,67 @@ void ProcessStream::onErrout(const QString &data)
 }
 
 
+void ProcessStream::onStdoutBin(const QByteArray &data)
+{
+    if( Status::Streaming != mStatus ) {
+        mStatus = Status::Streaming;
+        emit onStreamStart();
+        if( !mCheckStreamingTimer.isActive() ) {
+            mCheckStreamingTimer.start(INT(mNoStreamTimeout));
+        }
+    }
+
+    mChanel->sendStream(data);
+    mNoStreamTimer.restart();
+}
+
+
 void ProcessStream::onStarted()
 {
     mStatus = Status::Buffering;
     Process::onStarted();
     mNoStreamTimer.restart();
-    mCheckStreamingTimer.start(mBufferingStreamTimeout);
+
+    QTimer::singleShot(INT(mBufferingStreamTimeout), this, SLOT(onCheckStreamStart()) );
 }
 
 
+void ProcessStream::onCheckStreamStart()
+{
+    if( mNoStreamTimer.elapsed() > mBufferingStreamTimeout ) {
+        gLog.error(1, QString("Stream %1 buffering timeout."));
+        streamStopped();
+    }
+}
+
+
+void ProcessStream::onFinished(int exitCode, QProcess::ExitStatus exitStatus)
+{
+    Process::onFinished(exitCode, exitStatus);
+    streamStopped();
+}
+
+
+void ProcessStream::onCheckStream()
+{
+    if( Status::Streaming == mStatus ) {
+        return;
+    }
+
+    if( Status::Streaming == mStatus &&
+      ( mNoStreamTimer.elapsed() > mNoStreamTimeout )) {
+        streamStopped();
+    }
+}
+
+void ProcessStream::streamStopped(bool isStopCheckTimer)
+{
+    mStatus = Status::NotStreaming;
+
+    if( isStopCheckTimer ) {
+        mCheckStreamingTimer.stop();
+    }
+
+    mNoStreamTimer.restart();
+    emit onStreamStop();
+}

@@ -315,3 +315,33 @@ if( p.exists("Input #0") ) {
 
     return;
 }
+
+
+
+void ProcessStream::onCheckStream()
+{
+    if( Status::Streaming == mStatus ) {
+        return;
+    }
+
+    bool stopTimer = false;
+    if( Status::Buffering == mStatus && mNoStreamTimer.elapsed() > mBufferingStreamTimeout ) {
+        emit onStreamNotStarting();
+        stopTimer = true;
+    } else if( Status::NotStreaming == mStatus && mNoStreamTimer.elapsed() > mNoStreamTimeout ) {
+        emit onStreamStop();
+        stopTimer = true;
+    }
+
+    if( stopTimer ) {
+        mCheckStreamingTimer.stop();
+    }
+}
+
+
+void ProcessStream::onFinished(int exitCode, QProcess::ExitStatus exitStatus)
+{
+    mStatus = Status::NotStreaming;
+    Process::onFinished(exitCode, exitStatus);
+    mNoStreamTimer.restart();
+}

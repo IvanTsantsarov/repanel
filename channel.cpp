@@ -140,6 +140,26 @@ Channel::Channel(int _section, int _delay) :
     createStreams(delay);
 }
 
+
+Channel::~Channel()
+{
+    if( mStream ) {
+        disconnect( mStream, SIGNAL(onStreamNotStarting()), this, SLOT(onPrimaryNotStarting()) );
+        disconnect( mStream, SIGNAL(onStreamStart()), this, SLOT(onPrimaryStart()) );
+        disconnect( mStream, SIGNAL(onStreamStop()), this, SLOT(onPrimaryStop()) );
+        delete mStream;
+        mStream = nullptr;
+    }
+
+    if( mStreamBk ) {
+        disconnect( mStreamBk, SIGNAL(onStreamNotStarting()), this, SLOT(onSecondaryNotStarting()) );
+        disconnect( mStreamBk, SIGNAL(onStreamStart()), this, SLOT(onSecondaryStart()) );
+        disconnect( mStreamBk, SIGNAL(onStreamStop()), this, SLOT(onSecondaryStop()) );
+        delete mStreamBk;
+        mStream = nullptr;
+    };
+}
+
 void Channel::save(int _section)
 {
     UnitId::save(_section);
@@ -199,7 +219,7 @@ QJsonObject Channel::toJSon(JsonMode mode)
         // send all info
         json["cmd"] = mCmd;
         json["src"] = mSource;
-        json["srcBk"] = mSource;
+        json["srcBk"] = mSourceBack;
         if( mode != JsonMode::Info ) {
             break;
         }
@@ -252,11 +272,8 @@ void Channel::setEnabled(bool is)
 
 bool Channel::isOn()
 {
-    if( !mStream ) {
-        return false;
-    }
-
-    return mStream->isAlive();
+    return (mStream && mStream->isAlive()) ||
+           (mStreamBk && mStreamBk->isAlive());
 }
 
 void Channel::update()
@@ -628,4 +645,20 @@ QString ChannelManager::exportM3u()
     }
 
     return result;
+}
+
+bool ChannelManager::channelDelete(int id)
+{
+    Channel* ch = channel(id);
+    if( !ch) {
+        return false;
+    }
+
+    ch->setEnabled(false);
+
+    mChannels.remove(id);
+
+    delete ch;
+
+    return true;
 }

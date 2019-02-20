@@ -22,22 +22,13 @@ Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject
     connect(mProcess, static_cast<void(QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),
             [=](int exitCode, QProcess::ExitStatus exitStatus){
 
-        mUpTime->setPause(true);
-
-        gLog.info(2, QString("%1 finished with code %3 and status %4")
-                  .arg(describe())
-                  .arg(exitCode)
-                  .arg(exitStatus) );
-
-
-        if( mRestartTimout ) {
-            QTimer::singleShot(INT(mRestartTimout), this, SLOT(onRestart()));
-        }
+        onFinished( exitCode, exitStatus );
     });
 
     connect(mProcess, static_cast<void(QProcess::*)(QProcess::ProcessError)>(&QProcess::errorOccurred),
             [=](QProcess::ProcessError errorCode){
         QString errorString;
+        QProcess::ProcessState state = mProcess->state();
         switch(errorCode)
         {
         case QProcess::FailedToStart: errorString = "Failed to start"; break;
@@ -51,7 +42,6 @@ Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject
                    .arg(describe())
                    .arg(errorCode)
                    .arg(errorString) );
-
     });
 
     gLog.info( 3, QString("Starting %1...").arg(describe()) );
@@ -109,7 +99,8 @@ void Process::terminate(bool noRestart, uint timeoutToKill)
 
 bool Process::isAlive()
 {
-    return mProcess->state() != QProcess::NotRunning;
+    QProcess::ProcessState state = mProcess->state();
+    return state != QProcess::NotRunning;
 }
 
 void Process::start()
@@ -120,8 +111,8 @@ void Process::start()
 QString Process::describe()
 {
     return QString("Process \"%1\" (%2)")
-            .arg(mProcess->pid())
-            .arg(mProcess->program());
+            .arg(mProcess->program())
+            .arg(mProcess->pid() ? QString("%1").arg(mProcess->pid()) : "<not running>");
 }
 
 qint64 Process::pid()
@@ -159,15 +150,22 @@ void Process::onKill()
         gLog.warning(1, QString("%1 not terminated for %2 msec. Trying to kill...").arg(describe()).arg(mTimeToKill));
         mProcess->kill();
         QTimer::singleShot(INT(mTimeToKill), this, SLOT(onUndead()));
+    } else {
+        gLog.info(1, QString("%1 terminated.").arg(describe()));
     }
 }
 
 void Process::onUndead()
 {
-
-    gLog.error(1, QString("%1 can't die for timeout of %3 msec")
-               .arg(describe())
-               .arg(mTimeToKill) );
+    if( pid() ) {
+        gLog.error(1, QString("%1 can't die for timeout of %3 msec")
+                   .arg(describe())
+                   .arg(mTimeToKill) );
+    } else {
+        gLog.error(1, QString("%1 obviously died for misterious reasons 😕")
+                   .arg(describe())
+                   .arg(mTimeToKill) );
+    }
 
 }
 
@@ -189,3 +187,18 @@ void Process::onReadyReadError()
 
 
 
+
+void Process::onFinished(int exitCode, QProcess::ExitStatus exitStatus)
+{
+    mUpTime->setPause(true);
+
+    gLog.info(2, QString("%1 finished with code %3 and status %4")
+              .arg(describe())
+              .arg(exitCode)
+              .arg(exitStatus) );
+
+
+    if( mRestartTimout ) {
+        QTimer::singleShot(INT(mRestartTimout), this, SLOT(onRestart()));
+    }
+}

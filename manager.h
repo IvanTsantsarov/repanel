@@ -51,6 +51,9 @@ public:
 
     QString printNetworkInterfaces();
 
+    bool channelEnable(int id, bool is = true);
+    bool channelDelete(int id);
+
 
 signals:
 

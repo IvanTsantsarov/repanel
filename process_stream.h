@@ -22,6 +22,9 @@ class ProcessStream : public Process
     QElapsedTimer mNoStreamTimer;
     qint64 mBufferingStreamTimeout = -1;
     qint64 mNoStreamTimeout = -1;
+    uint mTimeToKill = 0;
+
+    void streamStopped(bool isStopCheckTimer = true);
 
 public:
 
@@ -52,12 +55,16 @@ public:
     bool isBuffering(){ return Status::Buffering == mStatus; }
     bool isStreaming(){ return Status::Streaming == mStatus; }
 
+    virtual void terminate(bool noRestart = true, uint timeoutToKill = 0);
+
 protected:
     void onStdoutBin(const QByteArray& data);
     void onErrout(const QString& data);
     void onStarted();
+    void onFinished(int exitCode, QProcess::ExitStatus exitStatus);
 
 private slots:
+    void onCheckStreamStart();
     void onCheckStream();
 
 signals:

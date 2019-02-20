@@ -28,7 +28,7 @@ public:
     bool keepAlive(){ return 0 != mRestartTimout; }
     void setCmd(const QString& cmd){ mCmd = cmd; }
     void setRestartTimout(uint msec){ mRestartTimout = msec; }
-    void terminate(bool noRestart, uint timeoutToKill = 3000);
+    virtual void terminate(bool noRestart, uint timeoutToKill = 3000);
     bool isAlive();
     void start();
     virtual QString describe();
@@ -43,6 +43,9 @@ protected:
     virtual void onErrout(const QString& ) { }
     virtual void onErroutBin(const QByteArray& ) { }
 
+    virtual void onFinished(int exitCode, QProcess::ExitStatus exitStatus);
+
+
 protected slots:
     virtual void onStart();
     virtual void onStarted();
@@ -54,6 +57,8 @@ private slots:
     void onReadyReadStdout();
     void onReadyReadError();
 };
+
+
 
 
 

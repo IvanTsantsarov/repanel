@@ -92,7 +92,7 @@ bool RequestHandlerPanel::serviceRequest(HttpRequest &request,
 
     if( respChannels(cmd, response, i0 )) {
         return true;
-    } else if( respChannelsOnOff(cmd, response, i0)) {
+    } else if( respChannelsBtn(cmd, i0)) {
         return true;
     }
 
@@ -132,11 +132,15 @@ bool RequestHandlerPanel::respChannels(const QString& cmd, HttpResponse &respons
     return true;
 }
 
-bool RequestHandlerPanel::respChannelsOnOff(const QString &cmd, HttpResponse &response, int channelId)
+bool RequestHandlerPanel::respChannelsBtn(const QString &cmd, int channelId)
 {
 
     if( cmd == "chOn") {
+        mManager->channelEnable(channelId, true);
     }else if( cmd == "chOff") {
+        mManager->channelEnable(channelId, false);
+    }else if( cmd == "chDel") {
+        mManager->channelDelete(channelId);
     }else {
         return false;
     }

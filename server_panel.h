@@ -15,7 +15,7 @@ class RequestHandlerPanel : public HttpRequestHandler
 
     bool serviceRequest( HttpRequest& request, HttpResponse& response );
     bool respChannels(const QString &cmd, HttpResponse &response, int groupId);
-    bool respChannelsOnOff(const QString &cmd, HttpResponse &response, int channelId);
+    bool respChannelsBtn(const QString &cmd, int channelId);
 
     Manager* mManager;
 public:

@@ -137,7 +137,7 @@ void Manager::printHelp()
                  "Commands:\n"
                  "~~~~~~~~~\n"
                  "   groups: Print all groups\n"
-                 "   channel [id] [on/off]: Prints channel info with specified id or switch it ON or OFF\n"
+                 "   channel [id] [on/off/del]: Prints channel info with specified id, switch it ON or OFF or DELETES it and save the channels config file\n"
                  "   channels [groupId]: Prints channels from specified group id\n"
                  "   client [id]: Prints client info for specified id\n"
                  "   clients [channelId]: Prints all clients from specified channel with an id\n"
@@ -209,6 +209,12 @@ void Manager::onCommand(QString str)
                 } else if( str2 == "off" ) {
                     if( !ch->isOn() ) gLog.answer( QString("Channel %1 is already OFF").arg(int1) );
                     else ch->setEnabled(false);
+                } else if( str2 == "del" ) {
+                    if( channelDelete(int1)) {
+                        gLog.answer( QString("Channel %1 deleted").arg(int1) );
+                    } else {
+                        gLog.answer( QString("Error: Channel not deleted").arg(int1) );
+                    }
                 } else {
                     gLog.answer( "Error: channel second argument can be ON or OFF.");
                 }
@@ -366,6 +372,22 @@ QString Manager::printNetworkInterfaces()
 //    ts << "Current connection:" << manager.activeConfiguration().name() << "\n";
 
     return str;
+}
+
+bool Manager::channelEnable(int id, bool is)
+{
+    Channel* ch = mChannelManager->channel(id);
+    if( !ch) {
+        return false;
+    }
+
+    ch->setEnabled(is);
+    return true;
+}
+
+bool Manager::channelDelete(int id)
+{
+    return mChannelManager->channelDelete(id);
 }
 
 
