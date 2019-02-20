@@ -31,12 +31,15 @@ RequestHandlerPanel::RequestHandlerPanel(Manager *manager, QObject *parent) :
 
 void RequestHandlerPanel::service(HttpRequest &request, HttpResponse &response)
 {
-    if( !request.getParameter("cmd").isEmpty() && serviceRequest(request, response) ) {
-        response.setStatus(200, "OK");
-        return;
-    } else {
+    QString path = request.getPath().trimmed();
 
-        QString path = request.getPath().trimmed();
+    bool isCmd = !request.getParameter("cmd").isEmpty();
+    bool isPath = path.length() > 1;
+
+    if(  isCmd && serviceRequest(request, response) ) {
+        response.setStatus(200, "OK");
+    } else  {
+
         if( path == "/") {
             path = "/index.html";
         }

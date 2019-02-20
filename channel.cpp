@@ -165,7 +165,12 @@ QJsonObject Channel::toJSon(JsonMode mode)
         json["st"] = static_cast<int>(mStatus); // static_cast<int>(4 * Tools::rnd(0, 1));
 //        json["br"] = mStream->outputBitrate(); // bitrate
 //        json["bru"] = mStream->outputBitrateSuffix(); // // bitrate unit
-        json["br"] = QString( "%1%2").arg(mStream->outputBitrate(), 0, 'f', 1).arg(mStream->outputBitrateSuffix());
+        if( mStream->outputBitrateSuffix() != "kbits/s" ) {
+            json["br"] = QString( "%1%2").arg(mStream->outputBitrate(), 0, 'f', 1).arg(mStream->outputBitrateSuffix());
+        } else {
+            json["br"] = QString( "%1").arg(mStream->outputBitrate(), 0, 'f', 1);
+        }
+
 
         json["cpu"] = mCpuPerc;
         json["mem"] = mMemPerc;

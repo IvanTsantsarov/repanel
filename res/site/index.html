@@ -19,16 +19,6 @@
 		<link href="https://fonts.googleapis.com/css?family=Roboto+Condensed:300,300i,400,400i,700,700i&amp;subset=cyrillic,cyrillic-ext,latin-ext" rel="stylesheet" />
 			
 		<link rel="stylesheet" href="/font-awesome-4.7.0/css/font-awesome.min.css" />
-		
-		<link rel="stylesheet" href="/footable.bootstrap.css" />
-		<script src="/footable.js"></script>
-		<script>
-			$(function($){
-				$('.table1').footable({
-					"expandFirst": false
-				});
-			});
-		</script>
 			
 		<link rel="stylesheet" href="/styles.css" />
 		
@@ -128,16 +118,16 @@
 			<div class="container">
 				<div class="row">
 					<div class="col-md-12">
-						<table class="table">
+						<table id="datatable" class="table display compact">
 							<thead>
 								<tr>
 									<th>ID</th>
 									<th>Name (Groupname)</th>
-									<th data-breakpoints="xs sm">CPU</th>
-									<th data-breakpoints="xs sm">MEM</th>
-									<th data-breakpoints="xs sm">Uptime</th>
-									<th data-breakpoints="xs sm">Bitrate</th>
-									<th data-breakpoints="xs sm" colspan="2">Action</th>
+									<th>CPU</th>
+									<th>MEM</th>
+									<th>Uptime</th>
+									<th>Bitrate</th>
+									<th colspan="2">Action</th>
 								</tr>
 							</thead>
 								
@@ -248,7 +238,7 @@
 						
 					},
 					complete: function (data) {
-						// setTimeout(doAjax, interval);
+						setTimeout(doAjax, interval);
 					}
 				});
 			//});
