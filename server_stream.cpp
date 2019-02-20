@@ -6,6 +6,7 @@
 #include "client.h"
 #include "settings.h"
 #include "channel.h"
+#include "channel_manager.h"
 #include "tools.h"
 
 ServerStream::ServerStream(ChannelManager *manager, QObject *parent)

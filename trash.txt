@@ -345,3 +345,11 @@ void ProcessStream::onFinished(int exitCode, QProcess::ExitStatus exitStatus)
     Process::onFinished(exitCode, exitStatus);
     mNoStreamTimer.restart();
 }
+
+if( mStream->isBuffering()) {
+    mStatus = Status::Starting;
+} else if( mStream->isStreaming()) {
+    mStatus = Status::Running;
+}else {
+
+}

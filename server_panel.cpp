@@ -7,6 +7,7 @@
 
 #include "manager.h"
 #include "channel.h"
+#include "channel_manager.h"
 
 #include "settings.h"
 #include "httpserver/httplistener.h"

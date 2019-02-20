@@ -43,7 +43,9 @@ SOURCES += \
     httpserver/httpsessionstore.cpp \
     httpserver/staticfilecontroller.cpp \
     parser.cpp \
-    uptime.cpp
+    uptime.cpp \
+    channel_manager.cpp \
+    unit_id.cpp
 
 
 # Default rules for deployment.
@@ -83,7 +85,9 @@ HEADERS += \
     httpserver/httpsessionstore.h \
     httpserver/staticfilecontroller.h \
     parser.h \
-    uptime.h
+    uptime.h \
+    channel_manager.h \
+    unit_id.h
 
 
 RESOURCES += \

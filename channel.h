@@ -1,51 +1,12 @@
 #ifndef CHANNEL_H
 #define CHANNEL_H
 
-#include <QJsonArray>
 #include <QJsonObject>
 #include <QVariant>
 #include <QString>
 #include <QList>
-#include <QMap>
-#include <QMutex>
 
-class Settings;
-
-class UnitId : public QObject
-{
-    Q_OBJECT
-
-protected:
-
-    static int gGlobalId;
-
-    int mId = -1;
-    QString mName;
-    Settings* mSettings = nullptr;
-public:
-    UnitId(int _id, QString _name, Settings* _settings);
-    UnitId(int _section, Settings* _settings);
-    virtual ~UnitId(){}
-
-    inline int id(){ return mId;}
-    inline QString name(){ return mName;}
-    inline bool isValid(){ return mId >= 0; }
-
-    virtual void save(int _section);
-    virtual void fromJson(QJsonObject& json);
-
-
-    enum struct JsonMode
-    {
-        Refresh = 0,  // refresh (realtime)
-        Page = 1,  // page (on opening page with statistics)
-        Set = 2,  // settings (on opening settings page)
-        Info = 3  // info (on terminal command)
-    };
-
-    virtual QJsonObject toJSon(JsonMode mode = JsonMode::Refresh);
-    virtual QString info();
-};
+#include "unit_id.h"
 
 class ProcessStream;
 class Client;
@@ -115,7 +76,7 @@ public:
 
     void setEnabled(bool is);
     bool isEnabled(){ return mIsEnabled; }
-    bool isOn();
+    bool isStreaming();
 
     void update();
 
@@ -146,53 +107,5 @@ public:
     inline int channelsCount() { return mChannels.count(); }
 };
 
-class QTcpSocket;
-
-class ChannelManager
-{
-    typedef  QMap<int, Channel*> ChannelsMap;
-    ChannelsMap mChannels;
-
-    typedef  QMap<int, Group*> GroupMap;
-    GroupMap mGroups;
-
-    typedef  QMap<int, Client*> ClientMap;
-    ClientMap mClients;
-
-    QMutex mMutex;
-
-public:
-    void init();
-
-    Channel* channel(int id){ return mChannels[id]; }
-    Group* group(int id){ return mGroups[id]; }
-    Client* client(int id){ return mClients[id];}
-
-    Client* addClient(int channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket);
-    bool removeClient(int id);
-    bool kickClient(int id);
-
-    // Only for imediate use!!!
-
-    // if groupId ==-1 - list all channels/groups
-    typedef QList<Channel*> ChannelList;
-    ChannelList channelsFromGroup(int groupId = -1);
-
-    typedef QList<Group*> GroupList;
-    GroupList groups();
-
-    typedef QList<Client*> ClientList;
-    ClientList clients(int channelId = -1);
-    ////////////////////////////////////////
-
-    QJsonArray channelsToJSon(int groupId = -1);
-    QJsonArray clientsToJSon();
-    QJsonArray groupsToJSon();
-
-    bool importM3u(const QString& path); // inputs
-    QString exportM3u(); // outputs
-
-    bool channelDelete(int id);
-};
 
 #endif // CHANNEL_H

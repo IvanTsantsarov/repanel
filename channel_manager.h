@@ -1,0 +1,62 @@
+#ifndef CHANNEL_MANAGER_H
+#define CHANNEL_MANAGER_H
+
+#include <QMap>
+#include <QMutex>
+#include <QJsonArray>
+
+class QTcpSocket;
+
+class Channel;
+class Group;
+class Client;
+
+class ChannelManager
+{
+    typedef  QMap<int, Channel*> ChannelsMap;
+    ChannelsMap mChannels;
+
+    typedef  QMap<int, Group*> GroupMap;
+    GroupMap mGroups;
+
+    typedef  QMap<int, Client*> ClientMap;
+    ClientMap mClients;
+
+    QMutex mMutex;
+
+public:
+    void init();
+
+    Channel* channel(int id){ return mChannels[id]; }
+    Group* group(int id){ return mGroups[id]; }
+    Client* client(int id){ return mClients[id];}
+
+    Client* addClient(int channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket);
+    bool removeClient(int id);
+    bool kickClient(int id);
+
+    // Only for imediate use!!!
+
+    // if groupId ==-1 - list all channels/groups
+    typedef QList<Channel*> ChannelList;
+    ChannelList channelsFromGroup(int groupId = -1);
+
+    typedef QList<Group*> GroupList;
+    GroupList groups();
+
+    typedef QList<Client*> ClientList;
+    ClientList clients(int channelId = -1);
+    ////////////////////////////////////////
+
+    QJsonArray channelsToJSon(int groupId = -1);
+    QJsonArray clientsToJSon();
+    QJsonArray groupsToJSon();
+
+    bool importM3u(const QString& path); // inputs
+    QString exportM3u(); // outputs
+
+    bool channelDelete(int id);
+};
+
+
+#endif // CHANNEL_MANAGER_H

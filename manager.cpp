@@ -14,6 +14,7 @@
 #include "process_stream.h"
 #include "process_network.h"
 #include "channel.h"
+#include "channel_manager.h"
 #include "client.h"
 #include "macros.h"
 #include "os.h"
@@ -204,10 +205,10 @@ void Manager::onCommand(QString str)
                 gLog.print(ch->info());
             } else {
                 if( str2 == "on" ) {
-                    if( ch->isOn() ) gLog.answer( QString("Channel %1 is already ON").arg(int1) );
+                    if( ch->isStreaming() ) gLog.answer( QString("Channel %1 is already ON").arg(int1) );
                     else ch->setEnabled(true);
                 } else if( str2 == "off" ) {
-                    if( !ch->isOn() ) gLog.answer( QString("Channel %1 is already OFF").arg(int1) );
+                    if( !ch->isStreaming() ) gLog.answer( QString("Channel %1 is already OFF").arg(int1) );
                     else ch->setEnabled(false);
                 } else if( str2 == "del" ) {
                     if( channelDelete(int1)) {

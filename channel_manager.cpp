@@ -1,0 +1,289 @@
+#include "channel_manager.h"
+#include "settings.h"
+#include "logger.h"
+#include "channel.h"
+#include "client.h"
+#include "macros.h"
+#include "tools.h"
+
+void ChannelManager::init()
+{
+    int delayChannels = gStreamsConfig.Int("delayStart");
+    int delay = delayChannels;
+
+    // Load channels
+    int channelsCount = gChannelsConfig.Int("count");
+    gLog.info(0, QString("Loading %1 channe lentries...").arg(channelsCount) );
+    int lastMultiplied = channelsCount + 1;
+    for( int i = 0; i < channelsCount; i ++) {
+
+        // multiply channels
+        gChannelsConfig.setSection(QSTR(i));
+
+        int multiply = gChannelsConfig.Int("multiply");
+        if( multiply <= 0 ) multiply = 1;
+
+        for( int j = 0; j < multiply; j ++ ) {
+            Channel* ch = new Channel(i, delay);
+
+            int id = -1;
+            if( !j ) {
+                id = ch->id();
+            } else {
+
+                id = lastMultiplied + 10000;
+                lastMultiplied ++;
+            }
+
+            if( mChannels.contains(id) ) {
+                gLog.error(0, QString("Channel ID=%1 already exist in %2. Skipping chanel from section %3")
+                           .arg(ch->id()).arg(CHANNELS_CONFIG_NAME).arg(i) );
+                delete ch;
+                continue;
+            }
+
+            mChannels[id] = ch;
+            ch->overwriteId( id );
+
+            // do not start streems if delayCannels is < 0
+            if( delayChannels >= 0 && ch->isEnabled())
+                delay +=  delayChannels;
+        }
+
+    }
+
+    gLog.info(0, QString("Loaded %1 channes.").arg(mChannels.count()) );
+
+
+    // Load groups
+    int groupsCount = gGroupsConfig.Int("count");
+    gLog.info(0, QString("Loading %1 groups...").arg(groupsCount) );
+    for( int i = 0; i < groupsCount; i ++) {
+        Group* group = new Group(i);
+        mGroups[group->id()] = group;
+    }
+
+
+    // Assign all channels to groups
+    foreach( Channel* ch, mChannels) {
+        Group* gr = mGroups[ch->group()];
+        if( gr ) {
+            gr->add(ch->group());
+        } else {
+            gLog.error(0, QString("Invalid group id (%1) for channel %2").arg(ch->group()).arg(ch->id()) );
+        }
+
+    }
+}
+
+QList<Channel *> ChannelManager::channelsFromGroup(int groupId)
+{
+    ChannelList list;
+
+    if( groupId < 0 ) {
+        return Tools::mapIntPtr2listPtr<Channel>(mChannels, true);
+    }else {
+        // List from specified group
+        Group* gr = group(groupId);
+
+        if( gr) {
+            list.reserve(gr->channelsCount());
+            QList<int> channels = gr->channels();
+            foreach( int channelId, channels) {
+                Channel* ch = channel(channelId);
+                if( ch ) list.append(ch);
+            }
+        }
+    }
+
+    return list;
+}
+
+QList<Group *> ChannelManager::groups()
+{
+    return Tools::mapIntPtr2listPtr<Group>(mGroups, false);
+}
+
+ChannelManager::ClientList ChannelManager::clients(int channelId)
+{
+    if( channelId < 0 ) {
+        return Tools::mapIntPtr2listPtr<Client>(mClients, false);
+    }
+        Channel* ch = channel(channelId);
+        if( ch ) {
+            return ch->clients();
+        }
+
+    return ClientList();
+}
+
+Client* ChannelManager::addClient(int channelId, const QString &_ip, const QString &_agent, QTcpSocket *_socket)
+{
+    mMutex.lock();
+
+    Channel* ch = channel(channelId);
+
+    if( !ch ) {
+        mMutex.unlock();
+        gLog.error(0, QString("ChannelManager::addClient(): Channel with id=%1 not found").arg(channelId) );
+        return nullptr;
+    }
+
+    gLog.info(1, QString("Adding client (%1, %2) to channel %3")
+               .arg(_ip).arg(_agent).arg(channelId));
+
+    Client* cl = new Client(channelId, _ip, _agent, _socket );
+    mClients[cl->id()] = cl;
+    ch->addClient(cl);
+
+    mMutex.unlock();
+
+    return cl;
+}
+
+bool ChannelManager::removeClient(int id)
+{
+    mMutex.lock();
+
+    Q_ASSERT(id);
+
+    Client* cl = mClients[id];
+    if( !cl) {
+        mMutex.unlock();
+        return false;
+    }
+
+    Channel* ch = mChannels[cl->channelId()];
+
+    if( ch ) {
+        ch->removeClient(cl);
+    }
+
+    mClients.remove(cl->id());
+
+    delete cl;
+
+    mMutex.unlock();
+    return true;
+}
+
+bool ChannelManager::kickClient(int id)
+{
+    Client* cl = mClients[id];
+    if( !cl) {
+        return false;
+    }
+
+    cl->forceDisconnect();
+    return true;
+}
+
+
+
+#define CM_ENUM_JSON( __type__, __map__) \
+QJsonArray a; foreach(__type__* m, __map__) { a.append( m->toJSon() ); } return a;
+
+QJsonArray ChannelManager::channelsToJSon(int groupId )
+{
+    if( groupId >= 0 ) {
+        CM_ENUM_JSON(Channel, mChannels);
+    }
+
+    QList<Channel*> channels = channelsFromGroup(groupId);
+    CM_ENUM_JSON(Channel, channels);
+}
+
+QJsonArray ChannelManager::clientsToJSon()
+{
+    CM_ENUM_JSON(Client, mClients);
+}
+
+QJsonArray ChannelManager::groupsToJSon()
+{
+    CM_ENUM_JSON(Group, mGroups);
+}
+
+
+#include "parser.h"
+
+bool ChannelManager::importM3u(const QString &path)
+{
+    bool isOk =true;
+    QString str = Tools::readAllUtf8(path, &isOk);
+    if( !isOk)
+        return false;
+
+    Parser p(str);
+    const QString header = p.firstLine();
+    if( header != "#EXTM3U" ) {
+        gLog.error( 0, QString("Import:Invalid m3u header %1").arg(header) );
+        return false;
+    }
+
+    p.goAfter('\n');
+
+    gChannelsConfig.resetSection();
+    int count = gChannelsConfig.Int("count");
+    int countInitial = count;
+
+    while(p.goTo("#EXTINF:", true)) {
+
+        QString line = p.firstLine();
+
+        int index = line.lastIndexOf(',');
+        if( index < 0) {
+            index = 0;
+        }
+
+        QString name = line.right(line.length() - index -1);
+        p.goAfter('\n');
+        QString path = p.firstLine();
+
+        gChannelsConfig.setSection(QSTR(count++));
+        gChannelsConfig.set("enabled", 1);
+        gChannelsConfig.set("name", name);
+        gChannelsConfig.set("src", path);
+        gChannelsConfig.set("group", -1);
+    }
+
+    gChannelsConfig.resetSection();
+    gChannelsConfig.set("count", count);
+
+    gLog.info(0, QString("Imported %1 channels from %2").arg(count-countInitial).arg(path) );
+
+    return true;
+}
+
+QString ChannelManager::exportM3u()
+{
+    QString result;
+    QTextStream ts(&result);
+
+    ts << "#EXTM3U";
+
+    int count = gChannelsConfig.Int("count");
+
+    for( int i = 0; i < count; i ++ ) {
+        gChannelsConfig.setSection(QSTR(i));
+        ts << "\n#EXTINF:" << gChannelsConfig.Int("id") << "," << gChannelsConfig.String("name") << "\n";
+        ts << gChannelsConfig.String("src");
+    }
+
+    return result;
+}
+
+bool ChannelManager::channelDelete(int id)
+{
+    Channel* ch = channel(id);
+    if( !ch) {
+        return false;
+    }
+
+    ch->setEnabled(false);
+
+    mChannels.remove(id);
+
+    delete ch;
+
+    return true;
+}

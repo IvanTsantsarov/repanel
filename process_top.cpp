@@ -1,4 +1,5 @@
 #include "channel.h"
+#include "channel_manager.h"
 #include "macros.h"
 #include "logger.h"
 #include "tools.h"
