@@ -7,16 +7,6 @@
 #include "process_stream.h"
 #include "client.h"
 
-
-//////////////////////////////////////////////////////////////////////
-/// InitId
-//////////////////////////////////////////////////////////////////////
-
-
-//////////////////////////////////////////////////////////////////////
-/// Channel
-//////////////////////////////////////////////////////////////////////
-
 void Channel::createStreams(int delay)
 {
     if( mSource.isEmpty() ) {
@@ -223,24 +213,22 @@ void Channel::update()
 
 void Channel::onPrimaryNotStarting()
 {
-    gLog.error(0, QString("Primary source %1 for channel %2 not starting.").arg(mSource).arg(mId) );
-
+    gLog.warning(1, QString("Primary source %1 for channel %2 not starting.").arg(mSource).arg(mId) );
     mStatus = Status::StartingBk;
-
-    if( mStreamBk ) {
-        mStreamBk->start();
-    }
+    mStreamBk->start();
 }
 
 void Channel::onPrimaryStop()
 {
-    mStatus = Status::StartingBk;
+    gLog.warning(1, QString("Primary source %1 for channel %2 stopped.").arg(mSource).arg(mId) );
 
-    gLog.error(0, QString("Primary source %1 for channel %2 stopped.").arg(mSource).arg(mId) );
-
-    if( mStreamBk ) {
+    if( mIsEnabled ) {
+        mStatus = Status::StartingBk;
         mStreamBk->start();
+    } else {
+        mStatus = Status::NotRunning;
     }
+
 }
 
 void Channel::onPrimaryStart()
@@ -256,10 +244,10 @@ void Channel::onPrimaryStart()
 
 void Channel::onSecondaryNotStarting()
 {
-    gLog.error(1, QString("Starting back source %1 for channel %2 not starting").arg(mSourceBack).arg(mId) );
+    gLog.warning(1, QString("Starting back source %1 for channel %2 not starting").arg(mSourceBack).arg(mId) );
 
-    if( mStream && !mStream->isStreaming() ) {
-        mStatus = Status::NotRunning;
+    if( !mStream->isStreaming() ) {
+        mStatus = Status::Error;
     }
 }
 
@@ -268,7 +256,11 @@ void Channel::onSecondaryStop()
     gLog.warning(1, QString("Back source %1 for channel %2 stopped").arg(mSourceBack).arg(mId) );
 
     if( !mStream->isStreaming() ) {
-        mStatus = Status::NotRunning;
+        if( mIsEnabled ) {
+            mStatus = Status::Error;
+        } else{
+            mStatus = Status::NotRunning;
+        }
     }
 }
 

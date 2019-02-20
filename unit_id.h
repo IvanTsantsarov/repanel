@@ -30,7 +30,6 @@ public:
     virtual void save(int _section);
     virtual void fromJson(QJsonObject& json);
 
-
     enum struct JsonMode
     {
         Refresh = 0,  // refresh (realtime)

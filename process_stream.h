@@ -31,7 +31,8 @@ public:
     enum struct Status {
         NotStreaming = 0,
         Buffering = 1,
-        Streaming = 2
+        Streaming = 2,
+        Stopped = 3
     };
 
 private:

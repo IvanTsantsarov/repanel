@@ -35,6 +35,7 @@ QString ProcessStream::describe()
 
 void ProcessStream::terminate(bool noRestart, uint timeoutToKill)
 {
+    mStatus = Status::Stopped;
     Process::terminate(noRestart, mTimeToKill);
 }
 
@@ -82,6 +83,10 @@ void ProcessStream::onErrout(const QString &data)
 
 void ProcessStream::onStdoutBin(const QByteArray &data)
 {
+    if( Status::Stopped == mStatus ) {
+        return;
+    }
+
     if( Status::Streaming != mStatus ) {
         mStatus = Status::Streaming;
         emit onStreamStart();
@@ -136,6 +141,9 @@ void ProcessStream::onCheckStream()
 void ProcessStream::streamStopped(bool isStopCheckTimer)
 {
     mStatus = Status::NotStreaming;
+
+    mOutputBitrate = 0.0;
+    mOutputBitrateSuffix = "";
 
     if( isStopCheckTimer ) {
         mCheckStreamingTimer.stop();
