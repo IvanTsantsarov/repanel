@@ -3,6 +3,7 @@
 #include "logger.h"
 #include "channel.h"
 #include "client.h"
+#include "group.h"
 #include "macros.h"
 #include "tools.h"
 

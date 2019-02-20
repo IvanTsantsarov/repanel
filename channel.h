@@ -90,22 +90,4 @@ private slots:
     void onSecondaryStart();
 };
 
-
-class Group : public UnitId
-{
-    QList<int> mChannels;
-public:
-    Group(int _groupId, QString _name);
-    Group(int _section);
-    virtual ~Group(){}
-
-    void add(int channelId);
-    bool isInside(int channelId);
-    void save(int _section);
-    QList<int> channels(){ return mChannels; }
-
-    inline int channelsCount() { return mChannels.count(); }
-};
-
-
 #endif // CHANNEL_H

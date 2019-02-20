@@ -1,3 +1,6 @@
+#ifndef UNIT_ID_H
+#define UNIT_ID_H
+
 #include <QObject>
 #include <QString>
 #include <QJsonObject>
@@ -39,3 +42,5 @@ public:
     virtual QJsonObject toJSon(JsonMode mode = JsonMode::Refresh);
     virtual QString info();
 };
+
+#endif // UNIT_ID_H

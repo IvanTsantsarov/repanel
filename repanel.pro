@@ -45,7 +45,8 @@ SOURCES += \
     parser.cpp \
     uptime.cpp \
     channel_manager.cpp \
-    unit_id.cpp
+    unit_id.cpp \
+    group.cpp
 
 
 # Default rules for deployment.
@@ -87,7 +88,8 @@ HEADERS += \
     parser.h \
     uptime.h \
     channel_manager.h \
-    unit_id.h
+    unit_id.h \
+    group.h
 
 
 RESOURCES += \

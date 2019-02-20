@@ -14,6 +14,7 @@
 #include "process_stream.h"
 #include "process_network.h"
 #include "channel.h"
+#include "group.h"
 #include "channel_manager.h"
 #include "client.h"
 #include "macros.h"
