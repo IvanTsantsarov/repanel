@@ -27,8 +27,7 @@ Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject
 
     connect(mProcess, static_cast<void(QProcess::*)(QProcess::ProcessError)>(&QProcess::errorOccurred),
             [=](QProcess::ProcessError errorCode){
-        QString errorString;
-        QProcess::ProcessState state = mProcess->state();
+        QString errorString;        
         switch(errorCode)
         {
         case QProcess::FailedToStart: errorString = "Failed to start"; break;
@@ -124,6 +123,11 @@ qint64 Process::pid()
 QString Process::uptime()
 {
     return mUpTime->string();
+}
+
+bool Process::isRunning()
+{
+   return mProcess->state() == QProcess::Running;
 }
 
 void Process::onStart()

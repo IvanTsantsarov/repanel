@@ -7,7 +7,7 @@
 #include "process_stream.h"
 
 ProcessStream::ProcessStream(const QString &terminalCmd, Channel *channel, int delay) :
-    Process(terminalCmd, 2000, delay ),
+    Process(terminalCmd, 0, delay ),
     mChanel(channel)
 {
     Q_ASSERT(channel);
@@ -112,6 +112,12 @@ void ProcessStream::onStarted()
 
 void ProcessStream::onCheckStreamStart()
 {
+    if( !isRunning() ) {
+        // do not check if proccess is not running
+        // it already received "finished" signal maybe
+        return;
+    }
+
     if( mNoStreamTimer.elapsed() > mBufferingStreamTimeout ) {
         gLog.error(1, QString("Stream %1 buffering timeout."));
         streamStopped();

@@ -191,11 +191,11 @@ void Channel::setEnabled(bool is)
     if( is ) {
         mStream->start();
     } else {
-        if( mStream->isStreaming() ) {
+        if( mStream->isRunning() ) {
             mStream->terminate(true);
         }
 
-        if( mStreamBk->isStreaming() ) {
+        if( mStreamBk->isRunning() ) {
             mStreamBk->terminate(true);
         }
     }
