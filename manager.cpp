@@ -142,7 +142,7 @@ void Manager::printHelp()
                  "~~~~~~~~~\n"
                  "   groups: Print all groups\n"
                  "   channel [id] [on/off/del]: Prints channel info with specified id, switch it ON or OFF or DELETES it and save the channels config file\n"
-                 "   channels [groupId]: Prints channels from specified group id\n"
+                 "   channels [groupId]/[save]: Prints channels from specified group id or saves all channels\n"
                  "   client [id]: Prints client info for specified id\n"
                  "   clients [channelId]: Prints all clients from specified channel with an id\n"
                  "   cls: Clear screen\n"
@@ -231,6 +231,12 @@ void Manager::onCommand(QString str)
         int groupId = -1;
 
         if( argCount ) {
+
+            if( str1 == "save") {
+                mChannelManager->save();
+                gLog.info( 0, QString("%1 shannels saved.").arg(mChannelManager->channelsCount()) );
+                return;
+            }
             groupId = int1;
         }
 

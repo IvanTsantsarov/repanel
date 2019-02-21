@@ -35,6 +35,11 @@ public:
     bool removeClient(int id);
     bool kickClient(int id);
 
+    int channelsCount(){ return mChannels.count(); }
+    int clientsCount(){ return mClients.count(); }
+
+    void save();
+
     // Only for imediate use!!!
 
     // if groupId ==-1 - list all channels/groups

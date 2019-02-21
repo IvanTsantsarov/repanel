@@ -95,6 +95,7 @@ Channel::~Channel()
 void Channel::save(int _section)
 {
     UnitId::save(_section);
+    mSettings->set("enabled", mIsEnabled);
     mSettings->set("cmd", mCmd);
     mSettings->set("group", mGroup);
     mSettings->set("src", mSource);

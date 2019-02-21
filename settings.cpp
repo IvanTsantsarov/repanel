@@ -56,6 +56,11 @@ void Settings::init(const QString& name, bool restoreFromResouces)
     mSettings = new QSettings( name, QSettings::IniFormat );
 }
 
+void Settings::clear()
+{
+    mSettings->clear();
+}
+
 int Settings::Int(const QString &name)
 {
     int value = mSettings->value(path(name)).toInt(&mIsOk);

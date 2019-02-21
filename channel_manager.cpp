@@ -179,6 +179,17 @@ bool ChannelManager::kickClient(int id)
     return true;
 }
 
+void ChannelManager::save()
+{
+    gChannelsConfig.clear();
+    gChannelsConfig.set("count", mChannels.count());
+
+    int i = 0;
+    foreach(Channel* ch, mChannels ) {
+        ch->save(i++);
+    }
+}
+
 
 
 #define CM_ENUM_JSON( __type__, __map__) \

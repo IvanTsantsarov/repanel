@@ -23,6 +23,7 @@ public:
     Settings();
 
     void init(const QString &name, bool restoreFromResouces);
+    void clear();
 
     void setSection( const QString& section ){ mSection = section; }
     void resetSection(){ mSection = ""; }
