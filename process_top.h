@@ -14,8 +14,11 @@ class ProcessTop : public Process
 
     void prepareCmd();
     QMap<qint64, int> mProcesses; //<Process::pid, Process::mId>
+    bool mIsOverallCpu = false;
+    int mCpuCoresNum = 1;
 public:
     ProcessTop(ChannelManager* channelManager, QObject* parent = nullptr);
+    void init();
 
     QString string();
     QString stringCpu();

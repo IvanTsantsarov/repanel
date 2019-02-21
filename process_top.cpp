@@ -1,3 +1,5 @@
+#include <QThread>
+
 #include "channel.h"
 #include "channel_manager.h"
 #include "macros.h"
@@ -6,6 +8,8 @@
 #include "parser.h"
 #include "process_top.h"
 #include "process_stream.h"
+#include "settings.h"
+
 
 #define PROCESS_TOP_CMD "top -b -n 1"
 
@@ -41,6 +45,12 @@ ProcessTop::ProcessTop(ChannelManager* channelManager, QObject *parent) :
     mManager(channelManager)
 {
 
+}
+
+void ProcessTop::init()
+{
+    mIsOverallCpu = gPanelConfig.Bool("overallCpuUsage");
+    mCpuCoresNum = QThread::idealThreadCount();
 }
 
 QString ProcessTop::string()
@@ -101,6 +111,10 @@ void ProcessTop::onStdout(const QString &out)
         Channel* ch = mManager->channel( mProcesses[pid] );
         if( ch ) {
             ch->mCpuPerc = Parser::toValue<int>(cpu);
+
+            if( mIsOverallCpu ) {
+                ch->mCpuPerc /= mCpuCoresNum;
+            }
             ch->mMemPerc = Parser::toValue<int>(mem);
         }
     }

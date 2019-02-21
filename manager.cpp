@@ -114,6 +114,8 @@ void Manager::init(QString ifaceName)
         }
     }
 
+    mProcessTop->init();
+
     mProcessNetwork->init(ifaceName, refreshTimeout);
 
     if( gStreamConfig.Bool("enabled") ) {
