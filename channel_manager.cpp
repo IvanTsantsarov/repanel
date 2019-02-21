@@ -9,7 +9,7 @@
 
 void ChannelManager::init()
 {
-    int delayChannels = gStreamsConfig.Int("delayStart");
+    int delayChannels = gStreamConfig.Int("delayStart");
     int delay = delayChannels;
 
     // Load channels

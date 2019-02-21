@@ -13,6 +13,8 @@ void Channel::createStreams(int delay)
         gLog.warning(0, QString("Channel %1 missing source.").arg(mId) );
     }
 
+    mRestartSequenceTimeout = gStreamConfig.Int("delayStart");
+
     mStream = new ProcessStream( makeStreamCommand(), this, delay );
     connect( mStream, SIGNAL(onStreamNotStarting()), this, SLOT(onPrimaryNotStarting()) );
     connect( mStream, SIGNAL(onStreamStart()), this, SLOT(onPrimaryStart()) );
@@ -247,12 +249,25 @@ void Channel::onPrimaryStart()
     mStatus = Status::Running;
 }
 
+void Channel::whenSecondStreamStops()
+{
+    mStatus = Status::Error;
+    QTimer::singleShot(mRestartSequenceTimeout, this, SLOT(onSequenceRestart()));
+}
+
+void Channel::onSequenceRestart()
+{
+    gLog.info( 1, QString("Channel %1 restaring sequence...").arg(mId) );
+    mStream->start();
+}
+
+
 void Channel::onSecondaryNotStarting()
 {
     gLog.warning(1, QString("Starting back source %1 for channel %2 not starting").arg(mSourceBack).arg(mId) );
 
     if( !mStream->isStreaming() ) {
-        mStatus = Status::Error;
+        whenSecondStreamStops();
     }
 }
 
@@ -262,7 +277,7 @@ void Channel::onSecondaryStop()
 
     if( !mStream->isStreaming() ) {
         if( mIsEnabled ) {
-            mStatus = Status::Error;
+            whenSecondStreamStops();
         } else{
             mStatus = Status::NotRunning;
         }

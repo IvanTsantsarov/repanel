@@ -20,9 +20,9 @@ void ServerStream::listen()
     mServer = new QTcpServer(this);
     connect( mServer, SIGNAL(newConnection()), this, SLOT(onNewConnection()) );
 
-    QString ip = gStreamsConfig.String("host");
-    int port = gStreamsConfig.Int("port");
-    mMaxRequestSize = gStreamsConfig.Int("maxRequestSize");
+    QString ip = gStreamConfig.String("host");
+    int port = gStreamConfig.Int("port");
+    mMaxRequestSize = gStreamConfig.Int("maxRequestSize");
 
     QHostAddress address;
     if( ip.isEmpty() ) {
@@ -142,7 +142,7 @@ void SocketReader::readyRead()
         gLog.error(1, QString("Cannot add client with channel ID: %1, %2").arg(channelId).arg(path));
         return;
     }
-    mClient->setBuffered( gStreamsConfig.Bool("buffered") );
+    mClient->setBuffered( gStreamConfig.Bool("buffered") );
 
     gLog.info(1, "Client added. Responding...");
 

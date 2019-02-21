@@ -6,7 +6,7 @@
 Settings gPanelConfig;
 Settings gChannelsConfig;
 Settings gGroupsConfig;
-Settings gStreamsConfig;
+Settings gStreamConfig;
 
 QString Settings::path(const QString &name)
 {

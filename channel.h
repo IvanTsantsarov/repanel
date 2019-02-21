@@ -34,6 +34,9 @@ class Channel : public UnitId
 
     int mMemPerc = 0, mCpuPerc = 0;
 
+    int mRestartSequenceTimeout = 0;
+    void whenSecondStreamStops();
+
 public:
     enum struct Status {
         NotRunning = 0,     // white
@@ -88,6 +91,8 @@ private slots:
     void onSecondaryNotStarting();
     void onSecondaryStop();
     void onSecondaryStart();
+
+    void onSequenceRestart();
 };
 
 #endif // CHANNEL_H

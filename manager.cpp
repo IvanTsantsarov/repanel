@@ -116,7 +116,7 @@ void Manager::init(QString ifaceName)
 
     mProcessNetwork->init(ifaceName, refreshTimeout);
 
-    if( gStreamsConfig.Bool("enabled") ) {
+    if( gStreamConfig.Bool("enabled") ) {
         mChannelManager->init();
         mServerStream->listen();
     } else {
@@ -273,7 +273,7 @@ void Manager::onCommand(QString str)
         case 1: gLog.answer( gChannelsConfig.toString() ); break;
         case 2: gLog.answer( gGroupsConfig.toString() ); break;
         case 3: gLog.answer( gPanelConfig.toString() ); break;
-        case 4: gLog.answer( gStreamsConfig.toString() ); break;
+        case 4: gLog.answer( gStreamConfig.toString() ); break;
         }
 
     } else if( cmd == "exit" ) {

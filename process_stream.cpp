@@ -13,10 +13,10 @@ ProcessStream::ProcessStream(const QString &terminalCmd, Channel *channel, int d
     Q_ASSERT(channel);
     setBinaryStdout(true);
 
-    mTimeToKill = gStreamsConfig.UInt("timeToKill");
+    mTimeToKill = gStreamConfig.UInt("timeToKill");
 
-    mBufferingStreamTimeout = gStreamsConfig.Int("bufferingStreamTimeout");
-    mNoStreamTimeout = gStreamsConfig.Int("noStreamTimeout");
+    mBufferingStreamTimeout = gStreamConfig.Int("bufferingStreamTimeout");
+    mNoStreamTimeout = gStreamConfig.Int("noStreamTimeout");
 
     connect( &mCheckStreamingTimer, SIGNAL(timeout()), this, SLOT(onCheckStream()) );
 

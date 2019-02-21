@@ -42,6 +42,6 @@ public:
 extern Settings gPanelConfig;
 extern Settings gChannelsConfig;
 extern Settings gGroupsConfig;
-extern Settings gStreamsConfig;
+extern Settings gStreamConfig;
 
 #endif // SETTINGS_H
