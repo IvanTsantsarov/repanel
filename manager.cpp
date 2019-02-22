@@ -208,10 +208,10 @@ void Manager::onCommand(QString str)
                 gLog.print(ch->info());
             } else {
                 if( str2 == "on" ) {
-                    if( ch->isStreaming() ) gLog.answer( QString("Channel %1 is already ON").arg(int1) );
+                    if( ch->isEnabled() ) gLog.answer( QString("Channel %1 is already ON").arg(int1) );
                     else ch->setEnabled(true);
                 } else if( str2 == "off" ) {
-                    if( !ch->isStreaming() ) gLog.answer( QString("Channel %1 is already OFF").arg(int1) );
+                    if( !ch->isEnabled() ) gLog.answer( QString("Channel %1 is already OFF").arg(int1) );
                     else ch->setEnabled(false);
                 } else if( str2 == "del" ) {
                     if( channelDelete(int1)) {
