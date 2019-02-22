@@ -4,6 +4,7 @@
 #include <QProcess>
 
 class UpTime;
+class QTimer;
 
 class Process : public QObject
 {
@@ -17,6 +18,8 @@ class Process : public QObject
     uint mTimeToKill;
 
     bool mIsBinaryStdout = false;
+
+    QTimer* mTimerStartRemote = nullptr;
 
 protected:
 
@@ -59,6 +62,7 @@ protected slots:
 private slots:
     void onReadyReadStdout();
     void onReadyReadError();
+    void onStartRemote();
 };
 
 

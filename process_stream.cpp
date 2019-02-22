@@ -33,7 +33,7 @@ QString ProcessStream::describe()
     return QString("%1 Channel=%2 (%3)").arg(Process::describe()).arg(mChanel->id()).arg(mChanel->name());
 }
 
-void ProcessStream::terminate(bool noRestart, uint timeoutToKill)
+void ProcessStream::terminate(bool noRestart, uint )
 {
     mStatus = Status::Stopped;
     Process::terminate(noRestart, mTimeToKill);

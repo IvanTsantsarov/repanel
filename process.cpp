@@ -1,4 +1,7 @@
 #include <QTimer>
+#include <QCoreApplication>
+#include <QThread>
+
 #include "logger.h"
 #include "process.h"
 #include "macros.h"
@@ -12,12 +15,15 @@ Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject
 {
     mProcess = new QProcess();
     mUpTime = new UpTime;
+    mTimerStartRemote = new QTimer(this);
 
 
     connect( mProcess, SIGNAL(started()), this, SLOT(onStarted()) );
 
     connect( mProcess, SIGNAL(readyReadStandardOutput()), this, SLOT(onReadyReadStdout()) );
     connect( mProcess, SIGNAL(readyReadStandardError()), this, SLOT(onReadyReadError()) );
+
+    connect( this, SIGNAL(startRemoteSignal()), this, SLOT(onStartRemoteSignal()) );
 
     connect(mProcess, static_cast<void(QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),
             [=](int exitCode, QProcess::ExitStatus exitStatus){
@@ -104,8 +110,13 @@ bool Process::isAlive()
 
 void Process::start()
 {
-    mProcess->start(mCmd);
+    if( QThread::currentThread() == qApp->thread() ) {
+        mProcess->start(mCmd);
+    } else {
+        mTimerStartRemote->singleShot(100, this, SLOT(onStartRemote()) );
+    }
 }
+
 
 QString Process::describe()
 {
@@ -189,7 +200,10 @@ void Process::onReadyReadError()
     onErrout(str);
 }
 
-
+void Process::onStartRemote()
+{
+    mProcess->start(mCmd);
+}
 
 
 void Process::onFinished(int exitCode, QProcess::ExitStatus exitStatus)
