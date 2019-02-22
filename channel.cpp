@@ -191,6 +191,8 @@ void Channel::setEnabled(bool is)
         return;
     }
 
+    gLog.info( 1, QString("Channel %1 %2").arg(mId).arg(is ? "ENABLED" : "DISABLED") );
+
     if( is ) {
         mStream->start();
     } else {
@@ -222,8 +224,13 @@ void Channel::update()
 void Channel::onPrimaryNotStarting()
 {
     gLog.warning(1, QString("Primary source %1 for channel %2 not starting.").arg(mSource).arg(mId) );
-    mStatus = Status::StartingBk;
-    mStreamBk->start();
+
+    if( mIsEnabled ) {
+        mStatus = Status::StartingBk;
+        mStreamBk->start();
+    }else {
+        mStatus = Status::NotRunning;
+    }
 }
 
 void Channel::onPrimaryStop()
@@ -252,12 +259,22 @@ void Channel::onPrimaryStart()
 
 void Channel::whenSecondStreamStops()
 {
+    if( !mIsEnabled ) {
+        mStatus = Status::NotRunning;
+        return;
+    }
+
     mStatus = Status::Error;
     QTimer::singleShot(mRestartSequenceTimeout, this, SLOT(onSequenceRestart()));
 }
 
 void Channel::onSequenceRestart()
 {
+    if( !mIsEnabled ) {
+        mStatus = Status::NotRunning;
+        return;
+    }
+
     gLog.info( 1, QString("Channel %1 restaring sequence...").arg(mId) );
     mStream->start();
 }
@@ -267,7 +284,7 @@ void Channel::onSecondaryNotStarting()
 {
     gLog.warning(1, QString("Starting back source %1 for channel %2 not starting").arg(mSourceBack).arg(mId) );
 
-    if( !mStream->isStreaming() ) {
+    if( mIsEnabled && !mStream->isStreaming() ) {
         whenSecondStreamStops();
     }
 }

@@ -31,7 +31,7 @@ void gQtMessageOutput(QtMsgType type, const QMessageLogContext &context, const Q
     }
 
 
-    gLog.debug( 2, QString("%1: %2 (%3:%4, %5)")
+    gLog.debug( 4, QString("%1: %2 (%3:%4, %5)")
                 .arg(prefix).arg(localMsg.constData())
                 .arg(file)
                 .arg(context.line)

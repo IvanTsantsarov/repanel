@@ -55,6 +55,7 @@ public:
     bool isNotStreaming(){ return Status::NotStreaming == mStatus; }
     bool isBuffering(){ return Status::Buffering == mStatus; }
     bool isStreaming(){ return Status::Streaming == mStatus; }
+    bool isStopped(){ return Status::Stopped == mStatus; }
 
     virtual void terminate(bool noRestart = true, uint timeoutToKill = 0);
 

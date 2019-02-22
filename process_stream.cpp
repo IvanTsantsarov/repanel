@@ -119,7 +119,7 @@ void ProcessStream::onCheckStreamStart()
     }
 
     if( mNoStreamTimer.elapsed() > mBufferingStreamTimeout ) {
-        gLog.error(1, QString("Stream %1 buffering timeout."));
+        gLog.error(1, QString("Stream channel %1 buffering timeout.").arg(mChanel->id()));
         streamStopped();
     }
 }

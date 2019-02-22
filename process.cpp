@@ -108,6 +108,16 @@ bool Process::isAlive()
     return state != QProcess::NotRunning;
 }
 
+void Process::kill(bool noRestart)
+{
+    if( noRestart ) {
+        mRestartTimout = 0;
+    }
+
+    mProcess->kill();
+    QTimer::singleShot(INT(mTimeToKill), this, SLOT(onUndead()));
+}
+
 void Process::start()
 {
     if( QThread::currentThread() == qApp->thread() ) {
@@ -163,8 +173,7 @@ void Process::onKill()
 {
     if( isAlive() ) {
         gLog.warning(1, QString("%1 not terminated for %2 msec. Trying to kill...").arg(describe()).arg(mTimeToKill));
-        mProcess->kill();
-        QTimer::singleShot(INT(mTimeToKill), this, SLOT(onUndead()));
+        kill();
     } else {
         gLog.info(1, QString("%1 terminated.").arg(describe()));
     }
@@ -210,7 +219,7 @@ void Process::onFinished(int exitCode, QProcess::ExitStatus exitStatus)
 {
     mUpTime->setPause(true);
 
-    gLog.info(2, QString("%1 finished with code %3 and status %4")
+    gLog.info(3, QString("%1 finished with code %3 and status %4")
               .arg(describe())
               .arg(exitCode)
               .arg(exitStatus) );
