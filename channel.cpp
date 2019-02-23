@@ -150,39 +150,38 @@ QJsonObject Channel::toJSon(JsonMode mode)
     QJsonObject json = UnitId::toJSon(mode);
 
     switch(mode) {
-    case JsonMode::Info:
-    case JsonMode::Set: // On Settings Page (request param = chS)
-        // send all info
-        json["args"] = mCmd;
-        json["src"] = mSource;
-        json["srcBk"] = mSourceBack;
+    case JsonMode::Page: // On loading Page (request param = chP)
         json["gr"] = mGroup;
-
-        if( mode != JsonMode::Info ) {
+        [[clang::fallthrough]];
+    case JsonMode::Info:
+        json["txt"] = mStream->inputInfo();
+        if( mode == JsonMode::Info ) {
             break;
         }
-
-    [[clang::fallthrough]];
-    case JsonMode::Page: // On loading Page (request param = chP)
-        json["txt"] = mStream->inputInfo();
 
     [[clang::fallthrough]];
     case JsonMode::Refresh:
         // On realtime (refresh) (request param = chR)
 
         json["st"] = static_cast<int>(mStatus); // static_cast<int>(4 * Tools::rnd(0, 1));
-//        json["br"] = mStream->outputBitrate(); // bitrate
-//        json["bru"] = mStream->outputBitrateSuffix(); // // bitrate unit
         if( mStream->outputBitrateSuffix() != "kbits/s" ) {
             json["br"] = QString( "%1%2").arg(mStream->outputBitrate(), 0, 'f', 1).arg(mStream->outputBitrateSuffix());
         } else {
             json["br"] = QString( "%1").arg(mStream->outputBitrate(), 0, 'f', 1);
         }
 
-
         json["cpu"] = mCpuPerc;
         json["mem"] = mMemPerc;
         json["ut"] = mStream->uptime();
+
+        break;
+
+    case JsonMode::Set:
+
+        json["args"] = mCmd;
+        json["src"] = mSource;
+        json["srcBk"] = mSourceBack;
+        json["gr"] = mGroup;
 
         break;
     }
