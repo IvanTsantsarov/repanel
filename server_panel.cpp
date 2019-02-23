@@ -210,46 +210,48 @@ bool RequestHandlerPanel::respChannels(const QString& cmd, HttpRequest& request,
 
     if(UnitId::JsonMode::Set == mode) {
         // Single channel
-        Channel* ch = mManager->cm()->channel(id);
 
-        if( ch ) {
 
-            if( isSave ) {
-                // channel set/new (save)
-                QString name = decodeParam(request, "name");
-                QString src = decodeParam(request, "src");
-                QString srcBk = decodeParam(request, "srcBk");
-                QString cmd = decodeParam(request, "args");
-                int group = request.getParameter("gr").toInt();
-
-                if( id >= 0 ) {
-                    ch->set(name,  src, srcBk, cmd, group);
-                } else {
-                    mManager->cm()->newChannel(name, src, srcBk, cmd, group, true );
-                }
-                mManager->cm()->save();
-
-                all["confirm"] = 1;
-                all["string"] = QString("Channel %1 (%2) saved!").arg(ch->name()).arg(ch->id());
-
-            } else {
-                // channel get
-
-                all["channel"] = ch->toJSon(mode);
-                all["valid"] = 1;
-
-                ChannelManager::GroupList list = mManager->cm()->groups();
-
-                QJsonArray jarr;
-                foreach( Group* gr, list) {
-                    jarr.append(gr->toJSon(mode));
-                }
-
-                all["groups"] = jarr;
-            }
-        } else {
-            all["valid"] = 0;
+        Channel* ch = nullptr;
+        if( id >= 0 ){
+            ch = mManager->cm()->channel(id);
+            all["valid"] = ch ? 1 : 0;
         }
+
+        if( isSave ) {
+            // channel set/new (save)
+            QString name = decodeParam(request, "name");
+            QString src = decodeParam(request, "src");
+            QString srcBk = decodeParam(request, "srcBk");
+            QString cmd = decodeParam(request, "args");
+            int group = request.getParameter("gr").toInt();
+
+            if( id >= 0 ) {
+                ch->set(name,  src, srcBk, cmd, group);
+            } else {
+                ch = mManager->cm()->newChannel(name, src, srcBk, cmd, group, false );
+            }
+            mManager->cm()->save();
+
+            all["confirm"] = 1;
+            all["string"] = QString("Channel %1 (%2) saved!").arg(ch->name()).arg(ch->id());
+
+        } else {
+            // channel get
+
+            all["channel"] = ch ? ch->toJSon(mode) : Channel::emptyJson();
+            all["valid"] = 1;
+
+            ChannelManager::GroupList list = mManager->cm()->groups();
+
+            QJsonArray jarr;
+            foreach( Group* gr, list) {
+                jarr.append(gr->toJSon(mode));
+            }
+
+            all["groups"] = jarr;
+        }
+
 
     } else {
         // multiple channels

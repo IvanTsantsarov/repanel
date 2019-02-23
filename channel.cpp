@@ -189,6 +189,18 @@ QJsonObject Channel::toJSon(JsonMode mode)
     return json;
 }
 
+QJsonObject Channel::emptyJson()
+{
+    QJsonObject json;
+    json["id"] = -1;
+    json["name"] = "";
+    json["args"] = "";
+    json["src"] = "";
+    json["srcBk"] = "";
+    json["gr"] = -1;
+    return json;
+}
+
 void Channel::setEnabled(bool is)
 {
     if( mIsEnabled == is ) {

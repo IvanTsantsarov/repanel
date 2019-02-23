@@ -78,6 +78,7 @@ public:
 
     void fromJSon(QJsonObject& json);
     QJsonObject toJSon(JsonMode mode = JsonMode::Refresh);
+    static QJsonObject emptyJson();
 
     void setEnabled(bool is);
     bool isEnabled(){ return mIsEnabled; }

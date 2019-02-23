@@ -59,6 +59,7 @@ void Settings::init(const QString& name, bool restoreFromResouces)
 void Settings::clear()
 {
     mSettings->clear();
+    resetSection();
 }
 
 int Settings::Int(const QString &name)

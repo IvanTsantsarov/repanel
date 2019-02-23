@@ -79,7 +79,7 @@ void ChannelManager::init()
     }
 }
 
-int ChannelManager::newChannel(QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled)
+Channel* ChannelManager::newChannel(QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled)
 {
     int id = 0;
     QList<int> list = mChannels.keys();
@@ -91,7 +91,7 @@ int ChannelManager::newChannel(QString _name, QString _source, QString _sourceBa
 
     Channel* ch = new Channel(id, _name, _source, _sourceBack, _cmd, _group, _isEnabled);
     mChannels[id] = ch;
-    return id;
+    return ch;
 }
 
 QList<Channel *> ChannelManager::channelsFromGroup(int groupId)

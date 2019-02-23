@@ -100,4 +100,5 @@ DISTFILES += \
     trash.txt \
     res/samples/1.mp4 \
     res/samples/2.mp4 \
-    res/samples/playlist.m3u
+    res/samples/playlist.m3u \
+    todo.txt
