@@ -22,7 +22,8 @@ class RequestHandlerPanel : public HttpRequestHandler
     bool respFile(const QString &path, HttpResponse &response);
     bool respChannels(const QString &cmd, HttpRequest &request, HttpResponse &response, int id);
     bool respChannelsBtn(const QString &cmd, int channelId);
-    bool respHeader(const QString &cmd, HttpResponse &response);
+    bool respHeader(const QString &cmd, HttpResponse &response );
+    bool respClients(const QString& cmd,  HttpResponse &response, int id );
 
     QString decodeParam(HttpRequest &request, const QByteArray &name);
 

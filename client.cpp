@@ -64,19 +64,25 @@ Client::~Client()
     }
 }
 
-QJsonObject Client::toJSon()
+QJsonObject Client::toJSon(bool isRealtime)
 {
     QJsonObject json;
+
     json["id"] = mId;
-    json["channelId"] = mChannelId;
-    json["ip"] = mIp;
-    json["agent"] = mAgent;
+    json["ut"] = "00:00:00";
+
+    if( !isRealtime ) {
+        json["ip"] = mIp;
+        json["cid"] = mChannelId;
+        json["ua"] = mAgent;
+    }
+
     return json;
 }
 
 QString Client::info()
 {
-    return Tools::json2str(toJSon(), false);
+    return Tools::json2str(toJSon(false), false);
 }
 
 void Client::forceDisconnect()

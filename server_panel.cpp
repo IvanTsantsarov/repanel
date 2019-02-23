@@ -9,6 +9,7 @@
 #include "manager.h"
 #include "group.h"
 #include "channel.h"
+#include "client.h"
 #include "channel_manager.h"
 
 #include "tools.h"
@@ -176,9 +177,11 @@ bool RequestHandlerPanel::serviceRequest(HttpRequest &request,
     } else   if( respChannels(cmd, request, response, i0 )) {
         return true;
     } else if( respChannelsBtn(cmd, i0)) {
-        response.setStatus(204, "Button executed");
+        return true;
+    } else if( respClients(cmd, response, i0)) {
         return true;
     }
+
 
     return false;
 }
@@ -307,6 +310,41 @@ bool RequestHandlerPanel::respHeader(const QString &cmd, HttpResponse &response)
     response.setStatus(200, "OK");
 
     return true;
+}
+
+bool RequestHandlerPanel::respClients(const QString &cmd, HttpResponse &response, int id)
+{
+    if( "clDel" == cmd ) {
+
+        bool result = mManager->cm()->kickClient(id);
+        if( result ) {
+
+        } else {
+
+        }
+
+        return true;
+    } else if( "clP" == cmd || "clR" == cmd) {
+        QJsonObject all;
+
+        ChannelManager::ClientList list = mManager->cm()->clients(id);
+
+        QJsonArray jarr;
+        foreach( Client* cl, list) {
+            // jarr.append(cl->toJSon("clR" == cmd));
+            jarr.append(cl->toJSon(false));
+        }
+
+        all["clients"] = jarr;
+        all["header"] = mManager->headerJSon();
+
+        respWriteJson(response, all);
+        response.setStatus(200, "OK");
+
+        return true;
+    }
+
+    return false;
 }
 
 QString RequestHandlerPanel::decodeParam(HttpRequest &request, const QByteArray &name)

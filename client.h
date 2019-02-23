@@ -39,7 +39,7 @@ public:
     void sendStream(const QByteArray& data);
     void setBuffered(bool is);
 
-    QJsonObject toJSon();
+    QJsonObject toJSon(bool isRealtime = false);
     QString info();
 
     static int globalId();

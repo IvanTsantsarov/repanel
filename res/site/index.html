@@ -181,6 +181,10 @@
 					$(this).hide();
 				});
 				
+				$('body').on('click', 'a.del', function(e) {
+					$(this).parent().parent().hide();
+				});
+				
 				$('body').on('click', 'a.moreinfo', function(e) {
 					// e.preventDefault();
 					var dr = $(this).parent().parent().attr('data-info');
