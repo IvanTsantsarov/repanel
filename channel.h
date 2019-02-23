@@ -47,10 +47,12 @@ public:
         Error = 5           // red
     };
 private:
-    Status mStatus;
+    Status mStatus = Status::NotRunning;
 public:
     Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled);
     Channel(int _section, int _delay);
+    void set(QString _name, QString _source, QString _sourceBack, QString _cmd, int _group);
+
 
     ~Channel();
 

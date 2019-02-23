@@ -67,7 +67,7 @@ void HttpResponse::writeHeaders()
     }
     buffer.append("\r\n");
     writeToSocket(buffer);
-    socket->flush();
+    // socket->flush(); // IJH crash when flushing
     sentHeaders=true;
 }
 

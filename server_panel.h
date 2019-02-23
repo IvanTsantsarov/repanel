@@ -13,10 +13,17 @@ class RequestHandlerPanel : public HttpRequestHandler
 {
     void service(HttpRequest& request, HttpResponse& response);
 
+    bool includeFile(QByteArray &text, const QString& srcPath, int& level);
+
+    void respWriteJson(HttpResponse& response, const QJsonObject& json);
+
     bool serviceRequest( HttpRequest& request, HttpResponse& response );
-    bool respChannels(const QString &cmd, HttpResponse &response, int groupId);
-    bool respChannelsBtn(const QString &cmd, int channelId);
+
     bool respFile(const QString &path, HttpResponse &response);
+    bool respChannels(const QString &cmd, HttpRequest &request, HttpResponse &response, int id);
+    bool respChannelsBtn(const QString &cmd, int channelId);
+    bool respHeader(const QString &cmd, HttpResponse &response);
+
 
     Manager* mManager;
 public:

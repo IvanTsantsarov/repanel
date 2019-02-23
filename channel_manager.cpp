@@ -61,6 +61,8 @@ void ChannelManager::init()
     gLog.info(0, QString("Loading %1 groups...").arg(groupsCount) );
     for( int i = 0; i < groupsCount; i ++) {
         Group* group = new Group(i);
+        // WARNING!!! IF TWO GROUPS WITH SAME SECTION EXISTS IT CRASHES!!!
+        /// TODO!!!
         mGroups[group->id()] = group;
     }
 

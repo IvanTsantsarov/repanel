@@ -23,6 +23,9 @@ public:
     static QString readAllUtf8(const QString& fileName, bool *isOk = nullptr);
     static QString json2str(const QJsonObject& json, bool isCompact = true);
     static QString json2str(const QJsonArray& jarr, bool isCompact = true);
+    static QByteArray json2utf8(const QJsonObject& json, bool isCompact = true);
+    static QByteArray json2utf8(const QJsonArray& jarr, bool isCompact = true);
+
     static float rnd(float min, float max);
 
     template< typename Map, typename List, typename Ptr>

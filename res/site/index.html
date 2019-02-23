@@ -22,7 +22,7 @@
 			
 		<link rel="stylesheet" href="/styles.css" />
 		
-		<title>TITLE</title>
+		<title>CHANNELS</title>
 		
 	</head>
 	
@@ -117,8 +117,14 @@
 		<section class="container-fluid content">
 			<div class="container">
 				<div class="row">
+					<div class="col-md-12 text-right">
+						<a href='/settings.html'><button><i class='fa fa-plus' aria-hidden='true'></i></button></a>
+					</div>
+				</div>
+				
+				<div class="row">
 					<div class="col-md-12">
-						<table id="datatable" class="table display compact">
+						<table class="table">
 							<thead>
 								<tr>
 									<th>ID</th>
@@ -127,7 +133,7 @@
 									<th>MEM</th>
 									<th>Uptime</th>
 									<th>Bitrate</th>
-									<th colspan="2">Action</th>
+									<th colspan="3" style="width: 100px;">Action</th>
 								</tr>
 							</thead>
 								
@@ -135,6 +141,12 @@
 								
 							</tbody>
 						</table>
+					</div>
+				</div>
+				
+				<div class="row">
+					<div class="col-md-12 text-right">
+						<a href='/settings.html'><button><i class='fa fa-plus' aria-hidden='true'></i></button></a>
 					</div>
 				</div>
 			</div>
@@ -169,37 +181,38 @@
 					$('#cpu').text(data.header.cpu);
 					
 					var channelsData = data.channels;
-					// console.log(channelsData);
+					console.log(channelsData);
 					var result = "";
 					for(var i=0; i<channelsData.length; i++) {
 						var row = channelsData[i];
 						var btn = (row.st == 0) ? "<i class='fa fa-play' aria-hidden='true'></i>" : "<i class='fa fa-stop' aria-hidden='true'></i>";
+						var btnCmd = (row.st == 0) ? "On" : "Off";
 						
 						result += "<tr id='data"+row.id+"' class='data' data-info='info"+row.id+"' style='background: #"+color[row.st]+"'>";
 						result += "<td>"+row.id+"</td>";
-						result += "<td><a href='#' class='info'>"+row.name+" ("+row.gr+")</a></td>";
-						result += "<td id='cpu"+ro7812
-						w.id+"'>"+row.cpu+"</td>";
+						result += "<td><a href='/settings.html?p0="+row.id+"' class='settings'>"+row.name+" ("+row.gr+")</a></td>";
+						result += "<td id='cpu"+row.id+"'>"+row.cpu+"</td>";
 						result += "<td id='mem"+row.id+"'>"+row.mem+"</td>";
 						result += "<td id='ut"+row.id+"'>"+row.ut+"</td>";
 						result += "<td id='br"+row.id+"'>"+row.br+"</td>";
-						result += "<td id='on"+row.id+"'><a href='?cmd=chOn&p0="+row.id+"' title='on'>"+btn+"</a></td>";
-						result += "<td><a href='#' title='del'><i class='fa fa-trash' aria-hidden='true'></i></a></td>";
+						result += "<td id='on"+row.id+"'><a class='startstop' href='?cmd=ch"+btnCmd+"&p0="+row.id+"' title='"+btnCmd+"'><button>"+btn+"</button></a></td>";
+						result += "<td><a class='del' href='#' title='del' onclick='return confirm(\"Are you sure you want to delete this channel?\");'><button><i class='fa fa-trash' aria-hidden='true'></i></button></a></td>";
+						result += "<td><a class='moreinfo' href='#' title='info'><button><i class='fa fa-info' aria-hidden='true'></i></button></a></td>";
 						result += "</tr>";
 						
 						result += "<tr class='inf' id='info"+row.id+"' style='background: #"+color[row.st]+"'>";
-						result += "<td colspan='8'>"+row.txt+"</td>";
+						result += "<td colspan='100'>"+row.txt+"</td>";
 						result += "</tr>";
 					}
 					
 					$('tbody.channelsData').html(result);
 				},
 				complete: function (data) {
-					setTimeout(doAjax, interval);
+					// setTimeout(doAjax, interval);
 				}
 			});
 			
-			var interval = 200;
+			var interval = 1000;
 			//$('#getdata').click(function() {
 			function doAjax() {
 				$.ajax({
@@ -217,12 +230,14 @@
 						$('#mem').text(data.header.mem);
 						$('#cpu').text(data.header.cpu);
 						
+						$('a.startstop').show();
+						
 						var channelsData = data.channels;
 						console.log(data.channels);
 						var result = "";
 						for(var i=0; i<channelsData.length; i++) {
 							var row = channelsData[i];
-							var btn = (row.st == 0) ? "<i class='fa fa-play' aria-hidden='true'></i>" : "<i class='fa fa-stop' aria-hidden='true'></i>";
+							var btn = (row.st == 0) ? "<button><i class='fa fa-play' aria-hidden='true'></i></button>" : "<button><i class='fa fa-stop' aria-hidden='true'></i></button>";
 							var btnCmd = (row.st == 0) ? "On" : "Off";
 							
 							$('#cpu'+row.id).text(row.cpu);
@@ -246,12 +261,13 @@
 			}
 			
 			$(document).ready(function(){
-				$('body').on('click', 'a.info', function(e) {
-					e.preventDefault();
+				$('body').on('click', 'a.startstop', function(e) {
+					$(this).hide();
 				});
 				
-				$('body').on('click', 'tr.data', function(e) {
-					var dr = $(this).attr('data-info');
+				$('body').on('click', 'a.moreinfo', function(e) {
+					// e.preventDefault();
+					var dr = $(this).parent().parent().attr('data-info');
 					$("#"+dr).toggle();
 				});
 			});

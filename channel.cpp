@@ -72,6 +72,15 @@ Channel::Channel(int _section, int _delay) :
     createStreams(delay);
 }
 
+void Channel::set(QString _name, QString _source, QString _sourceBack, QString _cmd, int _group)
+{
+    mName = _name;
+    mSource = _source;
+    mSourceBack = _sourceBack;
+    mCmd = _cmd;
+    mGroup = _group;
+}
+
 
 Channel::~Channel()
 {
@@ -128,7 +137,7 @@ void Channel::fromJSon(QJsonObject& json)
 
     mSource = json["src"].toString();
     mSourceBack = json["src_bk"].toString();
-    mCmd = json["cmd"].toString();
+    mCmd = json["args"].toString();
     mGroup = json["group"].toInt();
 
     bool isOn = json["on"].toBool();
@@ -144,21 +153,17 @@ QJsonObject Channel::toJSon(JsonMode mode)
     case JsonMode::Info:
     case JsonMode::Set: // On Settings Page (request param = chS)
         // send all info
-        json["cmd"] = mCmd;
+        json["args"] = mCmd;
         json["src"] = mSource;
         json["srcBk"] = mSourceBack;
+        json["gr"] = mGroup;
+
         if( mode != JsonMode::Info ) {
             break;
         }
 
     [[clang::fallthrough]];
     case JsonMode::Page: // On loading Page (request param = chP)
-        if( mGroup >= 0) {
-            json["gr"] = mGroup;
-        }else {
-            json["gr"] = "<none>";
-        }
-
         json["txt"] = mStream->inputInfo();
 
     [[clang::fallthrough]];

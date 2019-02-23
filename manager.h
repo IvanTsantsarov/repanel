@@ -16,6 +16,7 @@ class Group;
 
 class ProcessNetwork;
 class UpTime;
+class Channel;
 
 class Manager : public QObject
 {

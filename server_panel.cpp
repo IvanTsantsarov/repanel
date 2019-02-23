@@ -6,11 +6,15 @@
 #include "logger.h"
 
 #include "manager.h"
+#include "group.h"
 #include "channel.h"
 #include "channel_manager.h"
 
+#include "tools.h"
 #include "settings.h"
 #include "httpserver/httplistener.h"
+
+#define SITE_PATH "../repanel/res/site"
 
 ServerPanel::ServerPanel(QObject* parent)
     : QObject(parent)
@@ -36,7 +40,7 @@ void RequestHandlerPanel::service(HttpRequest &request, HttpResponse &response)
     bool isCmd = !request.getParameter("cmd").isEmpty();
     bool isPath = path.length() > 1;
 
-    if( !isCmd || isPath ){
+    if( !isCmd || isPath ) {
 
         if( path == "/") {
             path = "/index.html";
@@ -48,20 +52,69 @@ void RequestHandlerPanel::service(HttpRequest &request, HttpResponse &response)
     }
 
 
-    if(  isCmd ) {
+    if( isCmd ) {
         serviceRequest(request, response);
     }
 }
 
-bool RequestHandlerPanel::respFile(const QString &path, HttpResponse &response)
+bool RequestHandlerPanel::includeFile(QByteArray& text, const QString& srcPath , int &level)
 {
-    QFile file(QString("../repanel/res/site%1").arg(path));
+    int index = text.indexOf("<?");
+
+    if( level > 4 ) {
+        gLog.debug(1, QString("ERROR:Include nesting level %1 > 4 in %2").arg(level).arg(srcPath) );
+        return false;
+    }
+
+    level++;
+
+    while( index >= 0) {
+        int start = index + 2;
+        int end = text.indexOf("?>", start);
+
+        if( end < 0) {
+            gLog.debug(1, QString("ERROR:Include missing ?> ending sequence in %1").arg(srcPath) );
+            return false;
+        }
+        int len = end - start;
+        QByteArray name = text.mid(start, len);
+
+        if( name.length() > 100 ) {
+            gLog.debug(1, QString("ERROR:Included file name too long in %1").arg(srcPath));
+            return false;
+        }
+
+        QString path = QString(SITE_PATH "/%1").arg(QString::fromUtf8(name));
+        QFile file( path );
+        if( file.open(QIODevice::ReadOnly) ) {
+            QByteArray content = file.readAll();
+            includeFile(content, path, level);
+            text.replace(start - 2, len + 4, content);
+        }else {
+            gLog.debug(1, QString("ERROR:Opening included file: %1 in %2").arg(path).arg(srcPath));
+        }
+
+        index = text.indexOf("<?", start + len);
+    }
+
+    return true;
+}
+
+void RequestHandlerPanel::respWriteJson(HttpResponse &response, const QJsonObject &json)
+{
+    QByteArray ba = Tools::json2utf8(json);
+    response.setHeader("Content-Type", "application/json; charset=utf-8");
+    response.setHeader("Content-Length", ba.size());
+    response.write(ba);
+}
+
+bool RequestHandlerPanel::respFile(const QString &path, HttpResponse &response )
+{
+    QFile file(QString(SITE_PATH "%1").arg(path));
 
     if( !file.exists() ) {
         gLog.error(0, QString("Site:File from panel site not exists: %1").arg(path));
-
-        response.setStatus(200, "OK"); // todo error not found
-
+        response.setStatus(404, QString("%1").arg(path).toUtf8() ); // todo error not found
         return false;
     }
 
@@ -73,9 +126,11 @@ bool RequestHandlerPanel::respFile(const QString &path, HttpResponse &response)
     QFileInfo fi(file);
     const QString ext = fi.suffix();
     QString contentType;
+    bool checkInclude = false;
 
     if( !ext.compare("html", Qt::CaseInsensitive) ) {
         contentType = "text/html";
+        checkInclude = true;
     } else if( !ext.compare("js", Qt::CaseInsensitive) ) {
         contentType = "application/javascript";
     } else if( !ext.compare("css", Qt::CaseInsensitive) ) {
@@ -95,6 +150,12 @@ bool RequestHandlerPanel::respFile(const QString &path, HttpResponse &response)
     response.setHeader("Content-Type", contentType.toUtf8());
 
     QByteArray ba = file.readAll();
+
+    if( checkInclude ) {
+        int level = 0;
+        includeFile(ba, path, level);
+    }
+
     ba.append("\r\n");
     response.write(ba);
 
@@ -109,7 +170,9 @@ bool RequestHandlerPanel::serviceRequest(HttpRequest &request,
     const QString cmd = QString::fromUtf8(request.getParameter("cmd"));
     int i0 = request.getParameter("p0").toInt();
 
-    if( respChannels(cmd, response, i0 )) {
+    if( respHeader( cmd, response)) {
+        return true;
+    } else   if( respChannels(cmd, request, response, i0 )) {
         return true;
     } else if( respChannelsBtn(cmd, i0)) {
         response.setStatus(204, "Button executed");
@@ -121,36 +184,85 @@ bool RequestHandlerPanel::serviceRequest(HttpRequest &request,
 
 
 
-bool RequestHandlerPanel::respChannels(const QString& cmd, HttpResponse &response, int groupId)
+bool RequestHandlerPanel::respChannels(const QString& cmd, HttpRequest& request, HttpResponse &response, int id)
 {
-    QList<Channel*> list = mManager->cm()->channelsFromGroup(groupId);
 
     UnitId::JsonMode mode;
+
+    bool isSave = false;
 
     if( cmd == "chR") {
         mode = UnitId::JsonMode::Refresh;
     }else if( cmd == "chP") {
         mode =  UnitId::JsonMode::Page;
+    }else if( cmd == "chG") {
+        mode = UnitId::JsonMode::Set;
     }else if( cmd == "chS") {
-        mode = UnitId::JsonMode::Set;                
+        mode = UnitId::JsonMode::Set;
+        isSave = true;
     }else {
         return false;
     }
 
-    QJsonArray jarr;
-    foreach( Channel* ch, list) {
-        jarr.append(ch->toJSon(mode));
+    QJsonObject all;
+
+
+    if(UnitId::JsonMode::Set == mode) {
+        // Single channel
+        Channel* ch = mManager->cm()->channel(id);
+
+        if( ch ) {
+
+            if( isSave ) {
+                // channel set (save)
+
+                ch->set(request.getParameter("name"),
+                        QString::fromUtf8( request.getParameter("src") ),
+                        QString::fromUtf8( request.getParameter("srcBk") ),
+                        QString::fromUtf8( request.getParameter("args") ),
+                        request.getParameter("gr").toInt() );
+                mManager->cm()->save();
+
+                all["confirm"] = 1;
+                all["string"] = QString("Channel %1 (%2) saved!").arg(ch->name()).arg(ch->id());
+
+            } else {
+                // channel get
+
+                all["channel"] = ch->toJSon(mode);
+                all["valid"] = 1;
+
+                ChannelManager::GroupList list = mManager->cm()->groups();
+
+                QJsonArray jarr;
+                foreach( Group* gr, list) {
+                    jarr.append(gr->toJSon(mode));
+                }
+
+                all["groups"] = jarr;
+            }
+        } else {
+            all["valid"] = 0;
+        }
+
+    } else {
+        // multiple channels
+        QList<Channel*> list = mManager->cm()->channelsFromGroup(id);
+
+        QJsonArray jarr;
+        foreach( Channel* ch, list) {
+            jarr.append(ch->toJSon(mode));
+        }
+
+        all["channels"] = jarr;
     }
 
+    if( !isSave ) {
+        all["header"] = mManager->headerJSon();
+    }
+
+    respWriteJson(response, all);
     response.setStatus(200, "OK");
-    response.setHeader("Content-Type", "application/json");
-
-    QJsonObject all;
-    all["header"] = mManager->headerJSon();
-    all["channels"] = jarr;
-
-    QJsonDocument jdoc(all);
-    response.write( jdoc.toJson() );
 
     return true;
 }
@@ -161,14 +273,30 @@ bool RequestHandlerPanel::respChannelsBtn(const QString &cmd, int channelId)
     // 204 No Content
 
     if( cmd == "chOn") {
+//        gLog.debug(0, "======== PLAY ==========");
         mManager->channelEnable(channelId, true);
     }else if( cmd == "chOff") {
+//        gLog.debug(0, "======== STOP ==========");
         mManager->channelEnable(channelId, false);
     }else if( cmd == "chDel") {
         mManager->channelDelete(channelId);
     }else {
         return false;
     }
+
+    return true;
+}
+
+bool RequestHandlerPanel::respHeader(const QString &cmd, HttpResponse &response)
+{
+    if( "getH" != cmd ) {
+        return false;
+    }
+
+    QJsonObject json;
+    json["header"] = mManager->headerJSon();
+    respWriteJson(response, json );
+    response.setStatus(200, "OK");
 
     return true;
 }

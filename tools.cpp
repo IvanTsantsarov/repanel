@@ -79,11 +79,21 @@ QString Tools::readAllUtf8(const QString &fileName, bool* isOk )
 
 QString Tools::json2str(const QJsonObject &json, bool isCompact)
 {
+    return QString::fromUtf8(json2utf8(json, isCompact));
+}
+
+QString Tools::json2str(const QJsonArray &jarr, bool isCompact)
+{   
+    return QString::fromUtf8(json2utf8(jarr, isCompact));
+}
+
+QByteArray Tools::json2utf8(const QJsonObject &json, bool isCompact)
+{
     QJsonDocument doc(json);
     return doc.toJson(isCompact ? QJsonDocument::Compact : QJsonDocument::Indented);
 }
 
-QString Tools::json2str(const QJsonArray &jarr, bool isCompact)
+QByteArray Tools::json2utf8(const QJsonArray &jarr, bool isCompact)
 {
     QJsonDocument doc(jarr);
     return doc.toJson(isCompact ? QJsonDocument::Compact : QJsonDocument::Indented);
