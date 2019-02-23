@@ -79,6 +79,21 @@ void ChannelManager::init()
     }
 }
 
+int ChannelManager::newChannel(QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled)
+{
+    int id = 0;
+    QList<int> list = mChannels.keys();
+    foreach( int currentId, list) {
+        if( id < currentId ) {
+            id = currentId + 1;
+        }
+    }
+
+    Channel* ch = new Channel(id, _name, _source, _sourceBack, _cmd, _group, _isEnabled);
+    mChannels[id] = ch;
+    return id;
+}
+
 QList<Channel *> ChannelManager::channelsFromGroup(int groupId)
 {
     ChannelList list;
@@ -188,7 +203,11 @@ void ChannelManager::save()
 
     int i = 0;
     foreach(Channel* ch, mChannels ) {
-        ch->save(i++);
+        if( ch ) {
+            ch->save(i++);
+        } else {
+            gLog.error(0, "*** CHANEL IS ZERO ON SAVING!!!");
+        }
     }
 }
 

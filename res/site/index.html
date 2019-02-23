@@ -2,93 +2,17 @@
 
 <html lang="en">
 	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		
-		<link rel="stylesheet" href="/normalize.css" />
-		<script src="/jquery-1.12.4.min.js"></script>
-		
-		<link rel="stylesheet" href="/bootstrap-3.3.7/css/bootstrap.min.css" />
-		<script src="/bootstrap-3.3.7/js/bootstrap.min.js"></script>
-		<link rel="stylesheet" href="/bootstrap-text-align.css" />
-		
-		<link rel="stylesheet" href="/bootsnav/css/animate.css" />
-		<link rel="stylesheet" href="/bootsnav/css/bootsnav.css" />
-		<script src="/bootsnav/js/bootsnav.js"></script>
-			
-		<link href="https://fonts.googleapis.com/css?family=Roboto+Condensed:300,300i,400,400i,700,700i&amp;subset=cyrillic,cyrillic-ext,latin-ext" rel="stylesheet" />
-			
-		<link rel="stylesheet" href="/font-awesome-4.7.0/css/font-awesome.min.css" />
-			
-		<link rel="stylesheet" href="/styles.css" />
-		
+		<?inc-head.html?>
 		<title>CHANNELS</title>
 		
 	</head>
 	
 	<body>
 		
-		<section class="container-fluid header">
-			<div class="container">
-				<div class="row">
-					<div class="col-md-12">
-						
-					</div>
-				</div>
-			</div>
-		</section>
+		<?inc-header.html?>
 		
-		<nav class="navbar navbar-default navbar-sticky bootsnav">
-		
-			<div class="container">
-				<div class="navbar-header">
-					<button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar-menu">
-						<i class="fa fa-bars"></i>
-					</button>
-					<a class="navbar-brand" href="#brand">
-						<img src="/images/logo-black.png" class="logo" alt="" />
-					</a>
-				</div>
-					
-				<div class="collapse navbar-collapse" id="navbar-menu">
-					<ul class="nav navbar-nav navbar-left" data-in="fadeInDown" data-out="fadeOutUp">
-						<li><a href="/">Home</a></li>
-						<li><a href="/channels.html">Channels</a></li>
-						<li><a href="#">Groups</a></li>
-						<li class="dropdown">
-							<a href="#" class="dropdown-toggle" data-toggle="dropdown" >Sessions</a>
-							<ul class="dropdown-menu">
-								<li><a href="#">Custom Menu</a></li>
-								<li><a href="#">Custom Menu</a></li>
-								<li class="dropdown">
-									<a href="#" class="dropdown-toggle" data-toggle="dropdown" >Sub Menu</a>
-									<ul class="dropdown-menu">
-										<li><a href="#">Custom Menu</a></li>
-										<li><a href="#">Custom Menu</a></li>
-										<li class="dropdown">
-											<a href="#" class="dropdown-toggle" data-toggle="dropdown" >Sub Menu</a>
-											<ul class="dropdown-menu">
-												<li><a href="#">Custom Menu</a></li>
-												<li><a href="#">Custom Menu</a></li>
-												<li><a href="#">Custom Menu</a></li>
-												<li><a href="#">Custom Menu</a></li>
-											</ul>
-										</li>
-										<li><a href="#">Custom Menu</a></li>
-									</ul>
-								</li>
-								<li><a href="#">Custom Menu</a></li>
-								<li><a href="#">Custom Menu</a></li>
-								<li><a href="#">Custom Menu</a></li>
-								<li><a href="#">Custom Menu</a></li>
-							</ul>
-						</li>
-						<li><a href="#">Tools</a></li>
-						<li><a href="#">Export</a></li>
-					</ul>
-				</div>
-			</div>
-		</nav>
+		<?inc-nav.html?>
 		
 		<section class="container-fluid status">
 			<div class="container">
@@ -133,7 +57,7 @@
 									<th>MEM</th>
 									<th>Uptime</th>
 									<th>Bitrate</th>
-									<th colspan="3" style="width: 100px;">Action</th>
+									<th colspan="3">Action</th>
 								</tr>
 							</thead>
 								
@@ -152,15 +76,7 @@
 			</div>
 		</section>
 		
-		<section class="container-fluid footer">
-			<div class="container">
-				<div class="row">
-					<div class="col-md-12">
-						
-					</div>
-				</div>
-			</div>
-		</section>
+		<?inc-footer.html?>
 		
 		<script>
 			var color = ["FFF", "FFC", "CFC", "FF8", "CCF", "FCC"];
@@ -195,9 +111,9 @@
 						result += "<td id='mem"+row.id+"'>"+row.mem+"</td>";
 						result += "<td id='ut"+row.id+"'>"+row.ut+"</td>";
 						result += "<td id='br"+row.id+"'>"+row.br+"</td>";
-						result += "<td id='on"+row.id+"'><a class='startstop' href='?cmd=ch"+btnCmd+"&p0="+row.id+"' title='"+btnCmd+"'><button>"+btn+"</button></a></td>";
-						result += "<td><a class='del' href='#' title='del' onclick='return confirm(\"Are you sure you want to delete this channel?\");'><button><i class='fa fa-trash' aria-hidden='true'></i></button></a></td>";
-						result += "<td><a class='moreinfo' href='#' title='info'><button><i class='fa fa-info' aria-hidden='true'></i></button></a></td>";
+						result += "<td style='width: 30px' id='on"+row.id+"'><a class='startstop' href='?cmd=ch"+btnCmd+"&p0="+row.id+"' title='"+btnCmd+"'><button>"+btn+"</button></a></td>";
+						result += "<td style='width: 30px'><a class='moreinfo' href='#' title='info'><button><i class='fa fa-info' aria-hidden='true'></i></button></a></td>";
+						result += "<td style='width: 30px'><a class='del' href='?cmd=chDel&p0="+row.id+"' title='del' onclick='return confirm(\"Are you sure you want to delete this channel?\");'><button><i class='fa fa-trash' aria-hidden='true'></i></button></a></td>";
 						result += "</tr>";
 						
 						result += "<tr class='inf' id='info"+row.id+"' style='background: #"+color[row.st]+"'>";

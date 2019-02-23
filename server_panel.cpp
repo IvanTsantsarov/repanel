@@ -215,13 +215,18 @@ bool RequestHandlerPanel::respChannels(const QString& cmd, HttpRequest& request,
         if( ch ) {
 
             if( isSave ) {
-                // channel set (save)
+                // channel set/new (save)
+                QString name = decodeParam(request, "name");
+                QString src = decodeParam(request, "src");
+                QString srcBk = decodeParam(request, "srcBk");
+                QString cmd = decodeParam(request, "args");
+                int group = request.getParameter("gr").toInt();
 
-                ch->set(decodeParam(request, "name"),
-                        decodeParam(request, "src"),
-                        decodeParam(request, "srcBk"),
-                        decodeParam(request, "args"),
-                        request.getParameter("gr").toInt() );
+                if( id >= 0 ) {
+                    ch->set(name,  src, srcBk, cmd, group);
+                } else {
+                    mManager->cm()->newChannel(name, src, srcBk, cmd, group, true );
+                }
                 mManager->cm()->save();
 
                 all["confirm"] = 1;
