@@ -1,5 +1,6 @@
 #include <QFileInfo>
 #include <QJsonDocument>
+#include <QUrl>
 
 #include "pussy.h"
 #include "server_panel.h"
@@ -216,10 +217,10 @@ bool RequestHandlerPanel::respChannels(const QString& cmd, HttpRequest& request,
             if( isSave ) {
                 // channel set (save)
 
-                ch->set(request.getParameter("name"),
-                        QString::fromUtf8( request.getParameter("src") ),
-                        QString::fromUtf8( request.getParameter("srcBk") ),
-                        QString::fromUtf8( request.getParameter("args") ),
+                ch->set(decodeParam(request, "name"),
+                        decodeParam(request, "src"),
+                        decodeParam(request, "srcBk"),
+                        decodeParam(request, "args"),
                         request.getParameter("gr").toInt() );
                 mManager->cm()->save();
 
@@ -299,4 +300,10 @@ bool RequestHandlerPanel::respHeader(const QString &cmd, HttpResponse &response)
     response.setStatus(200, "OK");
 
     return true;
+}
+
+QString RequestHandlerPanel::decodeParam(HttpRequest &request, const QByteArray &name)
+{
+    QByteArray param = request.getParameter(name);
+    return QUrl::fromPercentEncoding(param);
 }
