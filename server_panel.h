@@ -16,6 +16,7 @@ class RequestHandlerPanel : public HttpRequestHandler
     bool includeFile(QByteArray &text, const QString& srcPath, int& level);
 
     void respWriteJson(HttpResponse& response, const QJsonObject& json);
+    void respWriteData(HttpResponse& response, const QByteArray& data);
 
     bool serviceRequest( HttpRequest& request, HttpResponse& response );
 
@@ -24,6 +25,7 @@ class RequestHandlerPanel : public HttpRequestHandler
     bool respChannelsBtn(const QString &cmd, int channelId);
     bool respHeader(const QString &cmd, HttpResponse &response );
     bool respClients(const QString& cmd,  HttpResponse &response, int id );
+
 
     QString decodeParam(HttpRequest &request, const QByteArray &name);
 

@@ -110,6 +110,13 @@ void RequestHandlerPanel::respWriteJson(HttpResponse &response, const QJsonObjec
     response.write(ba);
 }
 
+void RequestHandlerPanel::respWriteData(HttpResponse &response, const QByteArray &data)
+{
+    response.setHeader("Content-Type", "application/octet-stream");
+    response.setHeader("Content-Length", data.size());
+    response.write(data);
+}
+
 bool RequestHandlerPanel::respFile(const QString &path, HttpResponse &response )
 {
     QFile file(QString(SITE_PATH "%1").arg(path));
@@ -169,8 +176,11 @@ bool RequestHandlerPanel::respFile(const QString &path, HttpResponse &response )
 bool RequestHandlerPanel::serviceRequest(HttpRequest &request,
                                          HttpResponse &response)
 {
-    response.setHeader("Content-type", "application/json");
     response.setStatus(200, "OK");
+
+    // here crashes HTTP serverafter kick, because it's not a place to set content-type
+    // but without this
+    // response.setHeader("Content-Type", "application/json; charset=utf-8");
 
     const QString cmd = QString::fromUtf8(request.getParameter("cmd"));
     int i0 = request.getParameter("p0").toInt();
@@ -182,7 +192,6 @@ bool RequestHandlerPanel::serviceRequest(HttpRequest &request,
     } else if( respChannelsBtn(cmd, i0)) {
         return true;
     } else if( respClients(cmd, response, i0)) {
-        response.setStatus(200, "OK");
         return true;
     }
 
@@ -199,6 +208,7 @@ bool RequestHandlerPanel::respChannels(const QString& cmd, HttpRequest& request,
 
     bool isSave = false;
 
+
     if( cmd == "chR") {
         mode = UnitId::JsonMode::Refresh;
     }else if( cmd == "chP") {
@@ -208,6 +218,12 @@ bool RequestHandlerPanel::respChannels(const QString& cmd, HttpRequest& request,
     }else if( cmd == "chS") {
         mode = UnitId::JsonMode::Set;
         isSave = true;
+    }else if( cmd == "chExp") {
+        respWriteData( response, mManager->cm()->exportM3u(id).toUtf8() );
+        return true;
+    }else if( cmd == "chImp") {
+        // request.getUploadedFile()
+        return true;
     }else {
         return false;
     }
@@ -298,6 +314,7 @@ bool RequestHandlerPanel::respChannelsBtn(const QString &cmd, int channelId)
     }else {
         return false;
     }
+
 
     return true;
 }

@@ -30,11 +30,6 @@
 						<b>CPU:</b> <span id="cpu">-</span>
 					</div>
 				</div>
-				<!--<div class="row text-center">
-					<div class="col-md-12">
-						<button id="getdata">GET DATA</button>
-					</div>
-				</div>-->
 			</div>
 		</section>
 		
@@ -79,6 +74,24 @@
 		<?inc-footer.html?>
 		
 		<script>
+			var getUrlParameter = function getUrlParameter(sParam) {
+				var sPageURL = window.location.search.substring(1),
+					sURLVariables = sPageURL.split('&'),
+					sParameterName,
+					i;
+			
+				for (i = 0; i < sURLVariables.length; i++) {
+					sParameterName = sURLVariables[i].split('=');
+			
+					if (sParameterName[0] === sParam) {
+						return sParameterName[1] === undefined ? true : decodeURIComponent(sParameterName[1]);
+					}
+				}
+			};
+			
+			var p0 = getUrlParameter('p0');
+			if (p0) { }	else { p0 = -1; }
+			
 			var color = ["FFF", "FFC", "CFC", "FF8", "CCF", "FCC"];
 						
 			$.ajax({
@@ -86,7 +99,7 @@
 				url: '/',
 				data: {
 					'cmd': 'chP',
-					'p0': '-1'
+					'p0': p0
 				},
 				dataType: 'json',
 				success: function(data) {
@@ -111,9 +124,9 @@
 						result += "<td id='mem"+row.id+"'>"+row.mem+"</td>";
 						result += "<td id='ut"+row.id+"'>"+row.ut+"</td>";
 						result += "<td id='br"+row.id+"'>"+row.br+"</td>";
-						result += "<td style='width: 30px' id='on"+row.id+"'><a class='startstop' href='?cmd=ch"+btnCmd+"&p0="+row.id+"' title='"+btnCmd+"'><button>"+btn+"</button></a></td>";
 						result += "<td style='width: 30px'><a class='moreinfo' href='#' title='info'><button><i class='fa fa-info' aria-hidden='true'></i></button></a></td>";
-						result += "<td style='width: 30px'><a class='del' href='?cmd=chDel&p0="+row.id+"' title='del' onclick='return confirm(\"Are you sure you want to delete this channel?\");'><button><i class='fa fa-trash' aria-hidden='true'></i></button></a></td>";
+						result += "<td style='width: 30px' id='on"+row.id+"'><a class='startstop' href='md=ch"+btnCmd+"&p0="+row.id+"' title='"+btnCmd+"'><button>"+btn+"</button></a></td>";
+						result += "<td style='width: 30px'><a class='del' href='cmd=chDel&p0="+row.id+"' title='del' onclick='return confirm(\"Are you sure you want to delete this channel?\");'><button><i class='fa fa-trash' aria-hidden='true'></i></button></a></td>";
 						result += "</tr>";
 						
 						result += "<tr class='inf' id='info"+row.id+"' style='background: #"+color[row.st]+"'>";
@@ -136,7 +149,7 @@
 					url: '/',
 					data: {
 						'cmd': 'chR',
-						'p0': '-1'
+						'p0': p0
 					},
 					dataType: 'json',
 					success: function(data) {
@@ -161,7 +174,7 @@
 							$('#ut'+row.id).text(row.ut);
 							$('#br'+row.id).text(row.br);
 							$('#on'+row.id+' a').html(btn);
-							$('#on'+row.id+' a').attr('href', '?cmd=ch'+btnCmd+'&p0='+row.id);
+							$('#on'+row.id+' a').attr('href', 'cmd=ch'+btnCmd+'&p0='+row.id);
 							$('#on'+row.id+' a').attr('title', btnCmd);
 							
 							$('#data'+row.id).css("background-color", "#"+color[row.st]);
@@ -178,10 +191,27 @@
 			
 			$(document).ready(function(){
 				$('body').on('click', 'a.startstop', function(e) {
+					// console.log(JSON.parse('{"' + $(this).attr('href').replace(/&/g, '","').replace(/=/g,'":"') + '"}', function(key, value) { return key===""?value:decodeURIComponent(value) }));
+					e.preventDefault();
+					$.ajax({
+						type: 'POST',
+						url: '/',
+						data: JSON.parse('{"' + $(this).attr('href').replace(/&/g, '","').replace(/=/g,'":"') + '"}', function(key, value) { return key===""?value:decodeURIComponent(value) }),
+						dataType: 'json'
+					});
+					
 					$(this).hide();
 				});
 				
 				$('body').on('click', 'a.del', function(e) {
+					e.preventDefault();
+					$.ajax({
+						type: 'POST',
+						url: '/',
+						data: JSON.parse('{"' + $(this).attr('href').replace(/&/g, '","').replace(/=/g,'":"') + '"}', function(key, value) { return key===""?value:decodeURIComponent(value) }),
+						dataType: 'json'
+					});
+					
 					$(this).parent().parent().hide();
 				});
 				

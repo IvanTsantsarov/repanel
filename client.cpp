@@ -33,11 +33,13 @@ void Client::sendSocket(const QByteArray &data)
     int dataSize  = data.size();
     int maxSize = mSocket->socketOption(QAbstractSocket::SendBufferSizeSocketOption).toInt();
 
+    /*
     if( dataSize > maxSize  ) {
         gLog.error(0, QString("Client::sendSocket(): Streaming data buffer (%1) bigger then SO_SNDBUF (%2). Skipping send...").arg(dataSize).arg(maxSize) );
         mMutex.unlock();
         return;
     }
+    */
 
     // send data
     qint64 byteWritten = mSocket->write(data);

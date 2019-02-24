@@ -74,9 +74,9 @@ void ChannelManager::init()
 
     // Assign all channels to groups
     foreach( Channel* ch, mChannels) {
-        Group* gr = mGroups[ch->group()];
+        Group* gr = mGroups.value(ch->group());
         if( gr ) {
-            gr->add(ch->group());
+            gr->add(ch->id());
         } else {
             gLog.error(0, QString("Invalid group id (%1) for channel %2").arg(ch->group()).arg(ch->id()) );
         }
@@ -101,10 +101,12 @@ Channel* ChannelManager::newChannel(QString _name, QString _source, QString _sou
 
 QList<Channel *> ChannelManager::channelsFromGroup(int groupId)
 {
+    mMutex.lock();
+
     ChannelList list;
 
     if( groupId < 0 ) {
-        return Tools::mapIntPtr2listPtr<Channel>(mChannels, true);
+        list = Tools::mapIntPtr2listPtr<Channel>(mChannels, true);
     }else {
         // List from specified group
         Group* gr = group(groupId);
@@ -119,6 +121,8 @@ QList<Channel *> ChannelManager::channelsFromGroup(int groupId)
         }
     }
 
+    // WARNING! must be a safer way to return list, because other tread can overwrite it
+    mMutex.unlock();
     return list;
 }
 
@@ -287,19 +291,17 @@ bool ChannelManager::importM3u(const QString &path)
     return true;
 }
 
-QString ChannelManager::exportM3u()
+QString ChannelManager::exportM3u(int groupId)
 {
     QString result;
     QTextStream ts(&result);
 
     ts << "#EXTM3U";
 
-    int count = gChannelsConfig.Int("count");
-
-    for( int i = 0; i < count; i ++ ) {
-        gChannelsConfig.setSection(STR(i));
-        ts << "\n#EXTINF:" << gChannelsConfig.Int("id") << "," << gChannelsConfig.String("name") << "\n";
-        ts << gChannelsConfig.String("src");
+    ChannelList list = channelsFromGroup(groupId);
+    foreach( Channel* ch, list ) {
+        ts << "\n#EXTINF:" << ch->id() << "," << ch->name() << "\n";
+        ts << ch->source();
     }
 
     return result;
