@@ -163,6 +163,7 @@ QJsonObject Channel::toJSon(JsonMode mode)
         json["txt"] = mStream->inputInfo();
         if( mode == JsonMode::Info ) {
             json["gr"] = mGroup;
+            json["enabled"] = mIsEnabled;
         }
 
     [[clang::fallthrough]];
