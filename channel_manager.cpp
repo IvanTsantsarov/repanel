@@ -25,7 +25,7 @@ void ChannelManager::init()
         if( multiply <= 0 ) multiply = 1;
 
         for( int j = 0; j < multiply; j ++ ) {
-            Channel* ch = new Channel(i, delay);
+            Channel* ch = new Channel(this, i, delay);
 
             int id = -1;
             if( !j ) {
@@ -94,7 +94,7 @@ Channel* ChannelManager::newChannel(QString _name, QString _source, QString _sou
         }
     }
 
-    Channel* ch = new Channel(id, _name, _source, _sourceBack, _cmd, _group, _isEnabled);
+    Channel* ch = new Channel(this, id, _name, _source, _sourceBack, _cmd, _group, _isEnabled);
     mChannels[id] = ch;
     return ch;
 }

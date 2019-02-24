@@ -10,6 +10,7 @@
 
 class ProcessStream;
 class Client;
+class ChannelManager;
 
 class Channel : public UnitId
 {
@@ -48,9 +49,11 @@ public:
     };
 private:
     Status mStatus = Status::NotRunning;
+    ChannelManager* mManager = nullptr;
+
 public:
-    Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled);
-    Channel(int _section, int _delay);
+    Channel(ChannelManager* _manager, int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled);
+    Channel(ChannelManager* _manager, int _section, int _delay);
     void set(QString _name, QString _source, QString _sourceBack, QString _cmd, int _group);
 
 

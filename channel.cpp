@@ -2,10 +2,12 @@
 #include "tools.h"
 #include "logger.h"
 #include "macros.h"
+#include "group.h"
 #include "channel.h"
 #include "settings.h"
 #include "process_stream.h"
 #include "client.h"
+#include "channel_manager.h"
 
 void Channel::createStreams(int delay)
 {
@@ -38,8 +40,9 @@ QString Channel::makeStreamCommand(bool isBackStream)
     return QString("ffmpeg %1").arg(cmd);
 }
 
-Channel::Channel(int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled) :
-    UnitId( _id, _name, &gChannelsConfig )
+Channel::Channel(ChannelManager *_manager, int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled) :
+    UnitId( _id, _name, &gChannelsConfig ),
+    mManager( _manager)
 {
     mSource = _source;
     mSourceBack = _sourceBack;
@@ -58,8 +61,9 @@ Channel::Channel(int _id, QString _name, QString _source, QString _sourceBack, Q
     gLog.info(0, QString(" * New channel with id=%1 added and saved as last sections in %2").arg(_id).arg(CHANNELS_CONFIG_NAME) );
 }
 
-Channel::Channel(int _section, int _delay) :
-    UnitId(_section, &gChannelsConfig)
+Channel::Channel(ChannelManager *_manager, int _section, int _delay) :
+    UnitId(_section, &gChannelsConfig),
+    mManager( _manager)
 {
     mIsEnabled = gChannelsConfig.Bool("enabled");
 
@@ -150,8 +154,10 @@ QJsonObject Channel::toJSon(JsonMode mode)
     QJsonObject json = UnitId::toJSon(mode);
 
     switch(mode) {
-    case JsonMode::Page: // On loading Page (request param = chP)
-        json["gr"] = mGroup;
+    case JsonMode::Page: { // On loading Page (request param = chP)
+        Group* gr = mManager->group(mGroup);
+        json["gr"] = gr ? gr->name() : "";
+    }
         [[clang::fallthrough]];
     case JsonMode::Info:
         json["txt"] = mStream->inputInfo();

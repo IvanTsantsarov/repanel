@@ -12,6 +12,7 @@
 #include "client.h"
 #include "channel_manager.h"
 
+#include "macros.h"
 #include "tools.h"
 #include "settings.h"
 #include "httpserver/httplistener.h"
@@ -48,7 +49,7 @@ void RequestHandlerPanel::service(HttpRequest &request, HttpResponse &response)
             path = "/index.html";
         }
 
-        if( !respFile(path, response)){
+        if( !respFile(path, request, response)){
             return;
         }
     }
@@ -117,9 +118,22 @@ void RequestHandlerPanel::respWriteData(HttpResponse &response, const QByteArray
     response.write(data);
 }
 
-bool RequestHandlerPanel::respFile(const QString &path, HttpResponse &response )
+bool RequestHandlerPanel::respFile(const QString &path, HttpRequest &request, HttpResponse &response )
 {
     QFile file(QString(SITE_PATH "%1").arg(path));
+
+    if( !request.getParameter("chExp").isEmpty() ) {
+        int id = request.getParameter("chExp").toInt();
+        response.setHeader("Content-Disposition", "attachment; filename='channels.m3u'" );
+        response.setHeader("Content-Type", "application/force-download");
+        response.setHeader("Content-Transfer-Encoding", "binary");
+        response.setHeader("Accept-Ranges", "bytes" );
+        response.setHeader("Cache-Control", "public");
+        response.setHeader("Pragma", "public");
+        response.write( mManager->cm()->exportM3u(id).toUtf8() );
+        response.setStatus(200, "OK");
+        return true;
+    }
 
     if( !file.exists() ) {
         gLog.error(0, QString("Site:File from panel site not exists: %1").arg(path));
@@ -219,7 +233,9 @@ bool RequestHandlerPanel::respChannels(const QString& cmd, HttpRequest& request,
         mode = UnitId::JsonMode::Set;
         isSave = true;
     }else if( cmd == "chExp") {
+        // not working now - export is from files
         respWriteData( response, mManager->cm()->exportM3u(id).toUtf8() );
+        response.setStatus(200, "OK");
         return true;
     }else if( cmd == "chImp") {
         // request.getUploadedFile()
@@ -286,6 +302,11 @@ bool RequestHandlerPanel::respChannels(const QString& cmd, HttpRequest& request,
         }
 
         all["channels"] = jarr;
+        all["grId"] = id;
+
+        Group* gr = mManager->cm()->group(id);
+        QString grName = STR2( "%1 (%2)", (gr ? gr->name() : "<All groups>"), jarr.count() );
+        all["grName"] = grName;
     }
 
     if( !isSave ) {

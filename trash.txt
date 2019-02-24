@@ -363,3 +363,18 @@ ast<int>(4 * Tools::rnd(0, 1));
         } else {
             json["br"] = QString( "%1").arg(mStream->outputBitrate(), 0, 'f', 1);
         }
+
+
+if( path == "channels.m3u") {
+    respWriteData( response, mManager->cm()->exportM3u(id).toUtf8() );
+    response.setStatus(200, "OK");
+    return true;
+}
+
+
+response.setHeader("Content-Disposition", "attachment; filename='channels.m3u'" );
+response.setHeader("Content-Type", "application/force-download");
+response.setHeader("Content-Transfer-Encoding", "binary");
+response.setHeader("Accept-Ranges", "bytes" );
+response.setHeader("Cache-Control", "public");
+response.setHeader("Pragma", "public");

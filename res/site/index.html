@@ -36,10 +36,15 @@
 		<section class="container-fluid content">
 			<div class="container">
 				<div class="row">
-					<div class="col-md-12 text-right">
-						<a href='/settings.html'><button><i class='fa fa-plus' aria-hidden='true'></i></button></a>
+					<div class="col-md-8">
+						<h2>Channels list group: <span id="group-in-title"></span></h2>
+					</div>
+					<div class="col-md-4 text-right">
+						<a class="export" href='/' title="export"><button><i class='fa fa-download' aria-hidden='true'></i></button></a>
+						<a href='/settings.html' title="add"><button><i class='fa fa-plus' aria-hidden='true'></i></button></a>
 					</div>
 				</div>
+				<br />
 				
 				<div class="row">
 					<div class="col-md-12">
@@ -47,7 +52,7 @@
 							<thead>
 								<tr>
 									<th>ID</th>
-									<th>Name (Groupname)</th>
+									<th id="th-name">Name (Groupname)</th>
 									<th>CPU</th>
 									<th>MEM</th>
 									<th>Uptime</th>
@@ -65,7 +70,8 @@
 				
 				<div class="row">
 					<div class="col-md-12 text-right">
-						<a href='/settings.html'><button><i class='fa fa-plus' aria-hidden='true'></i></button></a>
+						<a class="export" href='/' title="export"><button><i class='fa fa-download' aria-hidden='true'></i></button></a>
+						<a href='/settings.html' title="add"><button><i class='fa fa-plus' aria-hidden='true'></i></button></a>
 					</div>
 				</div>
 			</div>
@@ -92,6 +98,8 @@
 			var p0 = getUrlParameter('p0');
 			if (p0) { }	else { p0 = -1; }
 			
+			var groupId = -1;
+			
 			var color = ["FFF", "FFC", "CFC", "FF8", "CCF", "FCC"];
 						
 			$.ajax({
@@ -109,8 +117,17 @@
 					$('#mem').text(data.header.mem);
 					$('#cpu').text(data.header.cpu);
 					
+					$('#group-in-title').text(data.grName);
+					
+					groupId = data.grId;
+					if (data.grId < 0) {
+						$('#th-name').text("Name");
+					}
+					
+					$('a.export').attr("href", "?chExp="+groupId);
+					
 					var channelsData = data.channels;
-					console.log(channelsData);
+					console.log(data);
 					var result = "";
 					for(var i=0; i<channelsData.length; i++) {
 						var row = channelsData[i];
@@ -119,7 +136,13 @@
 						
 						result += "<tr id='data"+row.id+"' class='data' data-info='info"+row.id+"' style='background: #"+color[row.st]+"'>";
 						result += "<td>"+row.id+"</td>";
-						result += "<td><a href='/settings.html?p0="+row.id+"' class='settings'>"+row.name+" ("+row.gr+")</a></td>";
+						
+						result += "<td><a href='/settings.html?p0="+row.id+"' class='settings'>"+row.name;
+						if (data.grId < 0) {
+							result += " ("+row.gr+")";
+						}
+						result += "</a></td>";
+						
 						result += "<td id='cpu"+row.id+"'>"+row.cpu+"</td>";
 						result += "<td id='mem"+row.id+"'>"+row.mem+"</td>";
 						result += "<td id='ut"+row.id+"'>"+row.ut+"</td>";
@@ -142,7 +165,6 @@
 			});
 			
 			var interval = 1000;
-			//$('#getdata').click(function() {
 			function doAjax() {
 				$.ajax({
 					type: 'POST',
@@ -186,7 +208,6 @@
 						setTimeout(doAjax, interval);
 					}
 				});
-			//});
 			}
 			
 			$(document).ready(function(){
@@ -220,6 +241,19 @@
 					var dr = $(this).parent().parent().attr('data-info');
 					$("#"+dr).toggle();
 				});
+				
+				//$('#export').click(function(e) {
+				//	e.preventDefault();
+				//	$.ajax({
+				//		type: 'POST',
+				//		url: '/',
+				//		data: {
+				//			'cmd': 'chExp',
+				//			'p0': groupId
+				//		},
+				//		dataType: 'json'
+				//	});
+				//});
 			});
 		</script>
 		

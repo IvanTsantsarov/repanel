@@ -20,7 +20,7 @@ class RequestHandlerPanel : public HttpRequestHandler
 
     bool serviceRequest( HttpRequest& request, HttpResponse& response );
 
-    bool respFile(const QString &path, HttpResponse &response);
+    bool respFile(const QString &path, HttpRequest &request, HttpResponse &response);
     bool respChannels(const QString &cmd, HttpRequest &request, HttpResponse &response, int id);
     bool respChannelsBtn(const QString &cmd, int channelId);
     bool respHeader(const QString &cmd, HttpResponse &response );
