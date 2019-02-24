@@ -356,6 +356,8 @@ void Manager::onUpdate()
     ba.replace('\n', '\0');
     onCommand( QString::fromUtf8( ba ) );
 
+    mChannelManager->update();
+
     gLog.setHeader(header(true));
 }
 

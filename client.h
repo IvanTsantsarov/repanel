@@ -1,9 +1,10 @@
 #ifndef CLIENT_H
 #define CLIENT_H
 
+#include <QTimer>
+#include <QObject>
 #include <QJsonObject>
 #include <QString>
-#include <QTimer>
 #include <QMutex>
 
 class QTcpSocket;
@@ -28,6 +29,8 @@ class Client : public QObject
 
     bool mIsBuffered = false;
 
+    bool mIsKick = false;
+
     QMutex mMutex;
 
 public:
@@ -42,7 +45,11 @@ public:
     QJsonObject toJSon(bool isRealtime = false);
     QString info();
 
+    void kick(){ mIsKick = true; }
+    bool isKick(){ return mIsKick; }
+
     static int globalId();
+
     static void setGlobalId(int globalId);
 
     void forceDisconnect();

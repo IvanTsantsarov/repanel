@@ -1,4 +1,5 @@
 #include <QTcpSocket>
+#include <QTimer>
 
 #include "tools.h"
 #include "client.h"

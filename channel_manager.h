@@ -1,9 +1,12 @@
 #ifndef CHANNEL_MANAGER_H
 #define CHANNEL_MANAGER_H
 
+#include <QObject>
 #include <QMap>
 #include <QMutex>
 #include <QJsonArray>
+#include <QTimer>
+
 
 class QTcpSocket;
 
@@ -11,8 +14,9 @@ class Channel;
 class Group;
 class Client;
 
-class ChannelManager
+class ChannelManager : public QObject
 {
+    Q_OBJECT
     typedef  QMap<int, Channel*> ChannelsMap;
     ChannelsMap mChannels;
 
@@ -63,6 +67,8 @@ public:
     QString exportM3u(); // outputs
 
     bool channelDelete(int id);
+
+    void update();
 };
 
 

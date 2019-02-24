@@ -169,6 +169,9 @@ bool RequestHandlerPanel::respFile(const QString &path, HttpResponse &response )
 bool RequestHandlerPanel::serviceRequest(HttpRequest &request,
                                          HttpResponse &response)
 {
+    response.setHeader("Content-type", "application/json");
+    response.setStatus(200, "OK");
+
     const QString cmd = QString::fromUtf8(request.getParameter("cmd"));
     int i0 = request.getParameter("p0").toInt();
 
@@ -179,6 +182,7 @@ bool RequestHandlerPanel::serviceRequest(HttpRequest &request,
     } else if( respChannelsBtn(cmd, i0)) {
         return true;
     } else if( respClients(cmd, response, i0)) {
+        response.setStatus(200, "OK");
         return true;
     }
 

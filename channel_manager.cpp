@@ -192,9 +192,10 @@ bool ChannelManager::kickClient(int id)
         return false;
     }
 
-    cl->forceDisconnect();
+    cl->kick();
     return true;
 }
+
 
 void ChannelManager::save()
 {
@@ -320,3 +321,14 @@ bool ChannelManager::channelDelete(int id)
 
     return true;
 }
+
+void ChannelManager::update()
+{
+    foreach( Client* cl, mClients) {
+        Q_ASSERT(cl);
+        if( cl->isKick() ) /// TODO - must not be nullptr!!
+            cl->forceDisconnect();
+    }
+}
+
+
