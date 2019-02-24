@@ -94,6 +94,12 @@ QString Settings::String(const QString &name)
     return mSettings->value(name).toString();
 }
 
+QByteArray Settings::Bytes(const QString &name)
+{
+    mIsOk = true;
+    return mSettings->value(name).toByteArray();
+}
+
 bool Settings::Bool(const QString &name)
 {
     bool value = mSettings->value(name).toBool();

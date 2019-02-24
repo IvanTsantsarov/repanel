@@ -30,6 +30,7 @@ public:
     int Int( const QString& name );
     unsigned int UInt( const QString& name );
     QString String( const QString& name );
+    QByteArray Bytes( const QString& name );
     bool Bool(const QString& name );
 
     bool exists(const QString& str);
