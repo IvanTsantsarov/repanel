@@ -124,7 +124,7 @@ bool RequestHandlerPanel::respFile(const QString &path, HttpRequest &request, Ht
 
     if( !request.getParameter("chExp").isEmpty() ) {
         int id = request.getParameter("chExp").toInt();
-        response.setHeader("Content-Disposition", "attachment; filename='channels.m3u'" );
+        response.setHeader("Content-Disposition", "attachment; filename=channels.m3u" );
         response.setHeader("Content-Type", "application/force-download");
         response.setHeader("Content-Transfer-Encoding", "binary");
         response.setHeader("Accept-Ranges", "bytes" );
