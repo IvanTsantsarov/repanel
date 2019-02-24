@@ -129,9 +129,6 @@ public:
     void cuLoad();
     void cuRegion(int top, int bottom);
 
-
-
-
 public:
 
 	Logger();
@@ -179,9 +176,10 @@ private slots:
 };
 
 
-
-
-
 extern Logger gLog;
+
+#define DBG1(__msg__, __arg1__) gLog.debug(0, QString(__msg__ " %2:%3").arg(__arg1__).arg(__FILE__).arg(__LINE__) )
+#define DBG2(__msg__, __arg1__, __arg2__) gLog.debug(0, QString(__msg__ " %3:%4").arg(__arg1__).arg(__arg2__).arg(__FILE__).arg(__LINE__) )
+
 
 #endif // LOGGER_H

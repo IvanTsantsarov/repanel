@@ -8,10 +8,6 @@ Settings gChannelsConfig;
 Settings gGroupsConfig;
 Settings gStreamConfig;
 
-QString Settings::path(const QString &name)
-{
-    return QString("%1/%2").arg(mSection).arg(name);
-}
 
 Settings::Settings()
 {
@@ -62,21 +58,32 @@ void Settings::clear()
     resetSection();
 }
 
+void Settings::setSection(const QString &section)
+{
+    mSettings->endGroup();
+    mSettings->beginGroup(section);
+}
+
+void Settings::resetSection()
+{
+    mSettings->endGroup();
+}
+
 int Settings::Int(const QString &name)
 {
-    int value = mSettings->value(path(name)).toInt(&mIsOk);
+    int value = mSettings->value(name).toInt(&mIsOk);
 
     if( !mIsOk) {
-        gLog.warning(2, QString("Settings: %1, get int value: %2/%3").arg(name).arg(mSection).arg(name));
+        gLog.warning(2, QString("Settings: %1, get int value: %2/%3").arg(name).arg(mSettings->group()).arg(name));
     }
     return value;
 }
 
 unsigned int Settings::UInt(const QString &name)
 {
-    unsigned int value = mSettings->value(path(name)).toUInt(&mIsOk);
+    unsigned int value = mSettings->value(name).toUInt(&mIsOk);
     if( !mIsOk) {
-        gLog.warning(2, QString("Settings: %1, get int value: %2/%3").arg(name).arg(mSection).arg(name));
+        gLog.warning(2, QString("Settings: %1, get int value: %2/%3").arg(name).arg(mSettings->group()).arg(name));
     }
     return value;
 }
@@ -84,18 +91,23 @@ unsigned int Settings::UInt(const QString &name)
 QString Settings::String(const QString &name)
 {
     mIsOk = true;
-    return mSettings->value(path(name)).toString();
+    return mSettings->value(name).toString();
 }
 
 bool Settings::Bool(const QString &name)
 {
-    bool value = mSettings->value(path(name)).toBool();
+    bool value = mSettings->value(name).toBool();
     return value;
+}
+
+bool Settings::exists(const QString &str)
+{
+    return mSettings->value(str).isValid();
 }
 
 void Settings::set(const QString &name, const QVariant &value)
 {
-    mSettings->setValue(path(name), value);
+    mSettings->setValue(name, value);
 }
 
 QString Settings::toString()
@@ -103,4 +115,9 @@ QString Settings::toString()
     QFile file(mName);
     file.open(QIODevice::ReadOnly);
     return QString::fromUtf8( file.readAll() );
+}
+
+QString Settings::name()
+{
+    return mName;
 }

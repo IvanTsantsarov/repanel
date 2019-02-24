@@ -93,7 +93,7 @@ void SocketReader::onDisconnect()
     disconnect(mSocket, SIGNAL(disconnected()), this, SLOT(onDisconnect()));
 
     gLog.info(1, QString("Disconnected from channel %1").arg(mClient->channelId()) );
-    mChannelManager->removeClient(mClient->id());
+    mClient->kick();
 
     deleteLater();
 }

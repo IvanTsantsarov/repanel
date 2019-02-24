@@ -18,7 +18,7 @@ UnitId::UnitId(int _section, Settings *_settings)
     Q_ASSERT(_settings);
 
     mSettings = _settings;
-    mSettings->setSection(QSTR(_section));
+    mSettings->setSection(STR(_section));
 
     mId = mSettings->Int("id");
     mName = mSettings->String("name");
@@ -30,7 +30,7 @@ UnitId::UnitId(int _section, Settings *_settings)
 
 void UnitId::save(int _section)
 {
-    mSettings->setSection(QSTR(_section));
+    mSettings->setSection(STR(_section));
     mSettings->set("id", mId );
     mSettings->set("name", mName);
 }

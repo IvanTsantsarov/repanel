@@ -28,17 +28,19 @@ class ChannelManager : public QObject
 
     QMutex mMutex;
 
+    void removeClient(Client *cl);
+
 public:
     void init();
 
-    Channel* channel(int id){ return mChannels[id]; }
-    Group* group(int id){ return mGroups[id]; }
-    Client* client(int id){ return mClients[id];}
+    Channel* channel(int id){ return mChannels.value(id); }
+    Group* group(int id){ return mGroups.value(id); }
+    Client* client(int id){ return mClients.value(id); }
 
     Channel *newChannel(QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled);
 
     Client* addClient(int channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket);
-    bool removeClient(int id);
+
     bool kickClient(int id);
 
     int channelsCount(){ return mChannels.count(); }

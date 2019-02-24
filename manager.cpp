@@ -301,14 +301,8 @@ void Manager::onCommand(QString str)
     } else if( cmd == "kick" ) {
         if( argCount < 1 ) {
             gLog.answer("Error:Kick is missing client ID.");
-        }else {
-            Client* cl = mChannelManager->client(int1);
-            if( !cl ) {
-                gLog.answer( QString("Error:Kick client with ID=%1 not found.").arg(int1) );
-            }else {
-                // do not call removeClient()!! It will lock
-                mChannelManager->kickClient(int1);
-            }
+        }else if( !mChannelManager->kickClient(int1) ) {
+            gLog.answer( QString("Error:Kick client with ID=%1 not found.").arg(int1) );
         }
     } else if( cmd == "net" ) {
         gLog.answer( mProcessNetwork->string() );

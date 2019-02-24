@@ -14,12 +14,12 @@ void ChannelManager::init()
 
     // Load channels
     int channelsCount = gChannelsConfig.Int("count");
-    gLog.info(0, QString("Loading %1 channe lentries...").arg(channelsCount) );
+    gLog.info(0, STR2( "Loading %1 channels from %2", channelsCount, gChannelsConfig.name()) );
     int lastMultiplied = channelsCount + 1;
     for( int i = 0; i < channelsCount; i ++) {
 
         // multiply channels
-        gChannelsConfig.setSection(QSTR(i));
+        gChannelsConfig.setSection(STR(i));
 
         int multiply = gChannelsConfig.Int("multiply");
         if( multiply <= 0 ) multiply = 1;
@@ -58,11 +58,16 @@ void ChannelManager::init()
 
     // Load groups
     int groupsCount = gGroupsConfig.Int("count");
-    gLog.info(0, QString("Loading %1 groups...").arg(groupsCount) );
+    gLog.info(0, QString("Loading %1 groups from %2").arg(groupsCount).arg(gGroupsConfig.name()) );
     for( int i = 0; i < groupsCount; i ++) {
         Group* group = new Group(i);
-        // WARNING!!! IF TWO GROUPS WITH SAME SECTION EXISTS IT CRASHES!!!
-        /// TODO!!!
+
+        if( mGroups.contains( group->id() ) ){
+            gLog.error(0, STR3("Group with ID=%1 already exists in %2! Skipping group from section %3", group->id(), gGroupsConfig.name(), i) );
+            delete group;
+            continue;
+        }
+
         mGroups[group->id()] = group;
     }
 
@@ -151,6 +156,9 @@ Client* ChannelManager::addClient(int channelId, const QString &_ip, const QStri
                .arg(_ip).arg(_agent).arg(channelId));
 
     Client* cl = new Client(channelId, _ip, _agent, _socket );
+
+    DBG1("Adding client %1", (cl ? cl->id() : -1) );
+
     mClients[cl->id()] = cl;
     ch->addClient(cl);
 
@@ -159,39 +167,30 @@ Client* ChannelManager::addClient(int channelId, const QString &_ip, const QStri
     return cl;
 }
 
-bool ChannelManager::removeClient(int id)
+void ChannelManager::removeClient(Client* cl)
 {
-    mMutex.lock();
+    DBG1("Removing client %1", (cl ? cl->id() : -1) );
 
-    Q_ASSERT(id);
+    Q_ASSERT(cl);
+    Channel* ch = mChannels.value( cl->channelId() );
+    Q_ASSERT(ch);
 
-    Client* cl = mClients[id];
-    if( !cl) {
-        mMutex.unlock();
-        return false;
-    }
+    cl->forceDisconnect();
 
-    Channel* ch = mChannels[cl->channelId()];
-
-    if( ch ) {
-        ch->removeClient(cl);
-    }
-
+    ch->removeClient(cl);
     mClients.remove(cl->id());
 
     delete cl;
-
-    mMutex.unlock();
-    return true;
 }
 
 bool ChannelManager::kickClient(int id)
 {
-    Client* cl = mClients[id];
-    if( !cl) {
+    if( !mClients.contains(id) ) {
         return false;
     }
 
+    Client* cl = mClients.value(id);
+    Q_ASSERT(cl);
     cl->kick();
     return true;
 }
@@ -273,7 +272,7 @@ bool ChannelManager::importM3u(const QString &path)
         p.goAfter('\n');
         QString path = p.firstLine();
 
-        gChannelsConfig.setSection(QSTR(count++));
+        gChannelsConfig.setSection(STR(count++));
         gChannelsConfig.set("enabled", 1);
         gChannelsConfig.set("name", name);
         gChannelsConfig.set("src", path);
@@ -298,7 +297,7 @@ QString ChannelManager::exportM3u()
     int count = gChannelsConfig.Int("count");
 
     for( int i = 0; i < count; i ++ ) {
-        gChannelsConfig.setSection(QSTR(i));
+        gChannelsConfig.setSection(STR(i));
         ts << "\n#EXTINF:" << gChannelsConfig.Int("id") << "," << gChannelsConfig.String("name") << "\n";
         ts << gChannelsConfig.String("src");
     }
@@ -324,11 +323,18 @@ bool ChannelManager::channelDelete(int id)
 
 void ChannelManager::update()
 {
+    mMutex.lock();
+
     foreach( Client* cl, mClients) {
         Q_ASSERT(cl);
-        if( cl->isKick() ) /// TODO - must not be nullptr!!
-            cl->forceDisconnect();
+        if( !cl->isKick() ) {
+            continue;
+        }
+
+        removeClient(cl);
     }
+
+    mMutex.unlock();
 }
 
 

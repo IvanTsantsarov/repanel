@@ -15,7 +15,6 @@ class Settings : public QObject
     Q_OBJECT
 
     QSettings* mSettings;
-    QString mSection;
     QString path(const QString& name);
     bool mIsOk = true;
     QString mName;
@@ -25,19 +24,23 @@ public:
     void init(const QString &name, bool restoreFromResouces);
     void clear();
 
-    void setSection( const QString& section ){ mSection = section; }
-    void resetSection(){ mSection = ""; }
+    void setSection( const QString& section );
+    void resetSection();
 
     int Int( const QString& name );
     unsigned int UInt( const QString& name );
     QString String( const QString& name );
     bool Bool(const QString& name );
 
+    bool exists(const QString& str);
+
     void set(const QString& name, const QVariant& value);
     bool isOk(){ return mIsOk; }
 
     QSettings* settings(){ return mSettings; }
     QString toString();
+
+    QString name();
 };
 
 extern Settings gPanelConfig;
