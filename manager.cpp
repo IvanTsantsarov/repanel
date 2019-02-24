@@ -152,6 +152,7 @@ void Manager::printHelp()
                  "   head: Show/hide header\n"
                  "   help: Print this help\n"
                  "   kick [clientId]: Disconnect client with specified id \n"
+                 "   r: Repeat last command\n"
                  "   pussy: Yet another sweety\n"
                  "   restart: Restart Repanel\n"
                  "   stream [id]: Print stream info\n"
@@ -168,6 +169,12 @@ void Manager::onCommand(QString str)
     }
 
     str = str.toLower();
+
+    if( str == "r" ) {
+        str = mLastCommand;
+    } else {
+        mLastCommand = str;
+    }
 
     QStringList ls = str.split(" ");
     QString cmd = ls.first();
@@ -241,9 +248,10 @@ void Manager::onCommand(QString str)
         }
 
         ChannelManager::ChannelList list = mChannelManager->channelsFromGroup(groupId);
-        gLog.answer( groupId < 0 ? "All channels:" : QString("Found %2 hhannels from group %1:").arg(groupId).arg(list.count()) );
+        gLog.answer( groupId < 0 ? STR1("All channels (%1):", list.count() ) : STR2("Found %2 hhannels from group %1:", groupId, list.count()) );
 
         foreach(Channel* ch, list) {
+            gLog.answer( STR2("== Channel %1 (%2) ==", ch->name(), ch->id()) );
             gLog.answer( ch->info() );
         }
 

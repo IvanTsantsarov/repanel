@@ -34,7 +34,7 @@ class Manager : public QObject
     ProcessNetwork* mProcessNetwork  = nullptr;
 
     QTimer mTimerUpdate, mTimerOutput;
-
+    QString mLastCommand = "help";
 public:
     explicit Manager(QObject *parent = nullptr);
     ~Manager();

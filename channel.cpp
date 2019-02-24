@@ -162,7 +162,7 @@ QJsonObject Channel::toJSon(JsonMode mode)
     case JsonMode::Info:
         json["txt"] = mStream->inputInfo();
         if( mode == JsonMode::Info ) {
-            break;
+            json["gr"] = mGroup;
         }
 
     [[clang::fallthrough]];
@@ -180,8 +180,11 @@ QJsonObject Channel::toJSon(JsonMode mode)
         json["mem"] = mMemPerc;
         json["ut"] = mStream->uptime();
 
-        break;
+        if( mode != JsonMode::Info ) {
+            break;
+        }
 
+    [[clang::fallthrough]];
     case JsonMode::Set:
 
         json["args"] = mCmd;

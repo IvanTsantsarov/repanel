@@ -61,7 +61,8 @@ QJsonObject UnitId::toJSon(JsonMode mode)
 
 QString UnitId::info()
 {
-    return Tools::json2str(toJSon(JsonMode::Info), false);
+    QString str = Tools::json2str(toJSon(JsonMode::Info), false);
+    return str.replace("{", "").replace("}", "").replace(" ", "").replace(",", "");
 }
 
 
