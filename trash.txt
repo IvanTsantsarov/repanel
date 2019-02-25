@@ -378,3 +378,7 @@ response.setHeader("Content-Transfer-Encoding", "binary");
 response.setHeader("Accept-Ranges", "bytes" );
 response.setHeader("Cache-Control", "public");
 response.setHeader("Pragma", "public");
+
+
+QNetworkInterface iface = QNetworkInterface::interfaceFromName(gPanelConfig.String("interface"));
+QString ip = iface.allAddresses().first().toString();

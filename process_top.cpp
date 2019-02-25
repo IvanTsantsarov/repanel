@@ -21,7 +21,8 @@ void ProcessTop::prepareCmd()
     mProcesses.clear();
     foreach( Channel* ch, list){
 
-        qint64 pid = ch->stream()->pid();
+        Process* stream = ch->stream();
+        qint64 pid = stream ? stream->pid() : 0;
 
         if( !pid ) {
             // skip not started processes

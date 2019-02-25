@@ -25,6 +25,8 @@ class Channel : public UnitId
     ProcessStream* mStream = nullptr;
     ProcessStream* mStreamBk = nullptr; // back stream if mStream doesn't work
     void createStreams(int delay);
+    void deleteStreams();
+    bool mHasStreams = false;
 
     typedef QList<Client*> ClientList;
     ClientList mClients;
@@ -70,7 +72,7 @@ public:
 
     QString path(){ return QString("/%1").arg(mId); }
 
-    ProcessStream* stream(){ return mStream; }
+    ProcessStream* stream();
 
     Client* addClient(Client* c);
     void removeClient(Client* c);
@@ -90,6 +92,7 @@ public:
     void update();
 
 private slots:
+    void onSet();
     void onPrimaryNotStarting();
     void onPrimaryStop();
     void onPrimaryStart();

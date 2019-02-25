@@ -66,7 +66,7 @@ public:
     QJsonArray groupsToJSon();
 
     bool importM3u(const QString& path); // inputs
-    QString exportM3u(int groupId); // outputs
+    QString exportM3u(int groupId, bool isOutput = true); // outputs
 
     bool channelDelete(int id);
 

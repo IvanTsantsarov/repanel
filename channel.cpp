@@ -15,6 +15,8 @@ void Channel::createStreams(int delay)
         gLog.warning(0, QString("Channel %1 missing source.").arg(mId) );
     }
 
+    deleteStreams();
+
     mRestartSequenceTimeout = gStreamConfig.Int("delayStart");
 
     mStream = new ProcessStream( makeStreamCommand(), this, delay );
@@ -31,7 +33,31 @@ void Channel::createStreams(int delay)
     connect( mStreamBk, SIGNAL(onStreamNotStarting()), this, SLOT(onSecondaryNotStarting()) );
     connect( mStreamBk, SIGNAL(onStreamStart()), this, SLOT(onSecondaryStart()) );
     connect( mStreamBk, SIGNAL(onStreamStop()), this, SLOT(onSecondaryStop()) );
+
+    mHasStreams = true;
 }
+
+void Channel::deleteStreams()
+{
+    mHasStreams = false;
+
+    if( mStream ) {
+        disconnect( mStream, SIGNAL(onStreamNotStarting()), this, SLOT(onPrimaryNotStarting()) );
+        disconnect( mStream, SIGNAL(onStreamStart()), this, SLOT(onPrimaryStart()) );
+        disconnect( mStream, SIGNAL(onStreamStop()), this, SLOT(onPrimaryStop()) );
+        delete mStream;
+        mStream = nullptr;
+    }
+
+    if( mStreamBk ) {
+        disconnect( mStreamBk, SIGNAL(onStreamNotStarting()), this, SLOT(onSecondaryNotStarting()) );
+        disconnect( mStreamBk, SIGNAL(onStreamStart()), this, SLOT(onSecondaryStart()) );
+        disconnect( mStreamBk, SIGNAL(onStreamStop()), this, SLOT(onSecondaryStop()) );
+        delete mStreamBk;
+        mStream = nullptr;
+    };
+}
+
 
 QString Channel::makeStreamCommand(bool isBackStream)
 {
@@ -83,26 +109,26 @@ void Channel::set(QString _name, QString _source, QString _sourceBack, QString _
     mSourceBack = _sourceBack;
     mCmd = _cmd;
     mGroup = _group;
+
+    // restart streams with new settings
+    mStream->setCmd(makeStreamCommand(false));
+    mStreamBk->setCmd(makeStreamCommand(true));
+
+    if( isEnabled() ) {
+        setEnabled(false);
+        QTimer::singleShot( gStreamConfig.Int("delayStart"), this, SLOT(onSet()) );
+    }
+}
+
+void Channel::onSet()
+{
+    setEnabled(true);
 }
 
 
 Channel::~Channel()
 {
-    if( mStream ) {
-        disconnect( mStream, SIGNAL(onStreamNotStarting()), this, SLOT(onPrimaryNotStarting()) );
-        disconnect( mStream, SIGNAL(onStreamStart()), this, SLOT(onPrimaryStart()) );
-        disconnect( mStream, SIGNAL(onStreamStop()), this, SLOT(onPrimaryStop()) );
-        delete mStream;
-        mStream = nullptr;
-    }
-
-    if( mStreamBk ) {
-        disconnect( mStreamBk, SIGNAL(onStreamNotStarting()), this, SLOT(onSecondaryNotStarting()) );
-        disconnect( mStreamBk, SIGNAL(onStreamStart()), this, SLOT(onSecondaryStart()) );
-        disconnect( mStreamBk, SIGNAL(onStreamStop()), this, SLOT(onSecondaryStop()) );
-        delete mStreamBk;
-        mStream = nullptr;
-    };
+    deleteStreams();
 }
 
 void Channel::save(int _section)
@@ -113,6 +139,19 @@ void Channel::save(int _section)
     mSettings->set("group", mGroup);
     mSettings->set("src", mSource);
     mSettings->set("srcBk", mSourceBack);
+}
+
+ProcessStream *Channel::stream()
+{
+    if( mHasStreams ) {
+        if( mStream->isStreaming() ) {
+            return mStream;
+        }else if( mStreamBk->isStreaming() ) {
+            return mStreamBk;
+        }
+    }
+
+    return nullptr;
 }
 
 Client* Channel::addClient(Client *c)

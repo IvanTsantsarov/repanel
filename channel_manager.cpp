@@ -291,18 +291,32 @@ bool ChannelManager::importM3u(const QString &path)
     return true;
 }
 
-QString ChannelManager::exportM3u(int groupId)
+QString ChannelManager::exportM3u(int groupId, bool isOutput )
 {
     QString result;
     QTextStream ts(&result);
+
+    QString ip = gStreamConfig.String("ipM3u");
+    QString port = gStreamConfig.String("port");
+    QString path = STR2("http://%1:%2/", ip, port );
 
     ts << "#EXTM3U";
 
     ChannelList list = channelsFromGroup(groupId);
     foreach( Channel* ch, list ) {
-        ts << "\n#EXTINF:" << ch->id() << "," << ch->name() << "\n";
-        ts << ch->source();
+        ts << "\n#EXTINF:";
+
+        ts << ch->id() << "," << ch->name() << "\n";
+
+        if( isOutput ) {
+           ts << path << ch->id();
+        } else
+        {
+           ts << ch->source();
+        }
+
     }
+
 
     return result;
 }
