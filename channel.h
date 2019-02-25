@@ -72,7 +72,7 @@ public:
 
     QString path(){ return QString("/%1").arg(mId); }
 
-    ProcessStream* stream();
+    ProcessStream* activeStream();
 
     Client* addClient(Client* c);
     void removeClient(Client* c);

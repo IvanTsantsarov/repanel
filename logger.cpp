@@ -6,8 +6,10 @@
 
 #include "logger.h"
 #include "macros.h"
+#include "settings.h"
 
 #define LOG_DIR "log"
+#define LOG_EXT "txt"
 #define CU_ESC "\033"
 #define CU_CMD CU_ESC "["
 
@@ -17,7 +19,7 @@ Logger gLog;
 
 void Logger::appendToFile(const QString &str, Type type )
 {
-    if( !mFile->isOpen() )
+    if( !mFile || !mFile->isOpen() )
         return;
 
     QString typeStr;
@@ -48,10 +50,16 @@ void Logger::appendToFile(const QString &str, Type type )
 Logger::Logger()
 {
     QDir dir(QDir::current());
+    debug(0, STR1("Current dir is:%1", dir.absolutePath()) );
+
     if( !dir.exists(LOG_DIR))
         dir.mkdir(LOG_DIR);
 
-    QString fileName = QString("%1/%2.txt").arg(LOG_DIR).arg(QDateTime::currentDateTime().toString("yyyy_MM_dd_HH_mm_ss"));
+    QString fileName = QString("%1/%2.%3")
+            .arg(LOG_DIR)
+            .arg(QDateTime::currentDateTime().toString("yyyy_MM_dd_HH_mm_ss"))
+            .arg(LOG_EXT);
+
     mFile = new QFile(fileName);
     if( !mFile->open(QIODevice::WriteOnly))
         qDebug() << "Error opening log file:" << fileName;
@@ -81,6 +89,30 @@ void Logger::init()
 
     connect( &mTimerUpdate, SIGNAL(timeout()), this, SLOT(onUpdate()) );
     mTimerUpdate.start(LOG_UPDATE_TIMEOUT);
+}
+
+void Logger::cleanLogs()
+{
+    QString logPath = STR2("%1/%2", QDir::current().absolutePath(), LOG_DIR);
+    QDir dir( logPath );
+
+    // delete old logs
+    QDateTime dt = QDateTime::currentDateTime();
+    qint64 days = gPanelConfig.Int("logFilesLifeTime");
+    dt = dt.addDays(-days);
+
+    QStringList filters;
+    filters << "*." LOG_EXT;
+    QStringList files = dir.entryList(filters);
+
+    foreach(QString fileName, files) {
+        QString path = STR2("%1/%2", LOG_DIR, fileName);
+        QFileInfo fi(path);
+        if( fi.created() < dt ) {
+            QFile f(path);
+            f.remove();
+        }
+    }
 }
 
 void Logger::print(const QString& txt, Logger::Color fg, Logger::Color bg, bool isNewLine)

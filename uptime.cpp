@@ -29,8 +29,7 @@ QString UpTime::string()
     sec -= days * DAY_IN_SECONDS;
     QTime t = QTime(0, 0).addSecs(INT(sec));
 
-    return QString("%1d:%2h:%3m:%4s")
-            .arg(static_cast<int>(days)).arg(t.hour()).arg(t.minute()).arg(t.second());
+    return QString("%1d:%2").arg(static_cast<int>(days)).arg(t.toString("hh'h':mm'm':ss's'"));
 }
 
 void UpTime::setPause(const bool is)

@@ -132,6 +132,8 @@ void Manager::init(QString ifaceName)
         gLog.warning(0, QString("Panel HTTP server disabled from %1").arg(PANEL_CONFIG_NAME) );
     }
 
+    gLog.cleanLogs();
+
     gLog.print("Loaded. Type \"help\" to see all commands...", Logger::Color::FG_CYAN);
 }
 

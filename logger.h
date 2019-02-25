@@ -136,6 +136,8 @@ public:
 
     void init();
 
+    void cleanLogs();
+
     void enableModern(bool is = true){ mIsModern = is; }
 
     void print(const QString& txt,

@@ -15,7 +15,7 @@ class ProcessStream : public Process
     Channel* mChanel;
     QString mInputInfo;
 
-    qreal mOutputBitrate;
+    qreal mOutputBitrate = 0.0;
     QString mOutputBitrateSuffix;
 
     QTimer mCheckStreamingTimer;

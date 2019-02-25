@@ -141,7 +141,7 @@ void Channel::save(int _section)
     mSettings->set("srcBk", mSourceBack);
 }
 
-ProcessStream *Channel::stream()
+ProcessStream *Channel::activeStream()
 {
     if( mHasStreams ) {
         if( mStream->isStreaming() ) {
@@ -197,7 +197,8 @@ QJsonObject Channel::toJSon(JsonMode mode)
         Group* gr = mManager->group(mGroup);
         json["gr"] = gr ? gr->name() : "";
     }
-        [[clang::fallthrough]];
+
+    [[clang::fallthrough]]
     case JsonMode::Info:
         json["txt"] = mStream->inputInfo();
         if( mode == JsonMode::Info ) {
@@ -205,8 +206,8 @@ QJsonObject Channel::toJSon(JsonMode mode)
             json["enabled"] = mIsEnabled;
         }
 
-    [[clang::fallthrough]];
-    case JsonMode::Refresh:
+    [[clang::fallthrough]]
+    case JsonMode::Refresh: {
         // On realtime (refresh) (request param = chR)
 
         json["st"] = static_cast<int>(mStatus); // static_cast<int>(4 * Tools::rnd(0, 1));
@@ -218,13 +219,16 @@ QJsonObject Channel::toJSon(JsonMode mode)
 
         json["cpu"] = mCpuPerc;
         json["mem"] = mMemPerc;
-        json["ut"] = mStream->uptime();
+
+        ProcessStream* stream = activeStream();
+        json["ut"] = stream ? stream->uptime() : "";
 
         if( mode != JsonMode::Info ) {
             break;
         }
+    }
 
-    [[clang::fallthrough]];
+    [[clang::fallthrough]]
     case JsonMode::Set:
 
         json["args"] = mCmd;
