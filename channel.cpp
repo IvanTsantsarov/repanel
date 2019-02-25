@@ -217,6 +217,7 @@ QJsonObject Channel::toJSon(JsonMode mode)
             json["br"] = QString( "%1").arg(mStream->outputBitrate(), 0, 'f', 1);
         }
 
+        json["cl"] = mClients.count();
         json["cpu"] = mCpuPerc;
         json["mem"] = mMemPerc;
 
