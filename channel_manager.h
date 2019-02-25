@@ -65,7 +65,7 @@ public:
     QJsonArray clientsToJSon();
     QJsonArray groupsToJSon();
 
-    bool importM3u(const QString& path); // inputs
+    bool importM3u(const QString& path, bool isOverwrite = false); // inputs
     QString exportM3u(int groupId, bool isOutput = true); // outputs
 
     bool channelDelete(int id);

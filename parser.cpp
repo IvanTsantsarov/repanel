@@ -72,8 +72,6 @@ bool Parser::goAfter(const QChar ch, int howManyTimes)
         mIndex ++;
     }
 
-    mIndex ++;
-
     PARSER_CHECK_LENGTH(false);
     return true;
 }

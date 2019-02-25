@@ -74,13 +74,14 @@ void ChannelManager::init()
 
     // Assign all channels to groups
     foreach( Channel* ch, mChannels) {
-        Group* gr = mGroups.value(ch->group());
-        if( gr ) {
-            gr->add(ch->id());
-        } else {
-            gLog.error(0, QString("Invalid group id (%1) for channel %2").arg(ch->group()).arg(ch->id()) );
+        if( ch->group() != -1 ) {
+            Group* gr = mGroups.value(ch->group());
+            if( gr ) {
+                gr->add(ch->id());
+            } else {
+                gLog.error(0, QString("Invalid group id (%1) for channel %2").arg(ch->group()).arg(ch->id()) );
+            }
         }
-
     }
 }
 
@@ -243,7 +244,7 @@ QJsonArray ChannelManager::groupsToJSon()
 
 #include "parser.h"
 
-bool ChannelManager::importM3u(const QString &path)
+bool ChannelManager::importM3u(const QString &path, bool isOverwrite)
 {
     bool isOk =true;
     QString str = Tools::readAllUtf8(path, &isOk);
@@ -259,8 +260,23 @@ bool ChannelManager::importM3u(const QString &path)
 
     p.goAfter('\n');
 
+    int count = 0;
+    int id = 0;
+
+
     gChannelsConfig.resetSection();
-    int count = gChannelsConfig.Int("count");
+    if( isOverwrite ) {
+        gChannelsConfig.clear();
+        count = 0;
+    } else {
+        count = gChannelsConfig.Int("count");
+        foreach (Channel* ch, mChannels) {
+            if( ch->id() > id ) {
+                id = ch->id() + 1;
+            }
+        }
+    }
+
     int countInitial = count;
 
     while(p.goTo("#EXTINF:", true)) {
@@ -277,16 +293,18 @@ bool ChannelManager::importM3u(const QString &path)
         QString path = p.firstLine();
 
         gChannelsConfig.setSection(STR(count++));
-        gChannelsConfig.set("enabled", 1);
+        gChannelsConfig.set("id", id++);
+        gChannelsConfig.set("enabled", 0);
         gChannelsConfig.set("name", name);
         gChannelsConfig.set("src", path);
         gChannelsConfig.set("group", -1);
+        gChannelsConfig.set("cmd", "-i {src} -f mpegts -");
     }
 
     gChannelsConfig.resetSection();
     gChannelsConfig.set("count", count);
 
-    gLog.info(0, QString("Imported %1 channels from %2").arg(count-countInitial).arg(path) );
+    gLog.info(0, QString("Imported %1 channels from %2. Please, restart repanel...").arg(count-countInitial).arg(path) );
 
     return true;
 }

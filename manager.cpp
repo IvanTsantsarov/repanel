@@ -143,14 +143,18 @@ void Manager::printHelp()
                  "Commands:\n"
                  "~~~~~~~~~\n"
                  "   groups: Print all groups\n"
-                 "   channel [id] [on/off/del]: Prints channel info with specified id, switch it ON or OFF or DELETES it and save the channels config file\n"
-                 "   channels [groupId]/[save]: Prints channels from specified group id or saves all channels\n"
+                 "   channel [id] [on/off/del]: Prints channel info with specified id.\n"
+                 "                              if switch it ON or OFF or DELETES it and\n"
+                 "                              save the channels config file\n"
+                 "   channels [groupId]/[save]: Prints channels from specified group id or\n"
+                 "                              saves all channels\n"
                  "   client [id]: Prints client info for specified id\n"
                  "   clients [channelId]: Prints all clients from specified channel with an id\n"
                  "   cls: Clear screen\n"
-                 "   conf [1...4]: Prints config: 1-channels, 2-groups, 3-panel, 4-streams\n"
+                 "   conf [1..4]: Prints config: 1-channels, 2-groups, 3-panel, 4-streams\n"
                  "   exit: Quits programs\n"
-                 "   import [path to m3u]: Import m3u channels list"
+                 "   import [ovr] [path to m3u]: Import m3u input channels list. if \"ovr\" is the\n"
+                 "                               first argument - current channels list will be overwritten"
                  "   head: Show/hide header\n"
                  "   help: Print this help\n"
                  "   kick [clientId]: Disconnect client with specified id \n"
@@ -302,7 +306,25 @@ void Manager::onCommand(QString str)
             return;
         }
 
-        mChannelManager->importM3u(str1);
+        QString path;
+
+        bool isOverwrite;
+        if( argCount > 1 ) {
+            if( str1 != "ovr") {
+                gLog.answer("First argument can be only \"ovr\"! ");
+                return;
+            }
+
+            isOverwrite = true;
+            path = str2;
+        }else {
+            isOverwrite = false;
+            path = str1;
+        }
+
+        if( !mChannelManager->importM3u(path, isOverwrite) ) {
+            gLog.error( 0, STR1("Error importing %1", path) );
+        }
 
     } else if( cmd == "head" ) {
         gLog.showHeader(!gLog.isHeader());
