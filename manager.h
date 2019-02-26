@@ -55,6 +55,9 @@ public:
     bool channelEnable(int id, bool is = true);
     bool channelDelete(int id);
 
+    bool channelsEnable(int groupId, bool is);
+
+
 
 signals:
 

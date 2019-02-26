@@ -428,4 +428,9 @@ bool Manager::channelDelete(int id)
     return mChannelManager->channelDelete(id);
 }
 
+bool Manager::channelsEnable(int groupId, bool is)
+{
+    return true;
+}
+
 

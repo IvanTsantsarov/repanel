@@ -40,6 +40,8 @@
 						<h2>Channels list group: <span id="group-in-title"></span></h2>
 					</div>
 					<div class="col-md-4 text-right">
+						<a class="onAll" href='/' title="play all" onclick="return confirm('Are you sure you want to play all channels?');"><button><i class='fa fa-play' aria-hidden='true'></i></button></a>
+						<a class="offAll" href='/' title="stop all" onclick="return confirm('Are you sure you want to stop all channels?');"><button><i class='fa fa-stop' aria-hidden='true'></i></button></a>
 						<a class="export" href='/' title="export"><button><i class='fa fa-download' aria-hidden='true'></i></button></a>
 						<a href='/settings.html' title="add"><button><i class='fa fa-plus' aria-hidden='true'></i></button></a>
 					</div>
@@ -57,6 +59,7 @@
 									<th>MEM</th>
 									<th>Uptime</th>
 									<th>Bitrate</th>
+									<th>Clients</th>
 									<th colspan="3">Action</th>
 								</tr>
 							</thead>
@@ -70,6 +73,8 @@
 				
 				<div class="row">
 					<div class="col-md-12 text-right">
+						<a class="onAll" href='/' title="play all" onclick="return confirm('Are you sure you want to play all channels?');"><button><i class='fa fa-play' aria-hidden='true'></i></button></a>
+						<a class="offAll" href='/' title="stop all" onclick="return confirm('Are you sure you want to stop all channels?');"><button><i class='fa fa-stop' aria-hidden='true'></i></button></a>
 						<a class="export" href='/' title="export"><button><i class='fa fa-download' aria-hidden='true'></i></button></a>
 						<a href='/settings.html' title="add"><button><i class='fa fa-plus' aria-hidden='true'></i></button></a>
 					</div>
@@ -147,8 +152,9 @@
 						result += "<td id='mem"+row.id+"'>"+row.mem+"</td>";
 						result += "<td id='ut"+row.id+"'>"+row.ut+"</td>";
 						result += "<td id='br"+row.id+"'>"+row.br+"</td>";
-						result += "<td style='width: 30px'><a class='moreinfo' href='#' title='info'><button><i class='fa fa-info' aria-hidden='true'></i></button></a></td>";
-						result += "<td style='width: 30px' id='on"+row.id+"'><a class='startstop' href='md=ch"+btnCmd+"&p0="+row.id+"' title='"+btnCmd+"'><button>"+btn+"</button></a></td>";
+						result += "<td id='cl"+row.id+"'>"+row.cl+"</td>";
+						result += "<td style='width: 30px' id='mi"+row.id+"'><a class='moreinfo' href='#' title='info'><button><i class='fa fa-info' aria-hidden='true'></i></button></a></td>";
+						result += "<td style='width: 30px' id='on"+row.id+"'><a class='startstop' href='cmd=ch"+btnCmd+"&p0="+row.id+"' title='"+btnCmd+"'><button>"+btn+"</button></a></td>";
 						result += "<td style='width: 30px'><a class='del' href='cmd=chDel&p0="+row.id+"' title='del' onclick='return confirm(\"Are you sure you want to delete this channel?\");'><button><i class='fa fa-trash' aria-hidden='true'></i></button></a></td>";
 						result += "</tr>";
 						
@@ -191,10 +197,19 @@
 							var btn = (row.st == 0) ? "<button><i class='fa fa-play' aria-hidden='true'></i></button>" : "<button><i class='fa fa-stop' aria-hidden='true'></i></button>";
 							var btnCmd = (row.st == 0) ? "On" : "Off";
 							
+							if (row.st == 0) {
+								$('#mi'+row.id+' a.moreinfo').hide();
+								$('#info'+row.id).hide();
+							}
+							else {
+								$('#mi'+row.id+' a.moreinfo').show();
+							}
+							
 							$('#cpu'+row.id).text(row.cpu);
 							$('#mem'+row.id).text(row.mem);
 							$('#ut'+row.id).text(row.ut);
 							$('#br'+row.id).text(row.br);
+							$('#cl'+row.id).text(row.cl);
 							$('#on'+row.id+' a').html(btn);
 							$('#on'+row.id+' a').attr('href', 'cmd=ch'+btnCmd+'&p0='+row.id);
 							$('#on'+row.id+' a').attr('title', btnCmd);
@@ -242,18 +257,31 @@
 					$("#"+dr).toggle();
 				});
 				
-				//$('#export').click(function(e) {
-				//	e.preventDefault();
-				//	$.ajax({
-				//		type: 'POST',
-				//		url: '/',
-				//		data: {
-				//			'cmd': 'chExp',
-				//			'p0': groupId
-				//		},
-				//		dataType: 'json'
-				//	});
-				//});
+				$('.onAll').click(function(e) {
+					e.preventDefault();
+					$.ajax({
+						type: 'POST',
+						url: '/',
+						data: {
+							'cmd': 'chOnAll',
+							'p0': groupId
+						},
+						dataType: 'json'
+					});
+				});
+				
+				$('.offAll').click(function(e) {
+					e.preventDefault();
+					$.ajax({
+						type: 'POST',
+						url: '/',
+						data: {
+							'cmd': 'chOffAll',
+							'p0': groupId
+						},
+						dataType: 'json'
+					});
+				});
 			});
 		</script>
 		

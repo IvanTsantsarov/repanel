@@ -319,19 +319,23 @@ bool RequestHandlerPanel::respChannels(const QString& cmd, HttpRequest& request,
     return true;
 }
 
-bool RequestHandlerPanel::respChannelsBtn(const QString &cmd, int channelId)
+bool RequestHandlerPanel::respChannelsBtn(const QString &cmd, int id)
 {
-
-    // 204 No Content
 
     if( cmd == "chOn") {
 //        gLog.debug(0, "======== PLAY ==========");
-        mManager->channelEnable(channelId, true);
+        mManager->channelEnable(id, true);
     }else if( cmd == "chOff") {
 //        gLog.debug(0, "======== STOP ==========");
-        mManager->channelEnable(channelId, false);
+        mManager->channelEnable(id, false);
+    }else if( cmd == "chOnAll") {
+        gLog.debug(0, "======== PLAY ALL ==========");
+        mManager->channelsEnable(id, false);
+    }else if( cmd == "chOffAll") {
+        gLog.debug(0, "======== STOP ALL ==========");
+        mManager->channelsEnable(id, false);
     }else if( cmd == "chDel") {
-        mManager->channelDelete(channelId);
+        mManager->channelDelete(id);
     }else {
         return false;
     }
