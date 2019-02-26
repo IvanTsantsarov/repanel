@@ -1,7 +1,18 @@
 #include <QSettings>
+#include <QDir>
 #include <QFile>
 #include "settings.h"
 #include "logger.h"
+#include "macros.h"
+
+
+#ifdef QT_NO_DEBUG
+    #define SETTINGS_PARENT_DIR "~/.config"
+    #define SETTINGS_NAME_DIR "repanel"
+    #define SETTINGS_DIR SETTINGS_PARENT_DIR "/" SETTINGS_NAME_DIR
+#else
+    #define SETTINGS_DIR "./"
+#endif
 
 Settings gPanelConfig;
 Settings gChannelsConfig;
@@ -16,22 +27,31 @@ Settings::Settings()
 void Settings::init(const QString& name, bool restoreFromResouces)
 {
     mName = name;
+    QString path = STR2( "%1/%2", SETTINGS_DIR, name);
+
+#ifdef QT_NO_DEBUG
+    QDir dir(SETTINGS_PARENT_DIR);
+    if( !dir.exists(SETTINGS_NAME_DIR) ) {
+        dir.mkdir(SETTINGS_NAME_DIR);
+    }
+#endif
 
     if( restoreFromResouces ) {
         // ovewrite in debug mode
-        QFile fileIni(name);
+        QFile fileIni(path);
         QFile fileResourceIni( QString(":/res/conf/%1").arg(name) );
 
         if( !fileResourceIni.exists() ) {
             gLog.warning(0, QString("Settings (config) file not exists in settings: %1").arg(fileResourceIni.fileName()));
         }
 
+
     #ifdef QT_DEBUG
         fileIni.remove();
         fileResourceIni.copy(name);
     #else
         if( !fileIni.exists() ) {
-            fileResourceIni.copy(name);
+            fileResourceIni.copy(path);
         }
     #endif
         fileResourceIni.flush();

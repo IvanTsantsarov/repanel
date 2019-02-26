@@ -6,3 +6,12 @@ top -b -n 1 -p 0
 
 cat /sys/class/net/enp2s0/statistics/rx_bytes
 
+
+gzip:
+http://www.zlib.org/rfc-gzip.html#file-format
+
+
+tar:
+https://en.wikipedia.org/wiki/Tar_(computing)
+
+qCompress(..)

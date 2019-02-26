@@ -1,0 +1,55 @@
+[DEBREATE-0.7.13]
+<<CTRL>>
+Package: repanel
+Version: 0.1
+Maintainer: Ivan Tsantsarov <tsantsarov.ivan@gmail.com>
+Section: video
+Architecture: amd64
+Priority: optional
+Depends: libqt5core5a, libqt5network5, libstdc++-7-dev, libgcc-7-dev, libglib2.0-0, libpcre3, libc6, libicu-dev, ffmpeg
+Description: Restreaming server
+ Restreaming server with local (terminal) control and web based panel.
+
+<</CTRL>>
+<<FILES>>
+1
+/home/ivants/projects/build-repanel-Desktop-Release/repanel* -> repanel -> /usr/bin
+<</FILES>>
+<<SCRIPTS>>
+<<PREINST>>
+0
+<</PREINST>>
+<<POSTINST>>
+0
+<</POSTINST>>
+<<PRERM>>
+0
+<</PRERM>>
+<<POSTRM>>
+0
+<</POSTRM>>
+<</SCRIPTS>>
+<<CHANGELOG>>
+<<DEST>>DEFAULT<</DEST>>
+
+<</CHANGELOG>>
+<<COPYRIGHT>>
+Copyright © 2019(s) Ivan Tsantsarov <tsantsarov.ivan@gmail.com>
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+<</COPYRIGHT>>
+<<MENU>>
+0
+<</MENU>>
+<<BUILD>>
+1
+1
+1
+strip
+<</BUILD>>
