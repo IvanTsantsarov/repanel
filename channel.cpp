@@ -198,7 +198,7 @@ QJsonObject Channel::toJSon(JsonMode mode)
         json["gr"] = gr ? gr->name() : "";
     }
 
-    [[clang::fallthrough]]
+    [[clang::fallthrough]];
     case JsonMode::Info:
         json["txt"] = mStream->inputInfo();
         if( mode == JsonMode::Info ) {
@@ -206,7 +206,7 @@ QJsonObject Channel::toJSon(JsonMode mode)
             json["enabled"] = mIsEnabled;
         }
 
-    [[clang::fallthrough]]
+    [[clang::fallthrough]];
     case JsonMode::Refresh: {
         // On realtime (refresh) (request param = chR)
 
@@ -229,7 +229,7 @@ QJsonObject Channel::toJSon(JsonMode mode)
         }
     }
 
-    [[clang::fallthrough]]
+    [[clang::fallthrough]];
     case JsonMode::Set:
 
         json["args"] = mCmd;
