@@ -85,32 +85,6 @@ void ChannelManager::init()
     }
 }
 
-int ChannelManager::newChannel(QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled)
-{
-    mMutex.lock();
-
-    int id = 0;
-    QList<int> list = mChannels.keys();
-    foreach( int currentId, list) {
-        if( id <= currentId ) {
-            id = currentId + 1;
-        }
-    }
-
-    NewChannel ch;
-    ch.id = id;
-    ch.name = _name;
-    ch.source = _source;
-    ch.sourceBack = _sourceBack;
-    ch.cmd = _cmd;
-    ch.group = _group;
-    ch.isEnabled = _isEnabled;
-
-    mNewChannels.append(ch);
-
-    mMutex.unlock();
-    return id;
-}
 
 QList<Channel *> ChannelManager::channelsFromGroup(int groupId)
 {
@@ -367,6 +341,52 @@ bool ChannelManager::channelDelete(int id)
     return true;
 }
 
+int ChannelManager::newChannel(QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled)
+{
+    mMutex.lock();
+
+    int id = 0;
+    QList<int> list = mChannels.keys();
+    foreach( int currentId, list) {
+        if( id <= currentId ) {
+            id = currentId + 1;
+        }
+    }
+
+    NewChannel* ch = new NewChannel;
+    ch->isSet = false;
+    ch->id = id;
+    ch->name = _name;
+    ch->source = _source;
+    ch->sourceBack = _sourceBack;
+    ch->cmd = _cmd;
+    ch->group = _group;
+    ch->isEnabled = _isEnabled;
+    mNewChannels.append(ch);
+
+    mMutex.unlock();
+    return id;
+}
+
+void ChannelManager::setChannel(int id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group)
+{
+    mMutex.lock();
+
+    NewChannel* ch = new NewChannel;
+    ch->isSet = true;
+    ch->id = id;
+    ch->name = _name;
+    ch->source = _source;
+    ch->sourceBack = _sourceBack;
+    ch->cmd = _cmd;
+    ch->group = _group;
+
+    mNewChannels.append(ch);
+
+    mMutex.unlock();
+}
+
+
 void ChannelManager::update()
 {
     mMutex.lock();
@@ -380,9 +400,24 @@ void ChannelManager::update()
         removeClient(cl);
     }
 
-    Channel* ch = new Channel(this, id, _name, _source, _sourceBack, _cmd, _group, _isEnabled);
-    mChannels[id] = ch;
-    return ch;
+
+    foreach(NewChannel* nc, mNewChannels){
+        Channel* ch = nullptr;
+        if( !nc->isSet ) {
+             ch = new Channel(this, nc->id, nc->name, nc->source, nc->sourceBack, nc->cmd, nc->group, nc->isEnabled);
+            mChannels[nc->id] = ch;
+        }else {
+            ch = channel(nc->id);
+            ch->set(nc->name, nc->source, nc->sourceBack, nc->cmd, nc->group);
+        }
+        delete nc;
+    }
+
+    if( mNewChannels.count() ) {
+        mNewChannels.clear();
+        save();
+    }
+
 
     mMutex.unlock();
 }

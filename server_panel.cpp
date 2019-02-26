@@ -266,14 +266,13 @@ bool RequestHandlerPanel::respChannels(const QString& cmd, HttpRequest& request,
             int group = request.getParameter("gr").toInt();
 
             if( id >= 0 ) {
-                ch->set(name,  src, srcBk, cmd, group);
+                mManager->cm()->setChannel(id, name,  src, srcBk, cmd, group);
             } else {
-                ch = mManager->cm()->newChannel(name, src, srcBk, cmd, group, false );
+                mManager->cm()->newChannel(name, src, srcBk, cmd, group, false );
             }
-            mManager->cm()->save();
 
             all["confirm"] = 1;
-            all["string"] = QString("Channel %1 (%2) saved!").arg(ch->name()).arg(ch->id());
+            all["string"] = QString("Channel %1 (%2) saved!").arg(name).arg(id);
 
         } else {
             // channel get
