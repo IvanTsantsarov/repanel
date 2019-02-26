@@ -63,7 +63,11 @@ QString Channel::makeStreamCommand(bool isBackStream)
 {
     QString cmd = mCmd;
     cmd.replace( "{src}", isBackStream ? mSourceBack : mSource);
-    return QString("ffmpeg %1").arg(cmd);
+    QString restreamerPath = gStreamConfig.String("restreamerPath");
+    if( restreamerPath.isEmpty() ) {
+        restreamerPath = "ffmpeg";
+    }
+    return QString("%1 %2").arg(restreamerPath).arg(cmd);
 }
 
 Channel::Channel(ChannelManager *_manager, int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled) :
@@ -256,10 +260,10 @@ QJsonObject Channel::emptyJson()
 }
 
 void Channel::setEnabled(bool is)
-{
-    if( mIsEnabled == is ) {
-        return;
-    }
+{  
+//    if( mIsEnabled == is ) {
+//        return;
+//    }
 
     gLog.info( 1, QString("Channel %1 %2").arg(mId).arg(is ? "ENABLED" : "DISABLED") );
 

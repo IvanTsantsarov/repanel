@@ -85,19 +85,31 @@ void ChannelManager::init()
     }
 }
 
-Channel* ChannelManager::newChannel(QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled)
+int ChannelManager::newChannel(QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled)
 {
+    mMutex.lock();
+
     int id = 0;
     QList<int> list = mChannels.keys();
     foreach( int currentId, list) {
-        if( id < currentId ) {
+        if( id <= currentId ) {
             id = currentId + 1;
         }
     }
 
-    Channel* ch = new Channel(this, id, _name, _source, _sourceBack, _cmd, _group, _isEnabled);
-    mChannels[id] = ch;
-    return ch;
+    NewChannel ch;
+    ch.id = id;
+    ch.name = _name;
+    ch.source = _source;
+    ch.sourceBack = _sourceBack;
+    ch.cmd = _cmd;
+    ch.group = _group;
+    ch.isEnabled = _isEnabled;
+
+    mNewChannels.append(ch);
+
+    mMutex.unlock();
+    return id;
 }
 
 QList<Channel *> ChannelManager::channelsFromGroup(int groupId)
@@ -367,6 +379,10 @@ void ChannelManager::update()
 
         removeClient(cl);
     }
+
+    Channel* ch = new Channel(this, id, _name, _source, _sourceBack, _cmd, _group, _isEnabled);
+    mChannels[id] = ch;
+    return ch;
 
     mMutex.unlock();
 }
