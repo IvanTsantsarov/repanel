@@ -46,7 +46,8 @@ SOURCES += \
     uptime.cpp \
     channel_manager.cpp \
     unit_id.cpp \
-    group.cpp
+    group.cpp \
+    compress.cpp
 
 
 # Default rules for deployment.
@@ -89,7 +90,8 @@ HEADERS += \
     uptime.h \
     channel_manager.h \
     unit_id.h \
-    group.h
+    group.h \
+    compress.h
 
 
 RESOURCES += \
@@ -101,4 +103,5 @@ DISTFILES += \
     res/samples/1.mp4 \
     res/samples/2.mp4 \
     res/samples/playlist.m3u \
-    todo.txt
+    todo.txt \
+    res/package.dbp

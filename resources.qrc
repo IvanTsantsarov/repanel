@@ -19,6 +19,6 @@
         <file>res/scripts/update.sh</file>
         <file>res/site/index.html</file>
         <file>res/icon.png</file>
-        <file>res/site.zip</file>
+        <file>res/site.tar.gz</file>
     </qresource>
 </RCC>
