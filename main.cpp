@@ -16,9 +16,6 @@ void gQtMessageOutput(QtMsgType type, const QMessageLogContext &context, const Q
     case QtDebugMsg:
         prefix = "Debug";
         break;
-    case QtInfoMsg:
-        prefix = "Info";
-        break;
     case QtWarningMsg:
         prefix = "Warn";
         break;
@@ -28,6 +25,11 @@ void gQtMessageOutput(QtMsgType type, const QMessageLogContext &context, const Q
     case QtFatalMsg:
         prefix = "Fatal";
         break;
+
+    default:
+        prefix = "Info";
+        break;
+
     }
 
 

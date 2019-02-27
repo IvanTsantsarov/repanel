@@ -185,7 +185,11 @@ void Channel::fromJSon(QJsonObject& json)
     mSource = json["src"].toString();
     mSourceBack = json["src_bk"].toString();
     mCmd = json["args"].toString();
+#if QT_LAST_VERSION
     mGroup = json["group"].toInt();
+#else
+    mGroup = json.value("group").toVariant().toInt();
+#endif
 
     bool isOn = json["on"].toBool();
 
@@ -250,12 +254,22 @@ QJsonObject Channel::toJSon(JsonMode mode)
 QJsonObject Channel::emptyJson()
 {
     QJsonObject json;
+
+#if QT_LAST_VERSION
     json["id"] = -1;
     json["name"] = "";
     json["args"] = "";
     json["src"] = "";
     json["srcBk"] = "";
     json["gr"] = -1;
+#else
+    json["id"] = -1;
+    json["name"] = QString();
+    json["args"] = QString();
+    json["src"] = QString();
+    json["srcBk"] = QString();
+    json["gr"] = -1;
+#endif
     return json;
 }
 

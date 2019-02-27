@@ -6,6 +6,7 @@
 
 #include "tools.h"
 #include "logger.h"
+#include "macros.h"
 
 
 
@@ -30,10 +31,12 @@ QString Tools::printSocketOptions(QAbstractSocket *s)
     TOOLS_SOCKET_OPTION(s, MulticastTtlOption)
     TOOLS_SOCKET_OPTION(s, MulticastLoopbackOption)
     TOOLS_SOCKET_OPTION(s, TypeOfServiceOption)
+#if QT_LAST_VERSION
     TOOLS_SOCKET_OPTION(s, SendBufferSizeSocketOption)
-    TOOLS_SOCKET_OPTION(s, ReceiveBufferSizeSocketOption);
-    // TOOLS_SOCKET_OPTION(s, PathMtuSocketOption);
-
+    TOOLS_SOCKET_OPTION(s, ReceiveBufferSizeSocketOption)
+    TOOLS_SOCKET_OPTION(s, PathMtuSocketOption)
+#endif
+;
     return result;
 }
 
@@ -90,13 +93,24 @@ QString Tools::json2str(const QJsonArray &jarr, bool isCompact)
 QByteArray Tools::json2utf8(const QJsonObject &json, bool isCompact)
 {
     QJsonDocument doc(json);
+
+#if QT_LAST_VERSION
     return doc.toJson(isCompact ? QJsonDocument::Compact : QJsonDocument::Indented);
+#else
+    return doc.toJson();
+#endif
 }
 
 QByteArray Tools::json2utf8(const QJsonArray &jarr, bool isCompact)
 {
     QJsonDocument doc(jarr);
+
+#if QT_LAST_VERSION
     return doc.toJson(isCompact ? QJsonDocument::Compact : QJsonDocument::Indented);
+#else
+    return doc.toJson();
+#endif
+
 }
 
 float Tools::rnd(float min, float max)

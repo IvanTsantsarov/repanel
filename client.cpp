@@ -4,6 +4,7 @@
 #include "tools.h"
 #include "client.h"
 #include "logger.h"
+#include "macros.h"
 
 int Client::mGlobalId = 10;
 
@@ -31,12 +32,14 @@ void Client::sendSocket(const QByteArray &data)
     }
 
     int dataSize  = data.size();
+
+#if QT_LAST_VERSION
     int maxSize = mSocket->socketOption(QAbstractSocket::SendBufferSizeSocketOption).toInt();
 
     if( dataSize > maxSize  ) {
         gLog.warning(0, QString("Client::sendSocket(): Streaming data buffer (%1) bigger then SO_SNDBUF (%2). Skipping send...").arg(dataSize).arg(maxSize) );
     }
-
+#endif
 
     // send data
     qint64 byteWritten = mSocket->write(data);
@@ -69,7 +72,7 @@ QJsonObject Client::toJSon(bool isRealtime)
     QJsonObject json;
 
     json["id"] = mId;
-    json["ut"] = "00:00:00";
+    json["ut"] = QString("00:00:00");
 
     if( !isRealtime ) {
         json["ip"] = mIp;
