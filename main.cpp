@@ -1,4 +1,5 @@
 #include <QCoreApplication>
+#include <QDir>
 
 #include "logger.h"
 #include "settings.h"
@@ -46,14 +47,15 @@ int main(int argc, char *argv[])
 {
     qInstallMessageHandler(gQtMessageOutput);
 
+    QString dirName;
+    if( argc > 1 ) {
+        dirName = QString::fromUtf8(argv[1]);
+        QDir::setCurrent(dirName);
+    }
+
     QCoreApplication a(argc, argv);
 
     gLog.init();
-
-    QString ifaceName;
-    if( argc > 1 ) {
-        ifaceName = QString::fromUtf8(argv[1]);
-    }
 
     gPanelConfig.init(PANEL_CONFIG_NAME, true);
     gChannelsConfig.init(CHANNELS_CONFIG_NAME, true);
@@ -64,7 +66,7 @@ int main(int argc, char *argv[])
 
     Manager manager(&a);
 
-    manager.init(ifaceName);
+    manager.init();
 
     return a.exec();
 }

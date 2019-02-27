@@ -1,3 +1,4 @@
+#include <QDir>
 #include <QCoreApplication>
 #include <QNetworkInterface>
 #include <QNetworkAccessManager>
@@ -79,6 +80,10 @@ void Manager::init(QString ifaceName)
     if( ifaceName.isEmpty() ) {
         ifaceName = gPanelConfig.String("interface");
     }
+
+    gLog.answer( "*************************************************");
+    gLog.answer( STR1("Current directory is:\n%1", QDir::current().path()));
+    gLog.answer( "*************************************************");
 
     int refreshTimeout = gPanelConfig.Int("refreshTimeout");
 
