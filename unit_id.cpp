@@ -38,11 +38,7 @@ void UnitId::save(int _section)
 void UnitId::fromJson(QJsonObject &json)
 {
     mName = json["name"].toString();
-#if QT_LAST_VERSION
     mId = json["id"].toInt();
-#else
-    mId = json.value("group").toVariant().toInt();
-#endif
 
     if( mId < 0 ) {
         // if mId < 0 - generate some

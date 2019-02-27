@@ -31,10 +31,10 @@ Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject
         onFinished( exitCode, exitStatus );
     });
 
-#if QT_LAST_VERSION
-    connect(mProcess, static_cast<void(QProcess::*)(QProcess::ProcessError)>(&QProcess::errorOccurred),
-#else
+#if QT_OLD_VERSION
     connect(mProcess, static_cast<void(QProcess::*)(QProcess::ProcessError)>(&QProcess::error),
+#else
+    connect(mProcess, static_cast<void(QProcess::*)(QProcess::ProcessError)>(&QProcess::errorOccurred),
 #endif
             [=](QProcess::ProcessError errorCode){
         QString errorString;        

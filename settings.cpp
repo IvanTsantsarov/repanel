@@ -44,7 +44,18 @@ void Settings::init(const QString& name, bool restoreFromResouces)
         if( !file.exists() ) {
             gLog.warning(0, QString("Settings (config) file not exists: %1").arg(file.fileName()));
         } else {
-#if QT_LAST_VERSION
+#if QT_OLD_VERSION
+            QFile::setPermissions(name,
+                 QFileDevice::WriteOwner|
+                 QFileDevice::WriteUser |
+                 QFileDevice::WriteGroup|
+                 QFileDevice::WriteOther|
+                 QFileDevice::ReadOwner|
+                 QFileDevice::ReadUser |
+                 QFileDevice::ReadGroup|
+                 QFileDevice::ReadOther
+                                );
+#else
             QFile::Permissions p = QFile::permissions(name);
             p.setFlag(QFile::ReadOwner, true);
             p.setFlag(QFile::ReadUser , true);
@@ -56,18 +67,6 @@ void Settings::init(const QString& name, bool restoreFromResouces)
             p.setFlag(QFile::WriteGroup, true);
             p.setFlag(QFile::WriteOther, true);
             QFile::setPermissions(name, p);
-#else
-           QFile::setPermissions(name,
-                QFileDevice::WriteOwner|
-                QFileDevice::WriteUser |
-                QFileDevice::WriteGroup|
-                QFileDevice::WriteOther|
-                QFileDevice::ReadOwner|
-                QFileDevice::ReadUser |
-                QFileDevice::ReadGroup|
-                QFileDevice::ReadOther
-
-                                 );
 #endif
 
         }

@@ -1,7 +1,7 @@
 #ifndef MACROS_H
 #define MACROS_H
 
-#define QT_LAST_VERSION (QT_VERSION >= QT_VERSION_CHECK(5, 8, 0))
+#define QT_OLD_VERSION (QT_VERSION <= QT_VERSION_CHECK(5, 2, 1))
 
 #define UINT(__arg__) static_cast<unsigned int>((__arg__))
 #define INT(__arg__) static_cast<int>((__arg__))
