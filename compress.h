@@ -1,11 +1,21 @@
 #ifndef COMPRESS_H
 #define COMPRESS_H
-/*
+
 #include <QString>
 #include <QMap>
 
 typedef quint32 CSize;
 #define CSizeOf sizeof(CSize)
+#define CSizeCast(__value__) static_cast<CSize>(__value__)
+
+
+// Structure of inflated files
+// [Compressed Header size CSizeOf][header][files chunk]
+
+// Structure of uncompressed header
+// [Desc][Path], [Desc][Path]....
+
+
 
 class Compress
 {
@@ -18,16 +28,21 @@ class Compress
         CSize mNameSz = 0;
 
     public:
+        Desc(){ }
+
+        Desc( const Desc& desc){ mSize = desc.mSize; mOffset = desc.mOffset; mNameSz = desc.mNameSz; }
+
         Desc(CSize sz, CSize offs, CSize nameSz) {
             mSize = sz; mOffset = offs; mNameSz = nameSz;
         }
 
-        Desc(QByteArray& data, CSize pos);
+        Desc(const QByteArray &data, CSize pos);
+
+        bool isValid(){ return mNameSz != 0; }
 
         inline CSize size(){ return mSize; }
         inline CSize offset(){ return mOffset; }
         inline CSize nameSz(){ return mNameSz; }
-        inline void setNameSz(CSize sz){ mNameSz = sz; }
         inline static CSize descSize() { return 3 * sizeof(CSize); }
 
         CSize append(QByteArray& data);
@@ -36,7 +51,7 @@ class Compress
     typedef QMap<QString, Desc> FAT;
     FAT mFat;
     QByteArray mFiles;
-    int mOffset = 0;
+    CSize mOffset = 0;
 
     void clearFat();
 
@@ -46,9 +61,12 @@ public:
     Compress();
 
     QByteArray inflate(const QString& dirPath, int level = 9);
+    bool inflateInFile(const QString& dirPath, const QString& destPath, int level = 9);
     bool deflate(const QString& dirPath);
 
-    QByteArray file(const QString& path);
+    QByteArray file(const QString& path, bool *isOk = nullptr);
 };
-*/
+
+extern Compress gSite;
+
 #endif // COMPRESS_H

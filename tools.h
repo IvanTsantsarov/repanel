@@ -20,6 +20,7 @@ public:
     static float str2float(const QString& str);
     static double str2double(const QString& str);
     static QByteArray readAll(const QString& fileName, bool* isOk = nullptr);
+    static bool writeAll(const QByteArray& data, const QString &destPath);
     static QString readAllUtf8(const QString& fileName, bool *isOk = nullptr);
     static QString json2str(const QJsonObject& json, bool isCompact = true);
     static QString json2str(const QJsonArray& jarr, bool isCompact = true);

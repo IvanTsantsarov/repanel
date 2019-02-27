@@ -382,3 +382,11 @@ response.setHeader("Pragma", "public");
 
 QNetworkInterface iface = QNetworkInterface::interfaceFromName(gPanelConfig.String("interface"));
 QString ip = iface.allAddresses().first().toString();
+
+
+#include "compress.h" // trash
+// trash begin
+Compress c;
+c.inflateInFile("../repanel/res/site", "../repanel/res/site2");
+c.deflate("../repanel/res/site2");
+// trash end

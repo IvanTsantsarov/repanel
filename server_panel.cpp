@@ -3,6 +3,7 @@
 #include <QUrl>
 
 #include "pussy.h"
+#include "compress.h"
 #include "server_panel.h"
 #include "logger.h"
 
@@ -88,9 +89,9 @@ bool RequestHandlerPanel::includeFile(QByteArray& text, const QString& srcPath ,
         }
 
         QString path = QString(SITE_PATH "/%1").arg(QString::fromUtf8(name));
-        QFile file( path );
-        if( file.open(QIODevice::ReadOnly) ) {
-            QByteArray content = file.readAll();
+
+        QByteArray content = gSite.file(path);
+        if( !content.isEmpty() ) {
             includeFile(content, path, level);
             text.replace(start - 2, len + 4, content);
         }else {
@@ -120,7 +121,7 @@ void RequestHandlerPanel::respWriteData(HttpResponse &response, const QByteArray
 
 bool RequestHandlerPanel::respFile(const QString &path, HttpRequest &request, HttpResponse &response )
 {
-    QFile file(QString(SITE_PATH "%1").arg(path));
+    QString endPath = QString(SITE_PATH "%1").arg(path);
 
     if( !request.getParameter("chExp").isEmpty() ) {
         int id = request.getParameter("chExp").toInt();
@@ -135,19 +136,21 @@ bool RequestHandlerPanel::respFile(const QString &path, HttpRequest &request, Ht
         return true;
     }
 
-    if( !file.exists() ) {
+    QByteArray fileContent = gSite.file(endPath);
+    if( fileContent.isEmpty() ) {
         gLog.error(0, QString("Site:File from panel site not exists: %1").arg(path));
         response.setStatus(404, QString("%1").arg(path).toUtf8() ); // todo error not found
         return false;
     }
 
-    if( !file.open(QIODevice::ReadOnly) ) {
-        gLog.error(0, QString("Site:Error opening file from panel site: %1").arg(path));
-        return false;
+
+    QString ext;
+
+    int suffixIndex = endPath.lastIndexOf('.');
+    if( suffixIndex >= 0 ) {
+        ext = endPath.mid(suffixIndex + 1);
     }
 
-    QFileInfo fi(file);
-    const QString ext = fi.suffix();
     QString contentType;
     bool checkInclude = false;
 
@@ -172,15 +175,14 @@ bool RequestHandlerPanel::respFile(const QString &path, HttpRequest &request, Ht
 
     response.setHeader("Content-Type", contentType.toUtf8());
 
-    QByteArray ba = file.readAll();
 
     if( checkInclude ) {
         int level = 0;
-        includeFile(ba, path, level);
+        includeFile(fileContent, path, level);
     }
 
-    ba.append("\r\n");
-    response.write(ba);
+    fileContent.append("\r\n");
+    response.write(fileContent);
 
     response.setStatus(200, "OK");
 

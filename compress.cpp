@@ -1,9 +1,33 @@
-/*
+
 #include <QDir>
 
 #include "compress.h"
 #include "tools.h"
 #include "macros.h"
+
+Compress gSite;
+
+//////////////////////////////////////////////////////////////////////////////////////////
+/// Descritor
+//////////////////////////////////////////////////////////////////////////////////////////
+
+Compress::Desc::Desc(const QByteArray &data, CSize pos)
+{
+    mSize = readCSize(data, pos);
+    mOffset = readCSize(data, pos + CSizeOf);
+    mNameSz = readCSize(data, pos + 2 * CSizeOf);
+}
+
+CSize Compress::Desc::append(QByteArray &data)
+{
+    CSize array[3] = {mSize, mOffset, mNameSz};
+    data.append( reinterpret_cast<char*>(&array), sizeof(array) );
+    return sizeof(array);
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////
+/// Compress
+//////////////////////////////////////////////////////////////////////////////////////////
 
 
 Compress::Compress()
@@ -21,10 +45,10 @@ QByteArray Compress::inflate(const QString &dirPath, int level)
     QByteArray header;
     QList<QString> keys = mFat.keys();
     foreach (QString fileName, keys) {
+        Q_ASSERT( mFat.contains(fileName) );
 
-        Desc desc = mFat.value(fileName);
+        Desc desc( mFat.value(fileName) );
         QByteArray utf8 = fileName.toUtf8();
-        desc.setNameSz(utf8.size());
         desc.append(header);
         header.append(utf8);
     }
@@ -32,12 +56,23 @@ QByteArray Compress::inflate(const QString &dirPath, int level)
     QByteArray headerInfl = qCompress(header, level);
     QByteArray filesInfl = qCompress(mFiles, level);
 
-    CSize sz = headerInfl.size();
-    QByteArray result( (char*) &sz, CSizeOf );
+    // set size of the header as first value
+    CSize sz = CSizeCast( headerInfl.size() );
+    QByteArray result( reinterpret_cast<char*>(&sz), static_cast<int>(CSizeOf) );
+
+    // add header
     result.append(headerInfl);
+
+    // add files chunk
     result.append(filesInfl);
 
     return result;
+}
+
+bool Compress::inflateInFile(const QString &dirPath, const QString &destPath, int level)
+{
+    QByteArray data = inflate(dirPath, level);
+    return Tools::writeAll(data, destPath);
 }
 
 bool Compress::deflate(const QString &path)
@@ -45,30 +80,56 @@ bool Compress::deflate(const QString &path)
     clearFat();
 
     bool isOk = false;
-    QByteArray& data = Tools::readAll(path, isOk);
+    QByteArray data = Tools::readAll(path, &isOk);
     if( !isOk ) {
         return false;
     }
 
-    CSize sz = readCSize( data, 0 );
-    QByteArray header = qUncompress( data.mid(CSizeOf, sz) );
-    int headerSize = header.size();
+    // read compressed header size
+    CSize headerSizeComp = readCSize( data, 0 );
 
-    for( CSize i = 0; i < headerSize;) {
-        sz = readCSize(header, i);
-        i += CSizeOf;
-        Desc desc(header, i);
-        i += Desc::descSize();
+    // read and decompress header with size sz
+    QByteArray header = qUncompress( data.mid(CSizeOf, static_cast<int>(headerSizeComp)) );
+    CSize headerSize = CSizeCast( header.size() );
 
+    // read fat
+    for( mOffset = 0; mOffset < headerSize;) {
+        Desc desc(header, mOffset);
+        mOffset += Desc::descSize();
+        QString path = QString::fromUtf8( header.mid( static_cast<int>(mOffset), static_cast<int>(desc.nameSz())) );
+        mFat[path] = desc;
+        mOffset += desc.nameSz();
     }
+
+    // decompress files
+
+    mFiles = qUncompress( data.mid(static_cast<int>(headerSizeComp + CSizeOf)) );
 
     return true;
 }
 
+QByteArray Compress::file(const QString &path, bool* isOk)
+{
+    Desc desc( mFat.value(path) );
+    if( !desc.isValid() ) {
+        if( isOk) {
+            *isOk = false;
+        }
+        return QByteArray();
+    }
+
+    if( isOk) {
+        *isOk = true;
+    }
+
+    return mFiles.mid( static_cast<int>(desc.offset()), static_cast<int>(desc.size()) );
+}
+
 CSize Compress::readCSize(const QByteArray &data, CSize pos)
 {
-    return data.mid(pos, sizeof(CSize)).toUInt();
+    return * (reinterpret_cast<const CSize*>(&(data.data()[pos])));
 }
+
 
 void Compress::clearFat()
 {
@@ -87,8 +148,8 @@ bool Compress::chunkReadFile(const QString &path)
 
     mFiles.append( data );
 
-    mFat[path] = Desc(data.size(), mOffset);
-    mOffset += data.size();
+    mFat[path] = Desc(data.size(), mOffset, path.length());
+    mOffset += CSizeCast( data.size() );
 
     return true;
 }
@@ -106,7 +167,7 @@ bool Compress::chunkReadDir(const QString &dirPath)
             continue;
         }
 
-        path = STR2("%1/%2", dirPath, fileName);
+        QString path = STR2("%1/%2", dirPath, fileName);
 
         QFileInfo fi(path);
         if( fi.isDir()) {
@@ -124,19 +185,3 @@ bool Compress::chunkReadDir(const QString &dirPath)
 }
 
 
-
-
-Compress::Desc::Desc(QByteArray &data, CSize pos)
-{
-    mSize = readCSize(data, pos);
-    mOffset = readCSize(data, pos + CSizeOf);
-    mNameSz = readCSize(data, pos + 2 * CSizeOf);
-}
-
-CSize Compress::Desc::append(QByteArray &data)
-{
-    CSize array[3] = {mSize, mOffset, mNameSz};
-    data.append( &array, sizeof(array) );
-    return sizeof(array);
-}
-*/

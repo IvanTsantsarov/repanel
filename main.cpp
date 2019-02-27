@@ -1,6 +1,7 @@
 #include <QCoreApplication>
 #include <QDir>
 
+#include "compress.h"
 #include "logger.h"
 #include "settings.h"
 #include "version.h"
@@ -46,6 +47,16 @@ void gQtMessageOutput(QtMsgType type, const QMessageLogContext &context, const Q
 int main(int argc, char *argv[])
 {
     qInstallMessageHandler(gQtMessageOutput);
+
+
+#ifdef QT_DEBUG
+    // make compression of the site
+    gSite.inflateInFile("../repanel/res/site", "../repanel/res/site.comp");
+    gSite.deflate("../repanel/res/site.comp");
+#else
+    // read compressed files from resources
+    gSite.deflate(":/res/site.comp");
+#endif
 
     QString dirName;
     if( argc > 1 ) {

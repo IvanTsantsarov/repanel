@@ -61,18 +61,30 @@ QByteArray Tools::readAll(const QString &fileName, bool* isOk)
 
     if( !f.exists() ) {
         if( isOk ) *isOk = false;
-        gLog.error(2, QString("Tools::readAll(): File not exists %1").arg(fileName));
+        gLog.error(1, QString("Tools::readAll(): File not exists %1").arg(fileName));
         return QByteArray();
     }
 
     if( !f.open(QIODevice::ReadOnly)) {
         if( isOk ) *isOk = false;
-        gLog.error(2, QString("Tools::readAll(): Error opening %1").arg(fileName));
+        gLog.error(1, QString("Tools::readAll(): Error opening %1").arg(fileName));
         return QByteArray();
     }
 
     if( isOk ) *isOk = true;
     return f.readAll();
+}
+
+bool Tools::writeAll(const QByteArray &data, const QString &destPath)
+{
+    QFile f(destPath);
+
+    if( !f.open(QIODevice::WriteOnly)) {
+        gLog.error(1, QString("Tools::wwriteAll(): Error opening %1").arg(destPath));
+        return false;
+    }
+
+    return f.write(data) == data.size();
 }
 
 QString Tools::readAllUtf8(const QString &fileName, bool* isOk )

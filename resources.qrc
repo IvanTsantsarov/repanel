@@ -17,8 +17,8 @@
         <file>res/conf/stream.ini</file>
         <file>res/conf/groups.ini</file>
         <file>res/scripts/update.sh</file>
-        <file>res/site/index.html</file>
         <file>res/icon.png</file>
         <file>res/site.tar.gz</file>
+        <file>res/site.comp</file>
     </qresource>
 </RCC>
