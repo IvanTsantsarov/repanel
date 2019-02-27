@@ -6,14 +6,6 @@
 #include "macros.h"
 
 
-#ifdef QT_NO_DEBUG
-    #define SETTINGS_PARENT_DIR "~/.config"
-    #define SETTINGS_NAME_DIR "repanel"
-    #define SETTINGS_DIR SETTINGS_PARENT_DIR "/" SETTINGS_NAME_DIR
-#else
-    #define SETTINGS_DIR "./"
-#endif
-
 Settings gPanelConfig;
 Settings gChannelsConfig;
 Settings gGroupsConfig;
@@ -27,18 +19,10 @@ Settings::Settings()
 void Settings::init(const QString& name, bool restoreFromResouces)
 {
     mName = name;
-    QString path = STR2( "%1/%2", SETTINGS_DIR, name);
-
-#ifdef QT_NO_DEBUG
-    QDir dir(SETTINGS_PARENT_DIR);
-    if( !dir.exists(SETTINGS_NAME_DIR) ) {
-        dir.mkdir(SETTINGS_NAME_DIR);
-    }
-#endif
 
     if( restoreFromResouces ) {
         // ovewrite in debug mode
-        QFile fileIni(path);
+        QFile fileIni(name);
         QFile fileResourceIni( QString(":/res/conf/%1").arg(name) );
 
         if( !fileResourceIni.exists() ) {
@@ -51,7 +35,7 @@ void Settings::init(const QString& name, bool restoreFromResouces)
         fileResourceIni.copy(name);
     #else
         if( !fileIni.exists() ) {
-            fileResourceIni.copy(path);
+            fileResourceIni.copy(name);
         }
     #endif
         fileResourceIni.flush();
@@ -60,8 +44,13 @@ void Settings::init(const QString& name, bool restoreFromResouces)
         if( !file.exists() ) {
             gLog.warning(0, QString("Settings (config) file not exists: %1").arg(file.fileName()));
         } else {
-            QFile::Permissions p = QFile::permissions(name);
 #if QT_LAST_VERSION
+            QFile::Permissions p = QFile::permissions(name);
+            p.setFlag(QFile::ReadOwner, true);
+            p.setFlag(QFile::ReadUser , true);
+            p.setFlag(QFile::ReadGroup, true);
+            p.setFlag(QFile::ReadOther, true);
+
             p.setFlag(QFile::WriteOwner, true);
             p.setFlag(QFile::WriteUser , true);
             p.setFlag(QFile::WriteGroup, true);
@@ -72,7 +61,13 @@ void Settings::init(const QString& name, bool restoreFromResouces)
                 QFileDevice::WriteOwner|
                 QFileDevice::WriteUser |
                 QFileDevice::WriteGroup|
-                QFileDevice::WriteOther );
+                QFileDevice::WriteOther|
+                QFileDevice::ReadOwner|
+                QFileDevice::ReadUser |
+                QFileDevice::ReadGroup|
+                QFileDevice::ReadOther
+
+                                 );
 #endif
 
         }
