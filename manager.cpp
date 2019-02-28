@@ -145,6 +145,7 @@ void Manager::checkNetworkInterface(QString& ifaceName)
 
     if( ifaceName.isEmpty() ) {
         gLog.info(0, STR2("No network i-face available: Using local host %1 (%2)...", ifaceName, ip) );
+        ifaceName = ifaceLocal;
     }
 
 
