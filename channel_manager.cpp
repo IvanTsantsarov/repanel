@@ -327,17 +327,18 @@ QString ChannelManager::exportM3u(int groupId, bool isOutput )
 
 bool ChannelManager::channelDelete(int id)
 {
+    mMutex.lock();
+
     Channel* ch = channel(id);
     if( !ch) {
+        mMutex.unlock();
         return false;
     }
 
-    ch->setEnabled(false);
+    ChannelReq* req = new ChannelReq;
+    req->action = Action::Delete;
 
-    mChannels.remove(id);
-
-    delete ch;
-
+    mMutex.unlock();
     return true;
 }
 
@@ -353,8 +354,8 @@ int ChannelManager::newChannel(QString _name, QString _source, QString _sourceBa
         }
     }
 
-    NewChannel* ch = new NewChannel;
-    ch->isSet = false;
+    ChannelReq* ch = new ChannelReq;
+    ch->action = Action::New;
     ch->id = id;
     ch->name = _name;
     ch->source = _source;
@@ -362,7 +363,8 @@ int ChannelManager::newChannel(QString _name, QString _source, QString _sourceBa
     ch->cmd = _cmd;
     ch->group = _group;
     ch->isEnabled = _isEnabled;
-    mNewChannels.append(ch);
+
+    mChannelsRequest.append(ch);
 
     mMutex.unlock();
     return id;
@@ -372,8 +374,8 @@ void ChannelManager::setChannel(int id, QString _name, QString _source, QString 
 {
     mMutex.lock();
 
-    NewChannel* ch = new NewChannel;
-    ch->isSet = true;
+    ChannelReq* ch = new ChannelReq;
+    ch->action = Action::Set;
     ch->id = id;
     ch->name = _name;
     ch->source = _source;
@@ -381,11 +383,22 @@ void ChannelManager::setChannel(int id, QString _name, QString _source, QString 
     ch->cmd = _cmd;
     ch->group = _group;
 
-    mNewChannels.append(ch);
+    mChannelsRequest.append(ch);
 
     mMutex.unlock();
 }
 
+void ChannelManager::enableChannel(int id, bool is)
+{
+    ChannelReq* ch = new ChannelReq;
+    ch->action = is ? Action::Enable : Action::Disable;
+    ch->id = id;
+}
+
+void gEnableChannel(Channel* ch, bool is)
+{
+    ch->setEnabled(is);
+}
 
 void ChannelManager::update()
 {
@@ -401,23 +414,44 @@ void ChannelManager::update()
     }
 
 
-    foreach(NewChannel* nc, mNewChannels){
+    foreach(ChannelReq* chReq, mChannelsRequest){
         Channel* ch = nullptr;
-        if( !nc->isSet ) {
-             ch = new Channel(this, nc->id, nc->name, nc->source, nc->sourceBack, nc->cmd, nc->group, nc->isEnabled);
-            mChannels[nc->id] = ch;
-        }else {
-            ch = channel(nc->id);
-            ch->set(nc->name, nc->source, nc->sourceBack, nc->cmd, nc->group);
+
+        switch(chReq->action) {
+
+        case Action::Enable:
+            gEnableChannel( ch, true );
+            break;
+
+        case Action::Disable:
+            gEnableChannel( ch, false );
+            break;
+
+        case Action::Set: {
+            ch = new Channel(this, chReq->id, chReq->name, chReq->source, chReq->sourceBack, chReq->cmd, chReq->group, chReq->isEnabled);
+            mChannels[chReq->id] = ch;
         }
-        delete nc;
+            break;
+
+        case Action::New:
+            ch = channel(chReq->id);
+            ch->set(chReq->name, chReq->source, chReq->sourceBack, chReq->cmd, chReq->group);
+            break;
+
+        case Action::Delete:
+            gEnableChannel( ch, false );
+            mChannels.remove(ch->id());
+            delete ch;
+        }
+
+        delete chReq;
     }
 
-    if( mNewChannels.count() ) {
-        mNewChannels.clear();
+
+    if( mChannelsRequest.count() ) {
+        mChannelsRequest.clear();
         save();
     }
-
 
     mMutex.unlock();
 }

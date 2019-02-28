@@ -265,10 +265,10 @@ void Manager::onCommand(QString str)
             } else {
                 if( str2 == "on" ) {
                     if( ch->isEnabled() ) gLog.answer( QString("Channel %1 is already ON").arg(int1) );
-                    else ch->setEnabled(true);
+                    else mChannelManager->enableChannel(ch->id(), true);
                 } else if( str2 == "off" ) {
                     if( !ch->isEnabled() ) gLog.answer( QString("Channel %1 is already OFF").arg(int1) );
-                    else ch->setEnabled(false);
+                    else mChannelManager->enableChannel(ch->id(), false);
                 } else if( str2 == "del" ) {
                     if( channelDelete(int1)) {
                         gLog.answer( QString("Channel %1 deleted").arg(int1) );
@@ -462,7 +462,7 @@ bool Manager::channelEnable(int id, bool is)
         return false;
     }
 
-    ch->setEnabled(is);
+    mChannelManager->enableChannel(ch->id(), is );
     return true;
 }
 

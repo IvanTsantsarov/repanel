@@ -45,6 +45,8 @@ ProcessTop::ProcessTop(ChannelManager* channelManager, QObject *parent) :
     Process ( PROCESS_TOP_CMD "0", 1000, 0, parent), // trash 0 restart timeout must be 1000
     mManager(channelManager)
 {
+    mMemAll = mMemFree = mMemUsed = 0;
+    mCPU = mMemUsedPerc = 0;
 
 }
 

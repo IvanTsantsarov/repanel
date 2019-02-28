@@ -10,7 +10,7 @@
 HttpConnectionHandlerPool::HttpConnectionHandlerPool(const QSettings *settings, HttpRequestHandler *requestHandler)
     : QObject()
 {
-    Q_ASSERT(settings!=0);
+    Q_ASSERT(settings!=nullptr);
     this->settings=settings;
     this->requestHandler=requestHandler;
     this->sslConfiguration=NULL;
@@ -34,7 +34,7 @@ HttpConnectionHandlerPool::~HttpConnectionHandlerPool()
 
 HttpConnectionHandler* HttpConnectionHandlerPool::getConnectionHandler()
 {
-    HttpConnectionHandler* freeHandler=0;
+    HttpConnectionHandler* freeHandler=nullptr;
     mutex.lock();
     // find a free handler in pool
     foreach(HttpConnectionHandler* handler, pool)

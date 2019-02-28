@@ -16,6 +16,8 @@ class Channel : public UnitId
 {
     Q_OBJECT
 
+    friend void gEnableChannel(Channel* ch, bool is);
+
     bool mIsEnabled = false;
     QString mSource;
     QString mSourceBack;
@@ -53,6 +55,8 @@ private:
     Status mStatus = Status::NotRunning;
     ChannelManager* mManager = nullptr;
 
+    void setEnabled(bool is);
+
 public:
     Channel(ChannelManager* _manager, int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled);
     Channel(ChannelManager* _manager, int _section, int _delay);
@@ -85,7 +89,6 @@ public:
     QJsonObject toJSon(JsonMode mode = JsonMode::Refresh);
     static QJsonObject emptyJson();
 
-    void setEnabled(bool is);
     bool isEnabled(){ return mIsEnabled; }
     bool isStreaming();
 

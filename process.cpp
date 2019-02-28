@@ -16,7 +16,7 @@ Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject
 
     mProcess = new QProcess();
     mUpTime = new UpTime;
-    mTimerStartRemote = new QTimer(this);
+    //mTimerStartRemote = new QTimer(this);
 
     connect( mProcess, SIGNAL(started()), this, SLOT(onStarted()) );
 
@@ -124,12 +124,8 @@ void Process::kill(bool noRestart)
 
 void Process::start()
 {
-    if( QThread::currentThread() == qApp->thread() ) {
-        mProcess->start(mCmd);
-    } else {
-        mTimerStartRemote->moveToThread(qApp->thread());
-        mTimerStartRemote->singleShot(100, this, SLOT(onStartRemote()) );
-    }
+    Q_ASSERT( QThread::currentThread() == qApp->thread() );
+    mProcess->start(mCmd);
 }
 
 

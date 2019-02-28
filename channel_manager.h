@@ -30,15 +30,24 @@ class ChannelManager : public QObject
 
     void removeClient(Client *cl);
 
-    struct NewChannel {
-        bool isSet;
+    enum struct Action
+    {
+        Enable = 0,
+        Disable,
+        Set,
+        New,
+        Delete
+    };
+
+    struct ChannelReq {
+        Action action;
         int id;
         QString name, source, sourceBack, cmd;
         int group;
         bool isEnabled;
     };
 
-    QList<NewChannel*> mNewChannels;
+    QList<ChannelReq*> mChannelsRequest;
 
 public:
     void init();
@@ -49,6 +58,7 @@ public:
 
     int newChannel(QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled);
     void setChannel(int id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group );
+    void enableChannel(int id, bool is);
 
     Client* addClient(int channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket);
 

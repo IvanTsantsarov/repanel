@@ -14,12 +14,10 @@ class Process : public QObject
     QProcess* mProcess = nullptr;
     UpTime* mUpTime = nullptr;
 
-    uint mRestartTimout;
-    uint mTimeToKill;
+    uint mRestartTimout = 0;
+    uint mTimeToKill = 0;
 
     bool mIsBinaryStdout = false;
-
-    QTimer* mTimerStartRemote = nullptr;
 
 protected:
 

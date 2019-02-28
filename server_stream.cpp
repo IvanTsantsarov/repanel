@@ -168,7 +168,9 @@ bool SocketReader::parseHeader(const QString &line)
 QString SocketReader::headersToString()
 {
     QString result;
-    foreach(QString key, mHeaders.keys()) {
+
+    QStringList keys = mHeaders.keys();
+    foreach(QString key, keys) {
         result.append( QString("%1: %2\n").arg(key).arg(mHeaders[key]) );
     }
     return result;
