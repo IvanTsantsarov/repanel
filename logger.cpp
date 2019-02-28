@@ -291,9 +291,8 @@ void Logger::setVerbose(int verbose)
 void Logger::cuInternal(const QString& str)
 {
     if( !mIsModern ) return;
-
     mMutex.lock();
-    mCuCmd.append( str );
+    QTextStream(stdout) << str;
     mMutex.unlock();
 }
 
@@ -385,13 +384,14 @@ void Logger::cuRegion(int top, int bottom)
 void Logger::onUpdate()
 {
     if( !mIsModern ) return;
-
+/*
     mMutex.lock();
 
     QTextStream(stdout) << mCuCmd;
     mCuCmd.clear();
 
     mMutex.unlock();
+*/
 }
 
 
