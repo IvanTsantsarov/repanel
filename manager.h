@@ -35,6 +35,8 @@ class Manager : public QObject
 
     QTimer mTimerUpdate, mTimerOutput;
     QString mLastCommand = "help";
+
+    void checkNetworkInterface(QString& ifaceName);
 public:
     explicit Manager(QObject *parent = nullptr);
     ~Manager();

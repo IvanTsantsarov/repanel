@@ -76,48 +76,13 @@ void Manager::init(QString ifaceName)
     f.close();
 
     gLog.answer(printNetworkInterfaces());
-
-    if( ifaceName.isEmpty() ) {
-        ifaceName = gPanelConfig.String("interface");
-    }
+    checkNetworkInterface(ifaceName);
 
     gLog.answer( "*************************************************");
     gLog.answer( STR1("Current directory is:\n%1", QDir::current().path()));
     gLog.answer( "*************************************************");
 
     int refreshTimeout = gPanelConfig.Int("refreshTimeout");
-
-    if( ifaceName.isEmpty() ) {
-        gLog.error(0, QString("*** Critical! *** Network interface NAME MISSING in %1. Add \"interface\" field in config file! Aborting...")
-                   .arg(PANEL_CONFIG_NAME) );
-
-        gLog.flush();
-        exit(1);
-    } else {
-
-        QNetworkInterface iface = QNetworkInterface::interfaceFromName(ifaceName);
-
-        if( !iface.isValid() ) {
-            gLog.error(0, QString("*** Critical! *** Network interface %1 from %2 is INVALID! Aborting...")
-                       .arg(ifaceName)
-                       .arg(PANEL_CONFIG_NAME));
-            gLog.flush();
-            exit(2);
-        };
-
-        QNetworkInterface::InterfaceFlags flags = iface.flags();
-        if( !flags.testFlag(QNetworkInterface::IsUp) ) {
-            gLog.warning(0, QString("Network interface %1 from %2 IS DOWN!")
-                         .arg(ifaceName)
-                         .arg(PANEL_CONFIG_NAME));
-        }
-
-        if( !flags.testFlag(QNetworkInterface::IsRunning) ) {
-            gLog.warning(0, QString("Network interface %1 from %2 is NOT RUNNING!")
-                         .arg(ifaceName)
-                         .arg(PANEL_CONFIG_NAME));
-        }
-    }
 
     mProcessTop->init();
 
@@ -140,6 +105,60 @@ void Manager::init(QString ifaceName)
     gLog.cleanLogs();
 
     gLog.print("Loaded. Type \"help\" to see all commands...", Logger::Color::FG_CYAN);
+}
+
+
+void Manager::checkNetworkInterface(QString& ifaceName)
+{
+    if( ifaceName.isEmpty() ) {
+        ifaceName = gPanelConfig.String("interface");
+    }
+
+    if( ifaceName.isEmpty() ) {
+        gLog.info(1, QString("Network interface missing in %1. Checking for available interfaces.").arg(gPanelConfig.name()) );
+
+        QList<QNetworkInterface> ifList = QNetworkInterface::allInterfaces();
+        foreach(QNetworkInterface iface, ifList)
+        {
+            QList<QNetworkAddressEntry> addrList = iface.addressEntries();
+            foreach(QNetworkAddressEntry entry, addrList) {
+                QString ip = QHostAddress( entry.ip().toIPv4Address()).toString();
+
+                if( ip != "0.0.0.0" && ip != "127.0.0.1") {
+                    ifaceName = iface.humanReadableName();
+                    gLog.info(0, STR2("Auto network interface choosen: %1 (%2)", ifaceName, ip) );
+                    break;
+                }
+            }
+
+            if( !ifaceName.isEmpty() ) {
+                break;
+            }
+        }
+    }
+
+    QNetworkInterface iface = QNetworkInterface::interfaceFromName(ifaceName);
+
+    if( !iface.isValid() ) {
+        gLog.error(0, QString("*** Critical! *** Network interface \"%1\" INVALID! Please specify it in %2! Aborting...")
+                   .arg(ifaceName)
+                   .arg(PANEL_CONFIG_NAME));
+        gLog.flush();
+        exit(2);
+    };
+
+    QNetworkInterface::InterfaceFlags flags = iface.flags();
+    if( !flags.testFlag(QNetworkInterface::IsUp) ) {
+        gLog.warning(0, QString("Network interface %1 from %2 IS DOWN!")
+                     .arg(ifaceName)
+                     .arg(PANEL_CONFIG_NAME));
+    }
+
+    if( !flags.testFlag(QNetworkInterface::IsRunning) ) {
+        gLog.warning(0, QString("Network interface %1 from %2 is NOT RUNNING!")
+                     .arg(ifaceName)
+                     .arg(PANEL_CONFIG_NAME));
+    }
 }
 
 void Manager::printHelp()
