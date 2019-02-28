@@ -35,10 +35,27 @@ Compress::Compress()
 
 }
 
-QByteArray Compress::inflate(const QString &dirPath, int level)
+QByteArray Compress::inflate(const QString &dirPath, bool isReducePath, int level)
 {
+    QDir originalDir;
+    bool readResult;
+
     clearFat();
-    if( !chunkReadDir(dirPath)) {
+
+    if( isReducePath ) {
+        originalDir = QDir::current();
+        QDir::setCurrent(dirPath);
+        readResult = chunkReadDir("");
+    } else {
+        readResult = chunkReadDir(dirPath);
+    }
+
+    if( isReducePath ) {
+        QDir::setCurrent(originalDir.path());
+    }
+
+
+    if( !readResult) {
         return QByteArray();
     }
 
@@ -69,9 +86,9 @@ QByteArray Compress::inflate(const QString &dirPath, int level)
     return result;
 }
 
-bool Compress::inflateInFile(const QString &dirPath, const QString &destPath, int level)
+bool Compress::inflateInFile(const QString &dirPath, const QString &destPath, bool isReducePath, int level)
 {
-    QByteArray data = inflate(dirPath, level);
+    QByteArray data = inflate(dirPath, isReducePath, level);
     return Tools::writeAll(data, destPath);
 }
 
@@ -167,7 +184,9 @@ bool Compress::chunkReadDir(const QString &dirPath)
             continue;
         }
 
-        QString path = STR2("%1/%2", dirPath, fileName);
+        QString path = dirPath.isEmpty() ?
+                    fileName :
+                    STR2("%1/%2", dirPath, fileName);
 
         QFileInfo fi(path);
         if( fi.isDir()) {

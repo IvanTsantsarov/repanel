@@ -51,7 +51,7 @@ int main(int argc, char *argv[])
 
 #ifdef QT_DEBUG
     // make compression of the site
-    gSite.inflateInFile("../repanel/res/site", "../repanel/res/site.comp");
+    gSite.inflateInFile("../repanel/res/site", "../repanel/res/site.comp", true);
     gSite.deflate("../repanel/res/site.comp");
 #else
     // read compressed files from resources

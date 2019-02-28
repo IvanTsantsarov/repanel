@@ -60,8 +60,8 @@ class Compress
 public:
     Compress();
 
-    QByteArray inflate(const QString& dirPath, int level = 9);
-    bool inflateInFile(const QString& dirPath, const QString& destPath, int level = 9);
+    QByteArray inflate(const QString& dirPath, bool isReducePath, int level = 9);
+    bool inflateInFile(const QString& dirPath, const QString& destPath, bool isReducePath, int level = 9);
     bool deflate(const QString& dirPath);
 
     QByteArray file(const QString& path, bool *isOk = nullptr);

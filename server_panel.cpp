@@ -88,8 +88,7 @@ bool RequestHandlerPanel::includeFile(QByteArray& text, const QString& srcPath ,
             return false;
         }
 
-        QString path = QString(SITE_PATH "/%1").arg(QString::fromUtf8(name));
-
+        QString path = QString::fromUtf8(name);//QString(SITE_PATH "/%1").arg(QString::fromUtf8(name));
         QByteArray content = gSite.file(path);
         if( !content.isEmpty() ) {
             includeFile(content, path, level);
@@ -121,7 +120,7 @@ void RequestHandlerPanel::respWriteData(HttpResponse &response, const QByteArray
 
 bool RequestHandlerPanel::respFile(const QString &path, HttpRequest &request, HttpResponse &response )
 {
-    QString endPath = QString(SITE_PATH "%1").arg(path);
+    QString endPath = path.mid(1);//QString(SITE_PATH "%1").arg(path);
 
     if( !request.getParameter("chExp").isEmpty() ) {
         int id = request.getParameter("chExp").toInt();
