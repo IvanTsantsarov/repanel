@@ -114,6 +114,8 @@ void Manager::checkNetworkInterface(QString& ifaceName)
         ifaceName = gPanelConfig.String("interface");
     }
 
+    QString ifaceLocal, ip;
+
     if( ifaceName.isEmpty() ) {
         gLog.info(1, QString("Network interface missing in %1. Checking for available interfaces.").arg(gPanelConfig.name()) );
 
@@ -122,11 +124,15 @@ void Manager::checkNetworkInterface(QString& ifaceName)
         {
             QList<QNetworkAddressEntry> addrList = iface.addressEntries();
             foreach(QNetworkAddressEntry entry, addrList) {
-                QString ip = QHostAddress( entry.ip().toIPv4Address()).toString();
+                ip = QHostAddress( entry.ip().toIPv4Address()).toString();
+
+                if( ip == "127.0.0.1") {
+                    ifaceLocal = ifaceName;
+                }
 
                 if( ip != "0.0.0.0" && ip != "127.0.0.1") {
                     ifaceName = iface.humanReadableName();
-                    gLog.info(0, STR2("Auto network interface choosen: %1 (%2)", ifaceName, ip) );
+                    gLog.info(0, STR2("Auto network i-face choosen: %1 (%2)", ifaceName, ip) );
                     break;
                 }
             }
@@ -136,6 +142,11 @@ void Manager::checkNetworkInterface(QString& ifaceName)
             }
         }
     }
+
+    if( ifaceName.isEmpty() ) {
+        gLog.info(0, STR2("No network i-face available: Using local host %1 (%2)...", ifaceName, ip) );
+    }
+
 
     QNetworkInterface iface = QNetworkInterface::interfaceFromName(ifaceName);
 
