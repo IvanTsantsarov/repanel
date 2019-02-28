@@ -75,6 +75,13 @@ void Manager::init(QString ifaceName)
     gLog.print( QString::fromUtf8(f.readAll()), Logger::Color::FG_YELLOW );
     f.close();
 
+    QString restreamerPath = gStreamConfig.String("restreamerPath");
+    if( !gOS.runShellCmd(restreamerPath)) {
+        gLog.error(0, STR2("*** Critical error! Restreamer tool \"%1\" specified in \"%2\" as \"restreamerPath\" value NOT EXISTS! Aborting...", restreamerPath, gStreamConfig.name()) );
+        gLog.flush();
+        exit(-1);
+    }
+
     gLog.answer(printNetworkInterfaces());
     checkNetworkInterface(ifaceName);
 
@@ -196,7 +203,7 @@ void Manager::printHelp()
                  "   kick [clientId]: Disconnect client with specified id \n"
                  "   r: Repeat last command\n"
                  "   pussy: Yet another sweety\n"
-                 "   restart: Restart Repanel\n"
+                 "   restart: Restart Repanel. You can use also command \"brexit\"\n"
                  "   stream [id]: Print stream info\n"
                  "   verb [0..3]: Set verbose level\n"
                  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
@@ -334,7 +341,7 @@ void Manager::onCommand(QString str)
         case 4: gLog.answer( gStreamConfig.toString() ); break;
         }
 
-    } else if( cmd == "exit" ) {
+    } else if( cmd == "exit" ||  cmd == "quit") {
         qApp->quit();
     } else if( cmd == "import" ) {
         if( str1.isEmpty() ) {
@@ -376,7 +383,7 @@ void Manager::onCommand(QString str)
         gLog.answer( mProcessNetwork->string() );
     } else if( cmd == "pussy" ) {
         gLog.answer(gPussy.get() );
-    } else if( cmd == "restart" ) {
+    } else if( cmd == "restart" || cmd == "brexit" ) {
         gOS.restartApp();
     } else if( cmd == "verb" ) {
         if( !argCount ) {
