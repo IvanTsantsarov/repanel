@@ -49,6 +49,8 @@ class ChannelManager : public QObject
 
     QList<ChannelReq*> mChannelsRequest;
 
+    void manipulateChannelsRequest(bool isClear, ChannelReq* req = nullptr);
+
 public:
     void init();
 
