@@ -33,7 +33,6 @@ public:
     SocketReader( ChannelManager* manager, QTcpSocket* socket, int maxRequestSize);
     ~SocketReader();
 
-
 private slots:
     void readyRead();
     void onDisconnect();
@@ -51,6 +50,7 @@ class ServerStream : public QObject
 public:
     ServerStream(ChannelManager* manager, QObject *parent = nullptr);
     void listen();
+    QString networkInterface();
 
 private slots:
     void onNewConnection();

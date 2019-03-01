@@ -1,3 +1,5 @@
+#include <QNetworkInterface>
+
 #include <QTcpServer>
 #include <QTcpSocket>
 

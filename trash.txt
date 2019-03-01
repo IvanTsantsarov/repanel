@@ -390,3 +390,35 @@ Compress c;
 c.inflateInFile("../repanel/res/site", "../repanel/res/site2");
 c.deflate("../repanel/res/site2");
 // trash end
+
+
+
+QString ServerStream::networkInterface()
+{
+    QHostAddress address = mServer->serverAddress();
+    QString ifaceName, ifaceNameLocal;
+
+    QList<QNetworkInterface> ifList = QNetworkInterface::allInterfaces();
+    foreach(QNetworkInterface iface, ifList)
+    {
+        QList<QNetworkAddressEntry> addrList = iface.addressEntries();
+        foreach(QNetworkAddressEntry entry, addrList) {
+            if( entry.ip() == address ) {
+                ifaceName = iface.name();
+            } else if( QHostAddress(entry.ip().toIPv4Address()).toString() == "127.0.0.1" ) {
+                ifaceNameLocal = iface.name();
+            }
+
+        }
+    }
+
+    if( ifaceName.isEmpty() ) {
+        return ifaceNameLocal;
+    }
+
+    return ifaceName;
+}
+
+
+//#include <QNetworkAccessManager>
+//#include <QNetworkConfiguration>

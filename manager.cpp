@@ -1,8 +1,7 @@
+#include <QNetworkInterface>
+
 #include <QDir>
 #include <QCoreApplication>
-#include <QNetworkInterface>
-#include <QNetworkAccessManager>
-#include <QNetworkConfiguration>
 
 #include "manager.h"
 #include "pussy.h"
@@ -69,7 +68,7 @@ Manager::~Manager()
     mUpTime = nullptr;
 }
 
-void Manager::init(QString ifaceName)
+void Manager::init()
 {
     gOS.init();
 
@@ -86,7 +85,6 @@ void Manager::init(QString ifaceName)
     }
 
     gLog.answer(printNetworkInterfaces());
-    checkNetworkInterface(ifaceName);
 
     gLog.answer( "*************************************************");
     gLog.answer( STR1("Current directory is:\n%1", QDir::current().path()));
@@ -96,11 +94,12 @@ void Manager::init(QString ifaceName)
 
     mProcessTop->init();
 
-    mProcessNetwork->init(ifaceName, refreshTimeout);
+    mProcessNetwork->init( getNetworkInterface(), refreshTimeout);
 
     if( gStreamConfig.Bool("enabled") ) {
         mChannelManager->init();
         mServerStream->listen();
+
     } else {
         gLog.warning(0, QString("Channels disabled from %1").arg(STREAMS_CONFIG_NAME) );
     }
@@ -117,13 +116,9 @@ void Manager::init(QString ifaceName)
     gLog.print("Loaded. Type \"help\" to see all commands...", Logger::Color::FG_CYAN);
 }
 
-
-void Manager::checkNetworkInterface(QString& ifaceName)
+QString Manager::getNetworkInterface()
 {
-    if( ifaceName.isEmpty() ) {
-        ifaceName = gPanelConfig.String("interface");
-    }
-
+    QString ifaceName = gPanelConfig.String("interface");;
     QString ifaceLocal, ip;
 
     if( ifaceName.isEmpty() ) {
@@ -158,7 +153,6 @@ void Manager::checkNetworkInterface(QString& ifaceName)
         ifaceName = ifaceLocal;
     }
 
-
     QNetworkInterface iface = QNetworkInterface::interfaceFromName(ifaceName);
 
     if( !iface.isValid() ) {
@@ -181,7 +175,11 @@ void Manager::checkNetworkInterface(QString& ifaceName)
                      .arg(ifaceName)
                      .arg(PANEL_CONFIG_NAME));
     }
+
+    return ifaceName;
 }
+
+
 
 void Manager::printHelp()
 {
