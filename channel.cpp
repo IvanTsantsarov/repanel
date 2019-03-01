@@ -54,7 +54,7 @@ void Channel::deleteStreams()
         disconnect( mStreamBk, SIGNAL(onStreamStart()), this, SLOT(onSecondaryStart()) );
         disconnect( mStreamBk, SIGNAL(onStreamStop()), this, SLOT(onSecondaryStop()) );
         delete mStreamBk;
-        mStream = nullptr;
+        mStreamBk = nullptr;
     };
 }
 

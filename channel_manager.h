@@ -52,6 +52,7 @@ class ChannelManager : public QObject
     void manipulateChannelsRequest(bool isClear, ChannelReq* req = nullptr);
 
 public:
+    ~ChannelManager();
     void init();
 
     Channel* channel(int id){ return mChannels.value(id); }

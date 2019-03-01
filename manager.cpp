@@ -64,6 +64,9 @@ Manager::~Manager()
 
     delete mChannelManager;
     mChannelManager = nullptr;
+
+    delete mUpTime;
+    mUpTime = nullptr;
 }
 
 void Manager::init(QString ifaceName)

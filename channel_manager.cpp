@@ -463,3 +463,21 @@ void ChannelManager::manipulateChannelsRequest(bool isClear, ChannelReq *req)
     mMutex.unlock();
 }
 
+ChannelManager::~ChannelManager()
+{
+    foreach(Group* gr, mGroups) {
+        delete gr;
+    }
+    mGroups.clear();
+
+    foreach(Client* cl, mClients) {
+        delete cl;
+    }
+    mClients.clear();
+
+    foreach(Channel* ch, mChannels) {
+        delete ch;
+    }
+    mChannels.clear();
+}
+
