@@ -23,8 +23,6 @@ Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject
     connect( mProcess, SIGNAL(readyReadStandardOutput()), this, SLOT(onReadyReadStdout()) );
     connect( mProcess, SIGNAL(readyReadStandardError()), this, SLOT(onReadyReadError()) );
 
-    connect( this, SIGNAL(startRemoteSignal()), this, SLOT(onStartRemoteSignal()) );
-
     connect(mProcess, static_cast<void(QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),
             [=](int exitCode, QProcess::ExitStatus exitStatus){
 

@@ -88,6 +88,12 @@ QByteArray Compress::inflate(const QString &dirPath, bool isReducePath, int leve
 
 bool Compress::inflateInFile(const QString &dirPath, const QString &destPath, bool isReducePath, int level)
 {
+    QDir dir(dirPath);
+
+    if(  !dir.exists() ) {
+        return false;
+    }
+
     QByteArray data = inflate(dirPath, isReducePath, level);
     return Tools::writeAll(data, destPath);
 }
@@ -98,7 +104,7 @@ bool Compress::deflate(const QString &path)
 
     bool isOk = false;
     QByteArray data = Tools::readAll(path, &isOk);
-    if( !isOk ) {
+    if( !isOk || data.isEmpty() ) {
         return false;
     }
 

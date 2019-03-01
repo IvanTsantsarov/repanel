@@ -2,7 +2,8 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
-
+#include <QSettings>
+#include <iostream>
 
 #include "logger.h"
 #include "macros.h"
@@ -80,12 +81,9 @@ Logger::~Logger()
 
 void Logger::init()
 {
-    // mCuCmd.append(CU_CMD "?6l");
-
-    // cuPos(5, 1);
-    // cuRegion(2, 47);
-    // cuPos(48, 1);
-    // cuSave();
+    // gPanelConfig not available here, because Logger is first to initialize
+    QSettings s(PANEL_CONFIG_NAME);
+    mIsModern = s.value("isModernTerminal").toBool();
 
     connect( &mTimerUpdate, SIGNAL(timeout()), this, SLOT(onUpdate()) );
     mTimerUpdate.start(LOG_UPDATE_TIMEOUT);
@@ -108,7 +106,12 @@ void Logger::cleanLogs()
     foreach(QString fileName, files) {
         QString path = STR2("%1/%2", LOG_DIR, fileName);
         QFileInfo fi(path);
+
+#if QT_OLD_VERSION
         if( fi.created() < dt ) {
+#else
+        if( fi.birthTime() < dt ){
+#endif
             QFile f(path);
             f.remove();
         }
@@ -117,13 +120,16 @@ void Logger::cleanLogs()
 
 void Logger::print(const QString& txt, Logger::Color fg, Logger::Color bg, bool isNewLine)
 {
-//  cuSave();
+    if( !mIsModern ) {
+        std::cout << txt.toUtf8().data() << "\n";
+        return;
+    }
+
     cuPos(mCuLine, 1);
     cuColor(fg, bg);
     if( !mIsLastNewLine && isNewLine ) cuPrint("\n\r");
     cuPrint(txt);
     if( isNewLine ) cuPrint("\n\r");
-//  cuLoad();
 
     printHeader();
 
@@ -288,11 +294,19 @@ void Logger::setVerbose(int verbose)
 /// Cursor commands
 //////////////////////////////////////////////////////////////////////////////////////////
 
-void Logger::cuInternal(const QString& str)
+void Logger::cuInternal(const QString& str, bool isPrint)
 {
     if( !mIsModern ) return;
+
     mMutex.lock();
-    QTextStream(stdout) << str;
+
+    if( isPrint ) {
+        QTextStream(stdout) << mCuCmd;
+        mCuCmd.clear();
+    } else  {
+        mCuCmd.append(str);
+    }
+
     mMutex.unlock();
 }
 
@@ -305,7 +319,7 @@ void Logger::cuClear()
 void Logger::cuAttr(Logger::CuAttr attr)
 {
     if( !mIsModern ) return;
-        cuInternal( QString(CU_CMD "%1m").arg(static_cast<int>(attr)) );
+    cuInternal( QString(CU_CMD "%1m").arg(static_cast<int>(attr)) );
 
 }
 
@@ -322,9 +336,8 @@ void Logger::cuColor(Logger::Color fg, Logger::Color bg )
 
 void Logger::cuPos(int line, int column)
 {
-    if( mIsModern ) {
-        cuInternal( QString(CU_CMD "%1;%2H").arg(line).arg(column) );
-    }
+    if( !mIsModern ) return;
+    cuInternal( QString(CU_CMD "%1;%2H").arg(line).arg(column) );
 }
 
 void Logger::cuErase()
@@ -384,14 +397,7 @@ void Logger::cuRegion(int top, int bottom)
 void Logger::onUpdate()
 {
     if( !mIsModern ) return;
-/*
-    mMutex.lock();
-
-    QTextStream(stdout) << mCuCmd;
-    mCuCmd.clear();
-
-    mMutex.unlock();
-*/
+    cuInternal( "", true );
 }
 
 

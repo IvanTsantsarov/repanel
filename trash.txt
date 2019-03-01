@@ -422,3 +422,11 @@ QString ServerStream::networkInterface()
 
 //#include <QNetworkAccessManager>
 //#include <QNetworkConfiguration>
+
+
+// mCuCmd.append(CU_CMD "?6l");
+
+// cuPos(5, 1);
+// cuRegion(2, 47);
+// cuPos(48, 1);
+// cuSave();

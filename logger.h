@@ -17,7 +17,7 @@ class Logger : public QObject
 {
     Q_OBJECT
 
-    void cuInternal(const QString& str);
+    void cuInternal(const QString& str, bool isPrint = false );
 public:
     enum struct Color {
 
