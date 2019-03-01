@@ -119,3 +119,21 @@ float Tools::rnd(float min, float max)
     return min + (max - min) * (float)rand() / (float)RAND_MAX;
 }
 
+QStringList Tools::grep(const QString &where, const QString& what)
+{
+    QStringList list;
+    int index = where.indexOf('\n');
+    int start = 0;
+    while( index >= 0) {
+        QString line = where.mid(start, index-start);
+        if( line.indexOf(what) >= 0) {
+            list.append( line );
+        }
+
+        start = index + 1;
+        index = where.indexOf('\n', start);
+    }
+
+    return list;
+}
+

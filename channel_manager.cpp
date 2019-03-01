@@ -88,8 +88,6 @@ void ChannelManager::init()
 
 QList<Channel *> ChannelManager::channelsFromGroup(int groupId)
 {
-    mMutex.lock();
-
     ChannelList list;
 
     if( groupId < 0 ) {
@@ -108,8 +106,6 @@ QList<Channel *> ChannelManager::channelsFromGroup(int groupId)
         }
     }
 
-    // WARNING! must be a safer way to return list, because other tread can overwrite it
-    mMutex.unlock();
     return list;
 }
 
@@ -133,13 +129,18 @@ ChannelManager::ClientList ChannelManager::clients(int channelId)
 
 Client* ChannelManager::addClient(int channelId, const QString &_ip, const QString &_agent, QTcpSocket *_socket)
 {
-    mMutex.lock();
+    QMutexLocker locker(&mMutex);
 
     Channel* ch = channel(channelId);
 
     if( !ch ) {
-        mMutex.unlock();
         gLog.error(0, QString("ChannelManager::addClient(): Channel with id=%1 not found").arg(channelId) );
+        return nullptr;
+    }
+
+    // if channel is not streaming
+    // do not let client to connect
+    if( !ch->isStreaming() ) {
         return nullptr;
     }
 
@@ -152,8 +153,6 @@ Client* ChannelManager::addClient(int channelId, const QString &_ip, const QStri
 
     mClients[cl->id()] = cl;
     ch->addClient(cl);
-
-    mMutex.unlock();
 
     return cl;
 }
@@ -409,7 +408,7 @@ void ChannelManager::update()
 
 void ChannelManager::manipulateChannelsRequest(bool isClear, ChannelReq *req)
 {
-    mMutex.lock();
+     QMutexLocker locker(&mMutex);
 
     if( isClear ) {
         foreach(ChannelReq* chReq, mChannelsRequest){
@@ -428,9 +427,17 @@ void ChannelManager::manipulateChannelsRequest(bool isClear, ChannelReq *req)
                 gEnableChannel( ch, true );
                 break;
 
-            case Action::Disable:
+            case Action::Disable: {
                 gEnableChannel( ch, false );
+
+                // kick all the clients
+                ClientList list = clients(ch->id());
+                foreach( Client* cl, list) {
+                    kickClient(cl->id());
+                }
+
                 break;
+            }
 
             case Action::New: {
                 ch = new Channel(this, chReq->id, chReq->name, chReq->source, chReq->sourceBack, chReq->cmd, chReq->group, chReq->isEnabled);
@@ -459,8 +466,6 @@ void ChannelManager::manipulateChannelsRequest(bool isClear, ChannelReq *req)
     } else {
         mChannelsRequest.append(req);
     }
-
-    mMutex.unlock();
 }
 
 ChannelManager::~ChannelManager()

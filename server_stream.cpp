@@ -142,12 +142,11 @@ void SocketReader::readyRead()
     QHostAddress addr( mSocket->peerAddress().toIPv4Address() );
     mClient = mChannelManager->addClient( channelId, addr.toString(), agent, mSocket);
     if( !mClient ) {
-        gLog.error(1, QString("Cannot add client with channel ID: %1, %2").arg(channelId).arg(path));
-        return;
+        gLog.warning(1, QString("Cannot add client with channel ID: %1, %2").arg(channelId).arg(path));
+    }else {
+        mClient->setBuffered( gStreamConfig.Bool("buffered") );
+        gLog.info(1, "Client added. Responding...");
     }
-    mClient->setBuffered( gStreamConfig.Bool("buffered") );
-
-    gLog.info(1, "Client added. Responding...");
 
     QString responce = createResponceHeaders();
     mSocket->write(responce.toUtf8());

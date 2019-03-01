@@ -47,6 +47,8 @@ public:
         return mapPtr2listPtr<QMap<int, T*>, QList<T*>, T>(map, checkNullPtr);
     }
 
+    static QStringList grep(const QString& where, const QString &what);
+
 signals:
 
 public slots:

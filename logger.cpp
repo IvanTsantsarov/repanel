@@ -298,7 +298,7 @@ void Logger::cuInternal(const QString& str, bool isPrint)
 {
     if( !mIsModern ) return;
 
-    mMutex.lock();
+    QMutexLocker locker(&mMutex);
 
     if( isPrint ) {
         QTextStream(stdout) << mCuCmd;
@@ -306,8 +306,6 @@ void Logger::cuInternal(const QString& str, bool isPrint)
     } else  {
         mCuCmd.append(str);
     }
-
-    mMutex.unlock();
 }
 
 void Logger::cuClear()
