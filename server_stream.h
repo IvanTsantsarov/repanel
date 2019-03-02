@@ -26,7 +26,7 @@ class SocketReader : public QObject
     void setHeader(const QString& key, const QString& value){ mHeaders[key.trimmed()] = value.trimmed(); }
     QString headersToString();
 
-    QString createResponceHeaders();
+    QString createRequest();
 
 
 public:

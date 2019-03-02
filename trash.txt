@@ -430,3 +430,98 @@ QString ServerStream::networkInterface()
 // cuRegion(2, 47);
 // cuPos(48, 1);
 // cuSave();
+
+
+void Client::sendSocket(const QByteArray &data)
+{
+    QMutexLocker locker(&mMutex);
+
+    if( !data.size() ) {
+        return;
+    }
+
+    if( !mSocket || !mSocket->isValid() || !mSocket->isWritable() ) {
+        gLog.error(0, QString("Client::sendSocket(): Invalid socket"), COUNTER_CLIENT_SOCKET, -2 );
+        return;
+    }
+
+    int dataSize  = data.size();
+
+#if QT_LAST_VERSION
+    int maxSize = mSocket->socketOption(QAbstractSocket::SendBufferSizeSocketOption).toInt();
+
+    if( dataSize > maxSize  ) {
+        gLog.warning(0, QString("Client::sendSocket(): Streaming data buffer (%1) bigger then SO_SNDBUF (%2). Skipping send...").arg(dataSize).arg(maxSize) );
+    }
+#endif
+
+    // send data
+    qint64 byteWritten = 0;
+    int byteWrittenAll = 0;
+
+    do {
+        byteWritten = mSocket->write( data.mid(byteWrittenAll) );
+
+        //mSocket->flush();
+
+        mSocket->waitForBytesWritten(3000);
+
+        if( mSocket->error() ) {
+            gLog.error(2, QString("Client::sendSocket():  %1, %2")
+                       .arg(mSocket->error())
+                       .arg(mSocket->errorString()),
+                       COUNTER_CLIENT_SOCKET,
+                       mSocket->error() );
+        };
+
+
+        if( byteWritten < 0 ) {
+            return;
+        }
+
+        byteWrittenAll += byteWritten;
+
+    }while( byteWrittenAll < dataSize );
+}
+
+
+
+0x0020:  5018 ffff 899f 0000 4745 5420 2f20 4854  P.......GET./.HT
+0x0030:  5450 2f31 2e31 0d0a 486f 7374 3a20 7777  TP/1.1..Host:.ww
+0x0040:  772e 676f 6f67 6c65 2e63 610d 0a55 7365  w.google.ca..Use
+0x0050:  722d 4167 656e 743a 204d 6f7a 696c 6c61  r-Agent:.Mozilla
+0x0060:  2f35 2e30 2028 5769 6e64 6f77 733b 2055  /5.0.(Windows;.U
+0x0070:  3b20 5769 6e64 6f77 7320 4e54 2035 2e31  ;.Windows.NT.5.1
+0x0080:  3b20 656e 2d55 533b 2072 763a 312e 372e  ;.en-US;.rv:1.7.
+0x0090:  3130 2920 4765 636b 6f2f 3230 3035 3037  10).Gecko/200507
+0x00a0:  3136 2046 6972 6566 6f78 2f31 2e30 2e36  16.Firefox/1.0.6
+0x00b0:  0d0a 4163 6365 7074 3a20 7465 7874 2f78  ..Accept:.text/x
+0x00c0:  6d6c 2c61 7070 6c69 6361 7469 6f6e 2f78  ml,application/x
+0x00d0:  6d6c 2c61 7070 6c69 6361 7469 6f6e 2f78  ml,application/x
+0x00e0:  6874 6d6c 2b78 6d6c 2c74 6578 742f 6874  html+xml,text/ht
+0x00f0:  6d6c 3b71 3d30 2e39 2c74 6578 742f 706c  ml;q=0.9,text/pl
+0x0100:  6169 6e3b 713d 302e 382c 696d 6167 652f  ain;q=0.8,image/
+0x0110:  706e 672c 2a2f 2a3b 713d 302e 350d 0a41  png,*/*;q=0.5..A
+0x0120:  6363 6570 742d 4c61 6e67 7561 6765 3a20  ccept-Language:.
+0x0130:  656e 2d75 732c 656e 3b71 3d30 2e35 0d0a  en-us,en;q=0.5..
+0x0140:  2d2d 2d2d 2d2d 2d2d 2d2d 2d2d 2d2d 2d3a  ---------------:
+0x0150:  202d 2d2d 2d2d 2d2d 2d2d 2d2d 2d0d 0a41  .------------..A
+0x0160:  6363 6570 742d 4368 6172 7365 743a 2049  ccept-Charset:.I
+0x0170:  534f 2d38 3835 392d 312c 7574 662d 383b  SO-8859-1,utf-8;
+0x0180:  713d 302e 372c 2a3b 713d 302e 370d 0a4b  q=0.7,*;q=0.7..K
+0x0190:  6565 702d 416c 6976 653a 2033 3030 0d0a  eep-Alive:.300..
+0x01a0:  436f 6e6e 6563 7469 6f6e 3a20 6b65 6570  Connection:.keep
+0x01b0:  2d61 6c69 7665 0d0a 436f 6f6b 6965 3a20  -alive..Cookie:.
+0x01c0:  5052 4546 3d49 443d 3031 6130 3832 3234  PREF=ID=01a08224
+0x01d0:  3534 6163 6232 3933 3a4c 443d 656e 3a54  54acb293:LD=en:T
+0x01e0:  4d3d 3131 3231 3633 3830 3934 3a4c 4d3d  M=1121638094:LM=
+0x01f0:  3131 3231 3633 3830 3934 3a53 3d6a 2d30  1121638094:S=j-0
+0x0200:  3970 3851 6870 5953 5f43 7253 500d 0a0d  9p8QhpYS_CrSP...
+0x0210:  0a
+
+
+
+#include "unittest.h" // trash
+UnitTest::httpConnectStreamServer("127.0.0.1", "/", "localhost"); // trash
+// UnitTest::httpConnectStreamServer("https://trtcanlitv-lh.akamaihd.net/i/TRTAVAZ_1@182244/index_550_av-p.m3u8?sd=10&rebase=on", "/", "akamaihd.net"); // trash
+return 101; // trash

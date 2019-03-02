@@ -148,9 +148,10 @@ void SocketReader::readyRead()
         gLog.info(1, "Client added. Responding...");
     }
 
-    QString responce = createResponceHeaders();
-    mSocket->write(responce.toUtf8());
-    mSocket->flush();
+    QString request = createRequest();
+    mSocket->write(request.toUtf8());
+
+    // mSocket->flush();
 }
 
 bool SocketReader::parseHeader(const QString &line)
@@ -172,24 +173,17 @@ QString SocketReader::headersToString()
 
     QStringList keys = mHeaders.keys();
     foreach(QString key, keys) {
-        result.append( QString("%1: %2\n").arg(key).arg(mHeaders[key]) );
+        result.append( QString("%1: %2\r\n").arg(key).arg(mHeaders[key]) );
     }
     return result;
 }
 
-QString SocketReader::createResponceHeaders()
+QString SocketReader::createRequest()
 {
     mHeaders.clear();
-
     setHeader("Content-Type", "application/octet-stream");
-    setHeader("Accept-Ranges", "bytes");
-    setHeader("Connection", "keep-alive" );
-    setHeader("Cashe-Control", "no-cache" );
-    setHeader("Pragma", "no-cache" );
-    setHeader("Transfer-Encoding", "chunked" );
-    setHeader("Server", "Repanel");
-    setHeader("Host", "repanel.com");
-
-    return QString( "HTTP/1.1 200 OK\n%1\n").arg(headersToString());
+    setHeader("Cache-Control", "no-cache");
+    setHeader("Connection", "close" );
+    return QString( "HTTP/1.0 200 OK\r\n%1\r\n").arg(headersToString());
 }
 

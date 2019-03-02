@@ -24,7 +24,7 @@ void Client::sendSocket(const QByteArray &data)
         return;
     }
 
-    if( !mSocket || !mSocket->isValid() || !mSocket->isWritable() ) {
+    if( !mSocket || !mSocket->isValid()  || !mSocket->isOpen() || !mSocket->isWritable() ) {
         gLog.error(0, QString("Client::sendSocket(): Invalid socket"), COUNTER_CLIENT_SOCKET, -2 );
         return;
     }
@@ -40,17 +40,32 @@ void Client::sendSocket(const QByteArray &data)
 #endif
 
     // send data
-    qint64 byteWritten = mSocket->write(data);
+    qint64 byteWritten = 0;
+    int byteWrittenAll = 0;
 
-    //mSocket->flush();
+    do {
+        byteWritten = mSocket->write( data.mid(byteWrittenAll) );
 
-    if( byteWritten != dataSize ) {
-        gLog.error(0, QString("Client::sendSocket(): Data written (%1) not equal to buffer data (2)").arg(byteWritten).arg(dataSize) );
-    }
+        //mSocket->flush();
 
-    if( mSocket->error() ) {
-        gLog.error(1, QString("Client::sendSocket():  %1, %2").arg(mSocket->error()).arg(mSocket->errorString()), COUNTER_CLIENT_SOCKET, mSocket->error() );
-    };
+        mSocket->waitForBytesWritten(3000);
+
+        if( mSocket->error() ) {
+            gLog.error(2, QString("Client::sendSocket():  %1, %2")
+                       .arg(mSocket->error())
+                       .arg(mSocket->errorString()),
+                       COUNTER_CLIENT_SOCKET,
+                       mSocket->error() );
+        };
+
+
+        if( byteWritten < 0 ) {
+            return;
+        }
+
+        byteWrittenAll += byteWritten;
+
+    }while( byteWrittenAll < dataSize );
 }
 
 
@@ -108,6 +123,7 @@ void Client::setBuffered(bool is)
         mStreamData.clear();
     }
 }
+
 void Client::sendStream(const QByteArray &data)
 {
     if( mIsBuffered ) {

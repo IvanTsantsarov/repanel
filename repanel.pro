@@ -47,7 +47,8 @@ SOURCES += \
     channel_manager.cpp \
     unit_id.cpp \
     group.cpp \
-    compress.cpp
+    compress.cpp \
+    unittest.cpp
 
 
 # Default rules for deployment.
@@ -91,7 +92,8 @@ HEADERS += \
     channel_manager.h \
     unit_id.h \
     group.h \
-    compress.h
+    compress.h \
+    unittest.h
 
 
 RESOURCES += \
