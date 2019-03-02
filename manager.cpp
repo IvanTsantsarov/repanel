@@ -4,6 +4,7 @@
 #include <QCoreApplication>
 
 #include "manager.h"
+#include "version.h"
 #include "pussy.h"
 #include "server_panel.h"
 #include "server_stream.h"
@@ -72,10 +73,9 @@ void Manager::init()
 {
     gOS.init();
 
-    QFile f(":/res/logo.txt");
-    f.open(QIODevice::ReadOnly);
-    gLog.print( QString::fromUtf8(f.readAll()), Logger::Color::FG_YELLOW );
-    f.close();
+    QString logo = QString::fromUtf8( Tools::readAll(":/res/logo.txt") );
+    logo = STR1(logo, VERSION);
+    gLog.print( logo, Logger::Color::FG_YELLOW );
 
     QString restreamerPath = gStreamConfig.String("restreamerPath");
     if( !gOS.runShellCmd(restreamerPath)) {
