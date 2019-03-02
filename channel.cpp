@@ -205,6 +205,7 @@ QJsonObject Channel::toJSon(JsonMode mode)
 
     [[clang::fallthrough]];
     case JsonMode::Info:
+
         json["txt"] = mStream->inputInfo();
         if( mode == JsonMode::Info ) {
             json["gr"] = mGroup;
@@ -214,6 +215,10 @@ QJsonObject Channel::toJSon(JsonMode mode)
     [[clang::fallthrough]];
     case JsonMode::Refresh: {
         // On realtime (refresh) (request param = chR)
+
+        if( mode == JsonMode::Refresh && mStream->inputInfoChanged() ) {
+            json["txt"] = mStream->inputInfo();
+        }
 
         json["st"] = static_cast<int>(mStatus); // static_cast<int>(4 * Tools::rnd(0, 1));
         if( mStream->outputBitrateSuffix() != "kbits/s" ) {

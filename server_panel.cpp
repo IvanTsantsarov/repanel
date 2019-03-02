@@ -1,6 +1,7 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QUrl>
+#include <QDir>
 
 #include "pussy.h"
 #include "compress.h"
@@ -34,6 +35,13 @@ RequestHandlerPanel::RequestHandlerPanel(Manager *manager, QObject *parent) :
     HttpRequestHandler(parent),
     mManager(manager)
 {
+
+
+#ifdef QT_DEBUG
+    QString dirName = gSite.inflateDir();
+    QDir dir(dirName);
+    mIsLoadFromDir = !dirName.isEmpty() && dir.exists();
+#endif
 }
 
 
@@ -89,7 +97,7 @@ bool RequestHandlerPanel::includeFile(QByteArray& text, const QString& srcPath ,
         }
 
         QString path = QString::fromUtf8(name);//QString(SITE_PATH "/%1").arg(QString::fromUtf8(name));
-        QByteArray content = gSite.file(path);
+        QByteArray content = gSite.file(path, mIsLoadFromDir);
         if( !content.isEmpty() ) {
             includeFile(content, path, level);
             text.replace(start - 2, len + 4, content);
@@ -135,7 +143,7 @@ bool RequestHandlerPanel::respFile(const QString &path, HttpRequest &request, Ht
         return true;
     }
 
-    QByteArray fileContent = gSite.file(endPath);
+    QByteArray fileContent = gSite.file(endPath, mIsLoadFromDir);
     if( fileContent.isEmpty() ) {
         gLog.error(0, QString("Site:File from panel site not exists: %1").arg(path));
         response.setStatus(404, QString("%1").arg(path).toUtf8() ); // todo error not found

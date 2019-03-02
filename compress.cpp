@@ -37,13 +37,17 @@ Compress::Compress()
 
 QByteArray Compress::inflate(const QString &dirPath, bool isReducePath, int level)
 {
-    QDir originalDir;
+
+    QString originalPath;
     bool readResult;
+
+    mDirPath = dirPath;
+    mIsReducedDirPath = isReducePath;
 
     clearFat();
 
     if( isReducePath ) {
-        originalDir = QDir::current();
+        originalPath = QDir::current().path();
         QDir::setCurrent(dirPath);
         readResult = chunkReadDir("");
     } else {
@@ -51,7 +55,7 @@ QByteArray Compress::inflate(const QString &dirPath, bool isReducePath, int leve
     }
 
     if( isReducePath ) {
-        QDir::setCurrent(originalDir.path());
+        QDir::setCurrent(originalPath);
     }
 
 
@@ -131,8 +135,13 @@ bool Compress::deflate(const QString &path)
     return true;
 }
 
-QByteArray Compress::file(const QString &path, bool* isOk)
+QByteArray Compress::file(const QString &path, bool fromDir, bool* isOk)
 {
+    if( fromDir ) {
+        QString filePath = mIsReducedDirPath ? QString("%1/%2").arg( mDirPath ).arg(path) : path ;
+        return Tools::readAll(filePath);
+    }
+
     Desc desc( mFat.value(path) );
     if( !desc.isValid() ) {
         if( isOk) {

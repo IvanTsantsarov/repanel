@@ -38,6 +38,7 @@ public:
 private:
     Status mStatus = Status::NotStreaming;
 
+    bool mInputInfoChanged = false;
 public:
 
     ProcessStream(const QString& terminalCmd, Channel* channel, int delay = 0);
@@ -46,6 +47,7 @@ public:
     Channel* channel(){ return mChanel; }
 
     QString inputInfo() { return mInputInfo; }
+    bool inputInfoChanged(bool isClear = true);
 
     qreal outputBitrate(){ return mOutputBitrate;}
     QString outputBitrateSuffix(){ return mOutputBitrateSuffix;}

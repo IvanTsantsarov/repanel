@@ -29,7 +29,7 @@ class RequestHandlerPanel : public HttpRequestHandler
 
     QString decodeParam(HttpRequest &request, const QByteArray &name);
 
-
+    bool mIsLoadFromDir = false;
     Manager* mManager;
 public:
     RequestHandlerPanel( Manager* manager, QObject* parent = nullptr );

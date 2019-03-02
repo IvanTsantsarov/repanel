@@ -53,6 +53,8 @@ class Compress
     QByteArray mFiles;
     CSize mOffset = 0;
 
+    QString mDirPath;
+    bool mIsReducedDirPath = false;
     void clearFat();
 
     bool chunkReadFile(const QString& path);
@@ -64,7 +66,10 @@ public:
     bool inflateInFile(const QString& dirPath, const QString& destPath, bool isReducePath, int level = 9);
     bool deflate(const QString& dirPath);
 
-    QByteArray file(const QString& path, bool *isOk = nullptr);
+    QByteArray file(const QString& path, bool fromDir = false, bool *isOk = nullptr);
+
+    QString inflateDir(){ return mDirPath; }
+    bool isReducedDir(){ return mIsReducedDirPath; }
 };
 
 extern Compress gSite;
