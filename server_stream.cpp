@@ -144,7 +144,6 @@ void SocketReader::readyRead()
     if( !mClient ) {
         gLog.warning(1, QString("Cannot add client with channel ID: %1, %2").arg(channelId).arg(path));
     }else {
-        mClient->setBuffered( gStreamConfig.Bool("buffered") );
         gLog.info(1, "Client added. Responding...");
     }
 

@@ -25,9 +25,6 @@ class Client : public QObject
     QByteArray mStreamData;
     bool mIsData = false;
     QTimer mTimerStream;
-    void sendSocket(const QByteArray& data);
-
-    bool mIsBuffered = false;
 
     bool mIsKick = false;
 
@@ -39,8 +36,7 @@ public:
 
     int id(){ return mId; }
     int channelId(){ return mChannelId; }
-    void sendStream(const QByteArray& data);
-    void setBuffered(bool is);
+    void sendStream(const QByteArray *data = nullptr);
 
     QJsonObject toJSon(bool isRealtime = false);
     QString info();

@@ -13,59 +13,9 @@ Client::Client(int _channelId, const QString &_ip, const QString& _agent, QTcpSo
 {
     mId = ++ mGlobalId;
     gLog.counterRegister(COUNTER_CLIENT_SOCKET, "Client socket");
-}
 
-
-void Client::sendSocket(const QByteArray &data)
-{
-    QMutexLocker locker(&mMutex);
-
-    if( !data.size() ) {
-        return;
-    }
-
-    if( !mSocket || !mSocket->isValid()  || !mSocket->isOpen() || !mSocket->isWritable() ) {
-        gLog.error(0, QString("Client::sendSocket(): Invalid socket"), COUNTER_CLIENT_SOCKET, -2 );
-        return;
-    }
-
-    int dataSize  = data.size();
-
-#if QT_LAST_VERSION
-    int maxSize = mSocket->socketOption(QAbstractSocket::SendBufferSizeSocketOption).toInt();
-
-    if( dataSize > maxSize  ) {
-        gLog.warning(0, QString("Client::sendSocket(): Streaming data buffer (%1) bigger then SO_SNDBUF (%2). Skipping send...").arg(dataSize).arg(maxSize) );
-    }
-#endif
-
-    // send data
-    qint64 byteWritten = 0;
-    int byteWrittenAll = 0;
-
-    do {
-        byteWritten = mSocket->write( data.mid(byteWrittenAll) );
-
-        //mSocket->flush();
-
-        mSocket->waitForBytesWritten(3000);
-
-        if( mSocket->error() ) {
-            gLog.error(2, QString("Client::sendSocket():  %1, %2")
-                       .arg(mSocket->error())
-                       .arg(mSocket->errorString()),
-                       COUNTER_CLIENT_SOCKET,
-                       mSocket->error() );
-        };
-
-
-        if( byteWritten < 0 ) {
-            return;
-        }
-
-        byteWrittenAll += byteWritten;
-
-    }while( byteWrittenAll < dataSize );
+    connect( &mTimerStream, SIGNAL(timeout()), this, SLOT(onTimerStream()) );
+    mTimerStream.start(100);
 }
 
 
@@ -108,33 +58,56 @@ void Client::forceDisconnect()
 }
 
 
-void Client::setBuffered(bool is)
+void Client::sendStream(const QByteArray* data )
 {
-    mIsBuffered = is;
+    QMutexLocker locker(&mMutex);
 
-    gLog.info( 1, QString("Client buffer is %1").arg(is? "ON" : "OFF") );
+    if( nullptr != data ) {
+        mStreamData.append(*data);
+        return;
+    }
 
-    if( is ) {
-        connect( &mTimerStream, SIGNAL(timeout()), this, SLOT(onTimerStream()) );
-        mTimerStream.start(100);
+    if( !mStreamData.size() ) {
+        return;
+    }
+
+    if( !mSocket || !mSocket->isValid()  || !mSocket->isOpen() || !mSocket->isWritable() ) {
+        gLog.error(0, QString("Client::sendSocket(): Invalid socket"), COUNTER_CLIENT_SOCKET, -2 );
+        return;
+    }
+
+    int dataSize  = mStreamData.size();
+
+#if QT_LAST_VERSION
+    int maxSize = mSocket->socketOption(QAbstractSocket::SendBufferSizeSocketOption).toInt();
+
+    if( dataSize > maxSize  ) {
+        gLog.warning(0, QString("Client::sendSocket(): Streaming data buffer (%1) bigger then SO_SNDBUF (%2). Skipping send...").arg(dataSize).arg(maxSize) );
+    }
+#endif
+
+    // send data
+    qint64 bytesWritten = mSocket->write( mStreamData );
+
+    if( bytesWritten < 0 ) {
+        gLog.error(1, QString("Client::sendSocket():  %1, %2")
+                   .arg(mSocket->error())
+                   .arg(mSocket->errorString()),
+                   COUNTER_CLIENT_SOCKET,
+                   mSocket->error() );
     } else {
-        mTimerStream.stop();
-        disconnect(&mTimerStream, SIGNAL(timeout()), this, SLOT(onTimerStream()));
-        mStreamData.clear();
+        if( bytesWritten < dataSize ) {
+            mStreamData = mStreamData.mid( INT(bytesWritten) );
+        } else {
+            mStreamData.clear();
+        }
     }
-}
 
-void Client::sendStream(const QByteArray &data)
-{
-    if( mIsBuffered ) {
-        mStreamData.append( data );
-    }else {
-        sendSocket(data);
-    }
+
 }
 
 void Client::onTimerStream()
 {
-    sendSocket(mStreamData);
+    sendStream();
     mStreamData.clear();
 }

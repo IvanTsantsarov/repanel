@@ -174,7 +174,7 @@ void Channel::removeClient(Client *c)
 void Channel::sendStream(const QByteArray &data)
 {
     foreach(Client* c, mClients) {
-        c->sendStream(data);
+        c->sendStream(&data);
     }
 }
 
