@@ -74,7 +74,13 @@ void Manager::init()
     gOS.init();
 
     QString logo = QString::fromUtf8( Tools::readAll(":/res/logo.txt") );
-    logo = STR1(logo, VERSION);
+    logo = QString(logo).arg(VERSION).arg(
+#ifdef QT_DEBUG
+                "D"
+#else
+                "R"
+#endif
+                );
     gLog.print( logo, Logger::Color::FG_YELLOW );
 
     QString restreamerPath = gStreamConfig.String("restreamerPath");
