@@ -31,24 +31,14 @@ SOURCES += \
     tools.cpp \
     process_network.cpp \
     pussy.cpp \
-    httpserver/httpconnectionhandler.cpp \
-    httpserver/httpconnectionhandlerpool.cpp \
-    httpserver/httpcookie.cpp \
-    httpserver/httpglobal.cpp \
-    httpserver/httplistener.cpp \
-    httpserver/httprequest.cpp \
-    httpserver/httprequesthandler.cpp \
-    httpserver/httpresponse.cpp \
-    httpserver/httpsession.cpp \
-    httpserver/httpsessionstore.cpp \
-    httpserver/staticfilecontroller.cpp \
     parser.cpp \
     uptime.cpp \
     channel_manager.cpp \
     unit_id.cpp \
     group.cpp \
     compress.cpp \
-    unittest.cpp
+    unittest.cpp \
+    server_http.cpp 
 
 
 # Default rules for deployment.
@@ -76,24 +66,14 @@ HEADERS += \
     macros.h \
     process_top.h \
     version.h \
-    httpserver/httpconnectionhandler.h \
-    httpserver/httpconnectionhandlerpool.h \
-    httpserver/httpcookie.h \
-    httpserver/httpglobal.h \
-    httpserver/httplistener.h \
-    httpserver/httprequest.h \
-    httpserver/httprequesthandler.h \
-    httpserver/httpresponse.h \
-    httpserver/httpsession.h \
-    httpserver/httpsessionstore.h \
-    httpserver/staticfilecontroller.h \
     parser.h \
     uptime.h \
     channel_manager.h \
     unit_id.h \
     group.h \
     compress.h \
-    unittest.h
+    unittest.h \
+    server_http.h 
 
 
 RESOURCES += \

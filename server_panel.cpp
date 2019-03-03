@@ -17,25 +17,23 @@
 #include "macros.h"
 #include "tools.h"
 #include "settings.h"
-#include "httpserver/httplistener.h"
+
 
 #define SITE_PATH "../repanel/res/site"
 
 ServerPanel::ServerPanel(QObject* parent)
-    : QObject(parent)
+    : ServerHttp (parent)
 {
 }
 
 void ServerPanel::listen(Manager* manager)
 {
-    new HttpListener(gPanelConfig.settings(), new RequestHandlerPanel(manager, parent()));
+    ServerHttp::listen( &gPanelConfig, new ConnectionPanel(manager, parent()) );
 }
 
-RequestHandlerPanel::RequestHandlerPanel(Manager *manager, QObject *parent) :
-    HttpRequestHandler(parent),
+ConnectionPanel::ConnectionPanel(Manager *manager, QObject *) :
     mManager(manager)
 {
-
 
 #ifdef QT_DEBUG
     QString dirName = gSite.inflateDir();
@@ -45,9 +43,9 @@ RequestHandlerPanel::RequestHandlerPanel(Manager *manager, QObject *parent) :
 }
 
 
-void RequestHandlerPanel::service(HttpRequest &request, HttpResponse &response)
+void ConnectionPanel::onRequest( RequestHttp &request, ResponseHttp &response)
 {
-    QString path = request.getPath().trimmed();
+    QString path = request.getPath();
 
     bool isCmd = !request.getParameter("cmd").isEmpty();
     bool isPath = path.length() > 1;
@@ -69,7 +67,7 @@ void RequestHandlerPanel::service(HttpRequest &request, HttpResponse &response)
     }
 }
 
-bool RequestHandlerPanel::includeFile(QByteArray& text, const QString& srcPath , int &level)
+bool ConnectionPanel::includeFile(QByteArray& text, const QString& srcPath , int &level)
 {
     int index = text.indexOf("<?");
 
@@ -111,7 +109,7 @@ bool RequestHandlerPanel::includeFile(QByteArray& text, const QString& srcPath ,
     return true;
 }
 
-void RequestHandlerPanel::respWriteJson(HttpResponse &response, const QJsonObject &json)
+void ConnectionPanel::respWriteJson(ResponseHttp &response, const QJsonObject &json)
 {
     QByteArray ba = Tools::json2utf8(json);
     response.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -119,14 +117,14 @@ void RequestHandlerPanel::respWriteJson(HttpResponse &response, const QJsonObjec
     response.write(ba);
 }
 
-void RequestHandlerPanel::respWriteData(HttpResponse &response, const QByteArray &data)
+void ConnectionPanel::respWriteData(ResponseHttp &response, const QByteArray &data)
 {
     response.setHeader("Content-Type", "application/octet-stream");
     response.setHeader("Content-Length", data.size());
     response.write(data);
 }
 
-bool RequestHandlerPanel::respFile(const QString &path, HttpRequest &request, HttpResponse &response )
+bool ConnectionPanel::respFile(const QString &path, RequestHttp &request, ResponseHttp &response )
 {
     QString endPath = path.mid(1);//QString(SITE_PATH "%1").arg(path);
 
@@ -196,8 +194,8 @@ bool RequestHandlerPanel::respFile(const QString &path, HttpRequest &request, Ht
     return true;
 }
 
-bool RequestHandlerPanel::serviceRequest(HttpRequest &request,
-                                         HttpResponse &response)
+bool ConnectionPanel::serviceRequest(RequestHttp &request,
+                                         ResponseHttp &response)
 {
     response.setStatus(200, "OK");
 
@@ -224,7 +222,7 @@ bool RequestHandlerPanel::serviceRequest(HttpRequest &request,
 
 
 
-bool RequestHandlerPanel::respChannels(const QString& cmd, HttpRequest& request, HttpResponse &response, int id)
+bool ConnectionPanel::respChannels(const QString& cmd, RequestHttp& request, ResponseHttp &response, int id)
 {
 
     UnitId::JsonMode mode;
@@ -327,7 +325,7 @@ bool RequestHandlerPanel::respChannels(const QString& cmd, HttpRequest& request,
     return true;
 }
 
-bool RequestHandlerPanel::respChannelsBtn(const QString &cmd, int id)
+bool ConnectionPanel::respChannelsBtn(const QString &cmd, int id)
 {
 
     if( cmd == "chOn") {
@@ -352,7 +350,7 @@ bool RequestHandlerPanel::respChannelsBtn(const QString &cmd, int id)
     return true;
 }
 
-bool RequestHandlerPanel::respHeader(const QString &cmd, HttpResponse &response)
+bool ConnectionPanel::respHeader(const QString &cmd, ResponseHttp &response)
 {
     if( "getH" != cmd ) {
         return false;
@@ -366,7 +364,7 @@ bool RequestHandlerPanel::respHeader(const QString &cmd, HttpResponse &response)
     return true;
 }
 
-bool RequestHandlerPanel::respClients(const QString &cmd, HttpResponse &response, int id)
+bool ConnectionPanel::respClients(const QString &cmd, ResponseHttp &response, int id)
 {
     if( "clDel" == cmd ) {
 
@@ -401,7 +399,7 @@ bool RequestHandlerPanel::respClients(const QString &cmd, HttpResponse &response
     return false;
 }
 
-QString RequestHandlerPanel::decodeParam(HttpRequest &request, const QByteArray &name)
+QString ConnectionPanel::decodeParam(RequestHttp &request, const QByteArray &name)
 {
     QByteArray param = request.getParameter(name);
     return QUrl::fromPercentEncoding(param);

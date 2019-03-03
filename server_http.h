@@ -1,0 +1,197 @@
+#ifndef SERVER_HTTP_H
+#define SERVER_HTTP_H
+
+#include <QObject>
+#include <QAbstractSocket>
+#include <QHostAddress>
+
+class QTcpSocket;
+class QTcpServer;
+class QNetworkSession;
+
+class ServerHttp;
+class Settings;
+
+//////////////////////////////////////////////////////////////////////////////////
+/// Http Request / Response
+//////////////////////////////////////////////////////////////////////////////////
+
+class ProtocolHttp
+{
+
+public:
+    enum Method
+    {
+        Invalid = 0,
+        GET = 1,
+        HEAD,
+        POST,
+        PUT,
+        DELETE,
+        CONNECT,
+        OPTIONS,
+        TRACE,
+        PATCH
+    };
+
+    static const int mMethodMaxName = 7;
+
+protected:
+    typedef QMap<QByteArray, Method> MethodsMap;
+    static MethodsMap mMethods;
+
+    static QByteArray mHttpVersionString;
+
+    typedef QMap<QByteArray, QByteArray> BArrayMap;
+    BArrayMap mHeaders;
+    BArrayMap mParams;
+    QByteArray mContent;
+    int mContentLength = -1;
+
+    struct Status {
+        int code = 200;
+        QString txt = "OK";
+    };
+
+    Status mStatus;
+    Method mMethod;
+    static bool mIsStatic;
+    static bool initStatic();
+    void clear(){ mContentLength = -1; mHeaders.clear(); mParams.clear();  mContent.clear(); mStatus = Status(); }
+public:
+    QByteArray getHeader(const QByteArray& name);
+    bool isSameHeader(const QByteArray& name, const QByteArray &value);
+    bool hasHeader(const QByteArray& name){ return mHeaders.contains(QByteArray(name).toLower()); }
+};
+
+//////////////////////////////////////////////////////////////////////////////////
+
+class RequestHttp : public ProtocolHttp
+{
+    friend class ConnectionHttp;
+
+    enum struct ParseStage {
+        Begin = 0,
+        Headers = 1,
+        Body = 3,
+        End = 4,
+        Error = 4
+    };
+
+    ParseStage mParseStage = ParseStage::Begin;
+    QByteArray mParseLine;
+    int mParseLineLen = 0;
+
+    bool parseBegin();
+    bool parsePath( const QByteArray& data );
+    bool parseHeader();
+
+    bool parse(const QByteArray& data);
+
+    void clear(){
+        ProtocolHttp::clear();
+        mParseLine = "";
+        mParseStage = ParseStage::Begin;
+    }
+
+    QString mPath;
+
+public:
+    Method method(){ return mMethod; }
+
+    QByteArray getParameter(const QByteArray& name){ return mParams.value(name); }
+    int paramInt(const QByteArray& name){ return mParams.value(name).toInt(); }
+    QString paramString(const QByteArray& name){ return mParams.value(name); }
+    QString getPath(){ return mPath; }
+};
+
+//////////////////////////////////////////////////////////////////////////////////
+
+class ResponseHttp : public ProtocolHttp
+{
+    friend class ConnectionHttp;
+
+    QByteArray toByteArray();
+
+public:
+    void clearHeaders(){ mHeaders.clear(); }
+
+    void setHeader(const QByteArray& name, const QVariant& value){ mHeaders[name] = value.toString().toUtf8(); }
+    void setParam(const QByteArray& name, QVariant value){ mParams[name] = value.toString().toUtf8(); }
+    void setStatus(int code, const QString& txt = QString() ){ mStatus.code = code; mStatus.txt = txt;}
+    void write(const QByteArray& data){ mContent.append(data); }
+
+};
+
+//////////////////////////////////////////////////////////////////////////////////
+/// Connection
+//////////////////////////////////////////////////////////////////////////////////
+
+class ConnectionHandlerHttp
+{
+public:
+    virtual ~ConnectionHandlerHttp(){ }
+    virtual void onData(const QByteArray& ) {}
+    virtual void onDisconnect() {}
+    virtual void onError(QAbstractSocket::SocketError) {}
+    virtual void onRequest( RequestHttp& , ResponseHttp& ) { }
+
+};
+
+class ConnectionHttp : public QObject
+{
+    Q_OBJECT
+
+    friend class ServerHttp;
+
+    ServerHttp* mServer = nullptr;
+    QTcpSocket* mSocket = nullptr;
+    ConnectionHandlerHttp* mHandler;
+
+    RequestHttp mRequest;
+    QTcpSocket* socket(){ return mSocket; }
+
+    bool sendToSocket(const QByteArray& data);
+
+protected:
+    ConnectionHttp(ServerHttp* server, QTcpSocket* socket, ConnectionHandlerHttp* handler);
+
+private slots:
+    void onSocketData();
+    void onSocketDisconnected();
+    void onSocketError(QAbstractSocket::SocketError err);
+};
+
+
+//////////////////////////////////////////////////////////////////////////////////
+/// Http Server
+//////////////////////////////////////////////////////////////////////////////////
+
+class ServerHttp : public QObject
+{
+    Q_OBJECT
+
+    friend class ConnectionHttp;
+
+
+    QTcpServer* mServer = nullptr;
+
+    QList<ConnectionHttp*> mConnections;
+
+    ConnectionHandlerHttp* mConnectionHandler = nullptr;
+protected:
+    void SocketDisconnected(ConnectionHttp* con);
+public:
+    explicit ServerHttp(QObject *parent = nullptr);
+    ~ServerHttp();
+    void listen(Settings* settings, ConnectionHandlerHttp* handler);
+
+private slots:
+    void onNewConnection();
+
+signals:
+
+public slots:
+};
+
+#endif // SERVER_HTTP_H

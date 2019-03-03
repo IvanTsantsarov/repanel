@@ -525,3 +525,31 @@ void Client::sendSocket(const QByteArray &data)
 UnitTest::httpConnectStreamServer("127.0.0.1", "/", "localhost"); // trash
 // UnitTest::httpConnectStreamServer("https://trtcanlitv-lh.akamaihd.net/i/TRTAVAZ_1@182244/index_550_av-p.m3u8?sd=10&rebase=on", "/", "akamaihd.net"); // trash
 return 101; // trash
+
+
+socket->setSocketOption(QAbstractSocket::LowDelayOption, 1);
+socket->setSocketOption(QAbstractSocket::KeepAliveOption, 1);
+socket->setSocketOption(QAbstractSocket::MulticastLoopbackOption, 0);
+
+
+if( mContent.size() ) {
+
+    if( isChunken ) {
+        QByteArray size = QByteArray::number( mContent.size(), 16 );
+        result.append(size);
+        result.append(HTTP_NL);
+    }
+
+    result.append(mContent);
+
+    if( isChunken ) {
+        result.append(HTTP_NL "\0" HTTP_NL HTTP_NL);
+    }
+}
+
+
+bool isChunken = false;
+if( !isSameHeader("Connection", "close") ) {
+    setHeader("Transfer-Encoding","chunked");
+    isChunken = true;
+}
