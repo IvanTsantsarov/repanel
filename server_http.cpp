@@ -66,7 +66,7 @@ void ConnectionHttp::onSocketData()
     QByteArray data = mSocket->readAll();
     mHandler->onData(data);
 
-    gLog.print(data);
+    // gLog.print(data); // trash
 
     if( mRequest.parse(data) )
     {
