@@ -98,6 +98,7 @@ public:
 
 
     void setStatus(Status s);
+    bool getStatusChanged();
 
 private slots:
     void onSet();
