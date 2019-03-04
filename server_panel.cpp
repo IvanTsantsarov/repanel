@@ -234,7 +234,9 @@ bool ConnectionPanel::respChannels(const QString& cmd, RequestHttp& request, Res
         mode = UnitId::JsonMode::Refresh;
     }else if( cmd == "chP") {
         mode =  UnitId::JsonMode::Page;
-    }else if( cmd == "chG") {
+    }else if( cmd == "chG") { // get channels info
+        mode = UnitId::JsonMode::Set;
+    }else if( cmd == "chGr") { // get available groups
         mode = UnitId::JsonMode::Set;
     }else if( cmd == "chS") {
         mode = UnitId::JsonMode::Set;
@@ -257,7 +259,6 @@ bool ConnectionPanel::respChannels(const QString& cmd, RequestHttp& request, Res
     if(UnitId::JsonMode::Set == mode) {
         // Single channel
 
-
         Channel* ch = nullptr;
         if( id >= 0 ){
             ch = mManager->cm()->channel(id);
@@ -266,10 +267,12 @@ bool ConnectionPanel::respChannels(const QString& cmd, RequestHttp& request, Res
 
         if( isSave ) {
             // channel set/new (save)
-            QString name = request.getParameter("name");
-            QString src = request.getParameter("src");
-            QString srcBk = request.getParameter("srcBk");
-            QString cmd = request.getParameter("args");
+            // TODO! Here parameters MUST not be percentage encoded, but
+            // the browser encoded them twice !! Fix must be applied in java script
+            QString name = QUrl::fromPercentEncoding( request.getParameter("name") );
+            QString src = QUrl::fromPercentEncoding( request.getParameter("src") );
+            QString srcBk = QUrl::fromPercentEncoding( request.getParameter("srcBk") );
+            QString cmd = QUrl::fromPercentEncoding( request.getParameter("args") );
             int group = request.getParameter("gr").toInt();
 
             if( id >= 0 ) {
@@ -284,8 +287,9 @@ bool ConnectionPanel::respChannels(const QString& cmd, RequestHttp& request, Res
         } else {
             // channel get
 
-            all["channel"] = ch ? ch->toJSon(mode) : Channel::emptyJson();
-            all["valid"] = 1;
+            if( cmd == "chG" ) {
+                all["channel"] = ch ? ch->toJSon(mode) : Channel::emptyJson();
+            }
 
             ChannelManager::GroupList list = mManager->cm()->groups();
 

@@ -138,6 +138,7 @@
 						var row = channelsData[i];
 						var btn = (row.st == 0) ? "<i class='fa fa-play' aria-hidden='true'></i>" : "<i class='fa fa-stop' aria-hidden='true'></i>";
 						var btnCmd = (row.st == 0) ? "On" : "Off";
+						var moreInfoStyle = (row.st == 0) ? " style='display: none'" : "";
 						
 						result += "<tr id='data"+row.id+"' class='data' data-info='info"+row.id+"' style='background: #"+color[row.st]+"'>";
 						result += "<td>"+row.id+"</td>";
@@ -153,24 +154,24 @@
 						result += "<td id='ut"+row.id+"'>"+row.ut+"</td>";
 						result += "<td id='br"+row.id+"'>"+row.br+"</td>";
 						result += "<td id='cl"+row.id+"'>"+row.cl+"</td>";
-						result += "<td style='width: 30px' id='mi"+row.id+"'><a class='moreinfo' href='#' title='info'><button><i class='fa fa-info' aria-hidden='true'></i></button></a></td>";
+						result += "<td style='width: 30px' id='mi"+row.id+"'><a class='moreinfo' href='#' title='info'"+moreInfoStyle+"><button><i class='fa fa-info' aria-hidden='true'></i></button></a></td>";
 						result += "<td style='width: 30px' id='on"+row.id+"'><a class='startstop' href='cmd=ch"+btnCmd+"&p0="+row.id+"' title='"+btnCmd+"'><button>"+btn+"</button></a></td>";
 						result += "<td style='width: 30px'><a class='del' href='cmd=chDel&p0="+row.id+"' title='del' onclick='return confirm(\"Are you sure you want to delete this channel?\");'><button><i class='fa fa-trash' aria-hidden='true'></i></button></a></td>";
 						result += "</tr>";
 						
 						result += "<tr class='inf' id='info"+row.id+"' style='background: #"+color[row.st]+"'>";
-						result += "<td colspan='100'>"+row.txt+"</td>";
+						result += "<td id='txt"+row.id+"' colspan='100'>"+row.txt+"</td>";
 						result += "</tr>";
 					}
 					
 					$('tbody.channelsData').html(result);
 				},
 				complete: function (data) {
-					// setTimeout(doAjax, interval);
+					setTimeout(doAjax, interval);
 				}
 			});
 			
-			var interval = 1000;
+			var interval = 300;
 			function doAjax() {
 				$.ajax({
 					type: 'POST',
@@ -187,7 +188,7 @@
 						$('#mem').text(data.header.mem);
 						$('#cpu').text(data.header.cpu);
 						
-						$('a.startstop').show();
+						//$('a.startstop').show();
 						
 						var channelsData = data.channels;
 						console.log(data.channels);
@@ -214,13 +215,24 @@
 							$('#on'+row.id+' a').attr('href', 'cmd=ch'+btnCmd+'&p0='+row.id);
 							$('#on'+row.id+' a').attr('title', btnCmd);
 							
-							$('#data'+row.id).css("background-color", "#"+color[row.st]);
-							$('#info'+row.id).css("background-color", "#"+color[row.st]);
+							
+							
+							if (row.hasOwnProperty('txt')) {
+								$('#txt'+row.id).text(row.txt);
+							}
+							
+							if (row.hasOwnProperty('stc')) {
+								if (row.stc == 1) {
+									$('#on'+row.id+' a').show();
+									$('#data'+row.id).css("background-color", "#"+color[row.st]);
+									$('#info'+row.id).css("background-color", "#"+color[row.st]);
+								}
+							}
 						}
 						
 					},
 					complete: function (data) {
-						// setTimeout(doAjax, interval);
+						setTimeout(doAjax, interval);
 					}
 				});
 			}
@@ -237,6 +249,7 @@
 					});
 					
 					$(this).hide();
+					$(this).parent().parent().css("background-color", "#ddd");
 				});
 				
 				$('body').on('click', 'a.del', function(e) {

@@ -276,6 +276,7 @@ bool RequestHttp::parseParams(const QByteArray &data)
          ListBA couple = str.split('=');
 
          if( couple.count() > 1 ) {
+             // Parameters should be never encoded twice!!
              mParams[couple[0]] = QUrl::fromPercentEncoding(couple[1]).toUtf8();
          }
     }

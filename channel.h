@@ -42,6 +42,8 @@ class Channel : public UnitId
     int mRestartSequenceTimeout = 0;
     void whenSecondStreamStops();
 
+    bool mIsStatusChanged = false;
+
 public:
     enum struct Status {
         NotRunning = 0,     // white
@@ -93,6 +95,10 @@ public:
     bool isStreaming();
 
     void update();
+
+
+    void setStatus(Status s);
+    bool getStatusChanged();
 
 private slots:
     void onSet();

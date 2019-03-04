@@ -220,12 +220,14 @@ QJsonObject Channel::toJSon(JsonMode mode)
             json["txt"] = mStream->inputInfo();
         }
 
-        json["st"] = static_cast<int>(mStatus); // static_cast<int>(4 * Tools::rnd(0, 1));
         if( mStream->outputBitrateSuffix() != "kbits/s" ) {
             json["br"] = QString( "%1%2").arg(mStream->outputBitrate(), 0, 'f', 1).arg(mStream->outputBitrateSuffix());
         } else {
             json["br"] = QString( "%1").arg(mStream->outputBitrate(), 0, 'f', 1);
         }
+
+        json["st"] = static_cast<int>(mStatus); // static_cast<int>(4 * Tools::rnd(0, 1));
+        json["stc"] = getStatusChanged();
 
         json["cl"] = mClients.count();
         json["cpu"] = mCpuPerc;
@@ -258,7 +260,7 @@ QJsonObject Channel::emptyJson()
     QJsonObject json;
     json["id"] = -1;
     json["name"] = QString();
-    json["args"] = QString();
+    json["args"] = gStreamConfig.String("restreamerDefaultCmd");
     json["src"] = QString();
     json["srcBk"] = QString();
     json["gr"] = -1;
@@ -297,6 +299,26 @@ void Channel::update()
 {
 
 }
+
+void Channel::setStatus(Channel::Status s)
+{
+    if( s == mStatus) {
+        return;
+    }
+
+    mStatus = s;
+    mIsStatusChanged = true;
+}
+
+bool Channel::getStatusChanged()
+{
+    if( mIsStatusChanged ) {
+        mIsStatusChanged = false;
+        return true;
+    }
+
+    return false;
+}
 //////////////////////////////////////////////////////////////////////////////////////////////////
 /// Switching between primary and backup source
 ///
@@ -306,10 +328,10 @@ void Channel::onPrimaryNotStarting()
     gLog.warning(1, QString("Primary source %1 for channel %2 not starting.").arg(mSource).arg(mId) );
 
     if( mIsEnabled ) {
-        mStatus = Status::StartingBk;
+        setStatus( Status::StartingBk );
         mStreamBk->start();
     }else {
-        mStatus = Status::NotRunning;
+        setStatus( Status::NotRunning );
     }
 }
 
@@ -318,10 +340,10 @@ void Channel::onPrimaryStop()
     gLog.warning(1, QString("Primary source %1 for channel %2 stopped.").arg(mSource).arg(mId) );
 
     if( mIsEnabled ) {
-        mStatus = Status::StartingBk;
+        setStatus(Status::StartingBk);
         mStreamBk->start();
     } else {
-        mStatus = Status::NotRunning;
+        setStatus( Status::NotRunning );
     }
 
 }
@@ -334,24 +356,24 @@ void Channel::onPrimaryStart()
         mStreamBk->terminate(true);
     }
 
-    mStatus = Status::Running;
+    setStatus( Status::Running );
 }
 
 void Channel::whenSecondStreamStops()
 {
     if( !mIsEnabled ) {
-        mStatus = Status::NotRunning;
+        setStatus( Status::NotRunning );
         return;
     }
 
-    mStatus = Status::Error;
+    setStatus( Status::Error );
     QTimer::singleShot(mRestartSequenceTimeout, this, SLOT(onSequenceRestart()));
 }
 
 void Channel::onSequenceRestart()
 {
     if( !mIsEnabled ) {
-        mStatus = Status::NotRunning;
+        setStatus( Status::NotRunning );
         return;
     }
 
@@ -377,14 +399,14 @@ void Channel::onSecondaryStop()
         if( mIsEnabled ) {
             whenSecondStreamStops();
         } else{
-            mStatus = Status::NotRunning;
+            setStatus( Status::NotRunning );
         }
     }
 }
 
 void Channel::onSecondaryStart()
 {
-    mStatus = Status::RunningBk;
+    setStatus( Status::RunningBk );
     gLog.info(1, QString("Started back source %1 for channel %2...").arg(mSourceBack).arg(mId) );
 }
 
