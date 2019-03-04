@@ -34,12 +34,6 @@ void ServerPanel::listen(Manager* manager)
 ConnectionPanel::ConnectionPanel(Manager *manager, QObject *) :
     mManager(manager)
 {
-
-#ifdef QT_DEBUG
-    QString dirName = gSite.inflateDir();
-    QDir dir(dirName);
-    mIsLoadFromDir = !dirName.isEmpty() && dir.exists();
-#endif
 }
 
 

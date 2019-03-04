@@ -106,7 +106,7 @@ void Manager::init()
 
     int refreshTimeout = gPanelConfig.Int("refreshTimeout");
 
-    mProcessTop->init();
+    mProcessTop->init(); // trash comment
 
     mProcessNetwork->init( getNetworkInterface(), refreshTimeout);
 

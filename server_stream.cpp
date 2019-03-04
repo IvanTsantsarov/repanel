@@ -141,14 +141,17 @@ void SocketReader::readyRead()
     //// Create new client
     QHostAddress addr( mSocket->peerAddress().toIPv4Address() );
     mClient = mChannelManager->addClient( channelId, addr.toString(), agent, mSocket);
+
+
     if( !mClient ) {
         gLog.warning(1, QString("Cannot add client with channel ID: %1, %2").arg(channelId).arg(path));
+        mSocket->setSocketOption(QAbstractSocket::KeepAliveOption, 0);
     }else {
         gLog.info(1, "Client added. Responding...");
     }
 
-    QString request = createRequest();
-    mSocket->write(request.toUtf8());
+    QString response = createResponse(nullptr == mClient);
+    mSocket->write(response.toUtf8());
 
     // mSocket->flush();
 }
@@ -177,9 +180,15 @@ QString SocketReader::headersToString()
     return result;
 }
 
-QString SocketReader::createRequest()
+QString SocketReader::createResponse(bool isRefuse)
 {
     mHeaders.clear();
+
+    if( isRefuse ) {
+        setHeader("Connection", "close" );
+        return QString( "HTTP/1.0 403 Forbidden\r\n%1\r\n").arg(headersToString());
+    }
+
     setHeader("Content-Type", "application/octet-stream");
     setHeader("Cache-Control", "no-cache");
     setHeader("Connection", "close" );
