@@ -184,6 +184,8 @@ void ServerHttp::onNewConnection()
     gLog.info(1, STR1("New HTTP connection from %1 ", socket->peerAddress().toString()) );
     gLog.info(2, Tools::printSocketOptions(socket) );
 
+    /// TODO: Create new connection handler for each connection
+    // to store individual for admins data like channel info and status changed, etc
     mConnections.append( new ConnectionHttp(this, socket, mConnectionHandler) );
 }
 
