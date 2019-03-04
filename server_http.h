@@ -84,6 +84,7 @@ class RequestHttp : public ProtocolHttp
 
     bool parseBegin();
     bool parsePath( const QByteArray& data );
+    bool parseParams( const QByteArray& data );
     bool parseHeader();
 
     bool parse(const QByteArray& data);
@@ -111,7 +112,9 @@ class ResponseHttp : public ProtocolHttp
 {
     friend class ConnectionHttp;
 
-    QByteArray toByteArray();
+    QByteArray head();
+
+    const QByteArray& content() { return mContent; }
 
 public:
     void clearHeaders(){ mHeaders.clear(); }

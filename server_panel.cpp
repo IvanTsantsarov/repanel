@@ -266,10 +266,10 @@ bool ConnectionPanel::respChannels(const QString& cmd, RequestHttp& request, Res
 
         if( isSave ) {
             // channel set/new (save)
-            QString name = decodeParam(request, "name");
-            QString src = decodeParam(request, "src");
-            QString srcBk = decodeParam(request, "srcBk");
-            QString cmd = decodeParam(request, "args");
+            QString name = request.getParameter("name");
+            QString src = request.getParameter("src");
+            QString srcBk = request.getParameter("srcBk");
+            QString cmd = request.getParameter("args");
             int group = request.getParameter("gr").toInt();
 
             if( id >= 0 ) {
@@ -399,8 +399,10 @@ bool ConnectionPanel::respClients(const QString &cmd, ResponseHttp &response, in
     return false;
 }
 
+/*
 QString ConnectionPanel::decodeParam(RequestHttp &request, const QByteArray &name)
 {
     QByteArray param = request.getParameter(name);
     return QUrl::fromPercentEncoding(param);
 }
+*/

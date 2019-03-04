@@ -59,7 +59,6 @@ void gQtMessageOutput(QtMsgType type, const QMessageLogContext &context, const Q
     std::cout << outStr.toUtf8().data();
 }
 
-
 int main(int argc, char *argv[])
 {
 

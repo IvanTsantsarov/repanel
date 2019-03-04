@@ -26,7 +26,7 @@ class ConnectionPanel : public ConnectionHandlerHttp
     bool respHeader(const QString &cmd, ResponseHttp &response );
     bool respClients(const QString& cmd,  ResponseHttp &response, int id );
 
-    QString decodeParam(RequestHttp &request, const QByteArray &name);
+    // QString decodeParam(RequestHttp &request, const QByteArray &name);
 
     bool mIsLoadFromDir = false;
     Manager* mManager;

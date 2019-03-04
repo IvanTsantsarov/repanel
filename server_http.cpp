@@ -1,6 +1,7 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QDateTime>
+#include <QUrl>
 
 #include "server_http.h"
 #include "logger.h"
@@ -65,13 +66,21 @@ void ConnectionHttp::onSocketData()
     QByteArray data = mSocket->readAll();
     mHandler->onData(data);
 
+    gLog.print(data);
+
     if( mRequest.parse(data) )
     {
         ResponseHttp response;
 
+        // copy conection request
+        if( mRequest.isSameHeader("Connection", "close")) {
+            response.setHeader("Connection", "close");
+        }
+
         mHandler->onRequest(mRequest, response);
 
-        sendToSocket( response.toByteArray() );
+        sendToSocket( response.head() );
+        sendToSocket( response.content() );
 
         mRequest.clear();
     } else {
@@ -246,24 +255,29 @@ bool RequestHttp::parseBegin()
 
 bool RequestHttp::parsePath(const QByteArray &data)
 {
-    QList<QByteArray> path = data.split('?');
+    ListBA path = data.split('?');
     mPath = path.first();
 
     if( path.size() == 1 ) {
         return true;
     }
 
-    QList<QByteArray> params = path[1].split('&');
+    parseParams(path[1]);
 
-    bool isName = true;
-    QByteArray name;
+    return true;
+}
+
+bool RequestHttp::parseParams(const QByteArray &data)
+{
+    ListBA params = data.split('&');
+
     foreach(QByteArray str, params) {
-        if( isName ) {
-            name = str;
-        } else {
-            mParams[name] = str;
-        }
-        isName = !isName;
+
+         ListBA couple = str.split('=');
+
+         if( couple.count() > 1 ) {
+             mParams[couple[0]] = QUrl::fromPercentEncoding(couple[1]).toUtf8();
+         }
     }
 
     return true;
@@ -347,11 +361,17 @@ bool RequestHttp::parse(const QByteArray &data)
 
     if( ParseStage::Body == mParseStage ) {
 
-        mContent.append(data.right(index));
+        mContent.append(data.mid(index));
+
         if( mContentLength > 0 && mContent.size() < mContentLength ) {
             return false;
         }
 
+        // parameters is in body (content)
+        QString contentType = getHeader("Content-type");
+        if( contentType.startsWith("application/x-www-form-urlencoded")  ) {
+            parseParams(mContent);
+        }
 
         mParseStage = ParseStage::End;
         return true;
@@ -362,23 +382,22 @@ bool RequestHttp::parse(const QByteArray &data)
 }
 
 
-QByteArray ResponseHttp::toByteArray()
+QByteArray ResponseHttp::head()
 {
     // Make HTTP head
-    QString result = STR3("%1 %2 %3\n", QString::fromUtf8(mHttpVersionString) + "1.0", mStatus.code, mStatus.txt );
-
+    // 1.0 vs 1.1 keeps connection open by default
+    QString result = STR3("%1 %2 %3\n", QString::fromUtf8(mHttpVersionString) + "1.1", mStatus.code, mStatus.txt );
 
     // Fill some headers necessary
     if( !mHeaders.contains("Content-Length") ) {
         setHeader("Content-length", mContent.size() );
     }
 
-    setHeader("Server", "Repanel" );
-    setHeader("Date", QDateTime::currentDateTime().toString() );
-
+    // setHeader("Server", "Repanel" );
+    // setHeader("Date", QDateTime::currentDateTime().toString() );
 
     // Pack headers
-    QList<QByteArray> keys = mHeaders.keys();
+    ListBA keys = mHeaders.keys();
     foreach( QByteArray key, keys ) {
         result.append( key );
         result.append( ':' );
@@ -387,8 +406,9 @@ QByteArray ResponseHttp::toByteArray()
     }
 
     result.append(HTTP_NL);
-    result.append(mContent);
-    result.append(HTTP_NL);
 
     return result.toUtf8();
 }
+
+
+

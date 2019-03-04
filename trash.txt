@@ -553,3 +553,13 @@ if( !isSameHeader("Connection", "close") ) {
     setHeader("Transfer-Encoding","chunked");
     isChunken = true;
 }
+
+
+
+#include <QUrl>
+QString str = QUrl::fromPercentEncoding("Movie%20Clip%20Ade");
+
+QUrl copy("Movie%2520Clip%2520Ade");
+copy.setQuery(copy.query(QUrl::FullyDecoded), QUrl::DecodedMode);
+
+return 0;
