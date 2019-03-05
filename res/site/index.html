@@ -140,7 +140,8 @@
 						var btnCmd = (row.st == 0) ? "On" : "Off";
 						var moreInfoStyle = (row.st == 0) ? " style='display: none'" : "";
 						
-						result += "<tr id='data"+row.id+"' class='data' data-info='info"+row.id+"' style='background: #"+color[row.st]+"'>";
+						// add custom attribute "st" and store status in it
+						result += "<tr st="+row.st+" id='data"+row.id+"' class='data' data-info='info"+row.id+"' style='background: #"+color[row.st]+"'>";
 						result += "<td>"+row.id+"</td>";
 						
 						result += "<td><a href='/settings.html?p0="+row.id+"' class='settings'>"+row.name;
@@ -195,8 +196,6 @@
 						var result = "";
 						for(var i=0; i<channelsData.length; i++) {
 							var row = channelsData[i];
-							var btn = (row.st == 0) ? "<button><i class='fa fa-play' aria-hidden='true'></i></button>" : "<button><i class='fa fa-stop' aria-hidden='true'></i></button>";
-							var btnCmd = (row.st == 0) ? "On" : "Off";
 							
 							if (row.st == 0) {
 								$('#mi'+row.id+' a.moreinfo').hide();
@@ -206,14 +205,12 @@
 								$('#mi'+row.id+' a.moreinfo').show();
 							}
 							
+														
 							$('#cpu'+row.id).text(row.cpu);
 							$('#mem'+row.id).text(row.mem);
 							$('#ut'+row.id).text(row.ut);
 							$('#br'+row.id).text(row.br);
 							$('#cl'+row.id).text(row.cl);
-							$('#on'+row.id+' a').html(btn);
-							$('#on'+row.id+' a').attr('href', 'cmd=ch'+btnCmd+'&p0='+row.id);
-							$('#on'+row.id+' a').attr('title', btnCmd);
 							
 							
 							
@@ -221,12 +218,20 @@
 								$('#txt'+row.id).text(row.txt);
 							}
 							
-							if (row.hasOwnProperty('stc')) {
-								if (row.stc == 1) {
-									$('#on'+row.id+' a').show();
-									$('#data'+row.id).css("background-color", "#"+color[row.st]);
-									$('#info'+row.id).css("background-color", "#"+color[row.st]);
-								}
+							var status = $('#data'+row.id).attr('st');
+							if( status != row.st ) {
+                                $('#data'+row.id).attr('st', row.st);
+                                $('#on'+row.id+' a').show();
+                                $('#data'+row.id).css("background-color", "#"+color[row.st]);
+                                $('#info'+row.id).css("background-color", "#"+color[row.st]);
+                                
+                                // Create here button to not disable user's click
+                                var btn = (row.st == 0) ? "<button><i class='fa fa-play' aria-hidden='true'></i></button>" : "<button><i class='fa fa-stop' aria-hidden='true'></i></button>";
+                                var btnCmd = (row.st == 0) ? "On" : "Off";
+
+                                $('#on'+row.id+' a').html(btn);
+                                $('#on'+row.id+' a').attr('href', 'cmd=ch'+btnCmd+'&p0='+row.id);
+                                $('#on'+row.id+' a').attr('title', btnCmd);
 							}
 						}
 						
