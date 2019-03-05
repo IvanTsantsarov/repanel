@@ -597,3 +597,33 @@ QString User::decodeParam(RequestHttp &request, const QByteArray &name)
         qDebug() << "*** Error deflating \":/res/site.comp\"!";
     }
 #endif
+
+
+public:
+    enum struct Changed
+    {
+        ChannelStatus = 0,
+        InputInfo = 1,
+        Last
+    };
+
+    OneTimeFlags<Changed> mChanged;
+
+
+
+QJsonObject Channel::toJSonUser(UnitId::JsonMode mode, User *user)
+{
+    Q_ASSERT(user);
+
+    QJsonObject json = toJSon(mode);
+
+    if( mode == JsonMode::Refresh ) {
+        if( user->mChanged[User::Changed::InputInfo] ) {
+            json["txt"] = mStream->inputInfo();
+        }
+
+        json["stc"] = mStatusChanged.read();
+    }
+
+    return json;
+}

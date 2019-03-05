@@ -44,8 +44,6 @@ class Channel : public UnitId
     int mRestartSequenceTimeout = 0;
     void whenSecondStreamStops();
 
-    OneTimeFlag mStatusChanged;
-
 public:
     enum struct Status {
         NotRunning = 0,     // white
@@ -91,7 +89,6 @@ public:
 
     void fromJSon(QJsonObject& json);
     QJsonObject toJSon(JsonMode mode = JsonMode::Refresh);
-    QJsonObject toJSonUser(JsonMode mode, User* user);
     static QJsonObject emptyJson();
 
     bool isEnabled(){ return mIsEnabled; }

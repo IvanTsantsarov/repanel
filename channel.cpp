@@ -251,24 +251,6 @@ QJsonObject Channel::toJSon(JsonMode mode)
     return json;
 }
 
-QJsonObject Channel::toJSonUser(UnitId::JsonMode mode, User *user)
-{
-    Q_ASSERT(user);
-
-    QJsonObject json = toJSon(mode);
-
-    if( mode == JsonMode::Refresh ) {
-        if( user->mChanged[User::Changed::InputInfo] ) {
-            json["txt"] = mStream->inputInfo();
-        }
-
-        json["stc"] = mStatusChanged.read();
-    }
-
-    return json;
-}
-
-
 QJsonObject Channel::emptyJson()
 {
     QJsonObject json;
@@ -321,10 +303,6 @@ void Channel::setStatus(Channel::Status s)
     }
 
     mStatus = s;
-
-    mStatusChanged.raise();
-    /// TODO
-    /// Notify all connected users (admins) to panel for changing status
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////

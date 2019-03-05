@@ -45,7 +45,6 @@ UserHttp *ServerPanel::createNewUser()
 }
 
 User::User(ServerPanel *_server) :
-    mChanged(Changed::Last),
     mServer(_server)
 {
 }
@@ -183,7 +182,7 @@ bool User::respChannels(const QString& cmd, RequestHttp& request, ResponseHttp &
             // channel get
 
             if( cmd == "chG" ) {
-                all["channel"] = ch ? ch->toJSonUser(mode, this) : Channel::emptyJson();
+                all["channel"] = ch ? ch->toJSon(mode) : Channel::emptyJson();
             }
 
             ChannelManager::GroupList list = mServer->manager()->cm()->groups();
@@ -203,7 +202,7 @@ bool User::respChannels(const QString& cmd, RequestHttp& request, ResponseHttp &
 
         QJsonArray jarr;
         foreach( Channel* ch, list) {
-            jarr.append(ch->toJSonUser(mode, this));
+            jarr.append(ch->toJSon(mode));
         }
 
         all["channels"] = jarr;
