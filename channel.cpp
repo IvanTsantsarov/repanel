@@ -7,6 +7,7 @@
 #include "settings.h"
 #include "process_stream.h"
 #include "client.h"
+#include "server_panel.h"
 #include "channel_manager.h"
 
 void Channel::createStreams(int delay)
@@ -216,18 +217,13 @@ QJsonObject Channel::toJSon(JsonMode mode)
     case JsonMode::Refresh: {
         // On realtime (refresh) (request param = chR)
 
-        if( mode == JsonMode::Refresh && mStream->inputInfoChanged() ) {
-            json["txt"] = mStream->inputInfo();
-        }
-
         if( mStream->outputBitrateSuffix() != "kbits/s" ) {
             json["br"] = QString( "%1%2").arg(mStream->outputBitrate(), 0, 'f', 1).arg(mStream->outputBitrateSuffix());
         } else {
             json["br"] = QString( "%1").arg(mStream->outputBitrate(), 0, 'f', 1);
         }
 
-        json["st"] = static_cast<int>(mStatus); // static_cast<int>(4 * Tools::rnd(0, 1));
-        json["stc"] = static_cast<bool>(mStatusChanged);
+        json["st"] = static_cast<int>(mStatus);
 
         json["cl"] = mClients.count();
         json["cpu"] = mCpuPerc;
@@ -254,6 +250,24 @@ QJsonObject Channel::toJSon(JsonMode mode)
 
     return json;
 }
+
+QJsonObject Channel::toJSonUser(UnitId::JsonMode mode, User *user)
+{
+    Q_ASSERT(user);
+
+    QJsonObject json = toJSon(mode);
+
+    if( mode == JsonMode::Refresh ) {
+        if( user->mChanged[User::Changed::InputInfo] ) {
+            json["txt"] = mStream->inputInfo();
+        }
+
+        json["stc"] = mStatusChanged.read();
+    }
+
+    return json;
+}
+
 
 QJsonObject Channel::emptyJson()
 {
@@ -307,7 +321,10 @@ void Channel::setStatus(Channel::Status s)
     }
 
     mStatus = s;
+
     mStatusChanged.raise();
+    /// TODO
+    /// Notify all connected users (admins) to panel for changing status
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////

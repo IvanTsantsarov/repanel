@@ -33,18 +33,6 @@ QString ProcessStream::describe()
     return QString("%1 Channel=%2 (%3)").arg(Process::describe()).arg(mChanel->id()).arg(mChanel->name());
 }
 
-bool ProcessStream::inputInfoChanged(bool isClear)
-{
-    if( mInputInfoChanged ) {
-        if( isClear ) {
-            mInputInfoChanged = false;
-        }
-        return true;
-    }
-
-    return false;
-}
-
 void ProcessStream::terminate(bool noRestart, uint )
 {
     mStatus = Status::Stopped;

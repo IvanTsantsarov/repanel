@@ -6,17 +6,28 @@
 class OneTimeFlag
 {
     bool mIs = false;
+
+public:
+    OneTimeFlag(bool is = false) { mIs = is; }
+
+    bool peek(){ return mIs; }
+
+    // returns true if raised for real
+    bool raise()
+    {
+        bool is = mIs;
+        mIs = true;
+        return !is;
+    }
+
+    void clear(){ mIs = false; }
+
     bool read()
     {
         bool result = mIs;
         mIs = false;
         return result;
     }
-
-public:
-    OneTimeFlag(bool is = false) { mIs = is; }
-    void raise(){ mIs = true; }
-    void clear(){ mIs = false; }
 
     inline operator bool(){ return read(); }
     inline operator int(){ return read() ? 1 : 0; }
@@ -29,7 +40,7 @@ class OneTimeFlags
 public:
     OneTimeFlags(int sz) : mVector(sz) { }
     OneTimeFlags(T sz) : mVector(static_cast<int>(sz)) { }
-    OneTimeFlag& operator[](int index) { mVector[static_cast<int>(index)]; }
+    OneTimeFlag& operator[](T flag) { return mVector[static_cast<int>(flag)]; }
 
     void raise()
     {

@@ -121,16 +121,14 @@ bool User::respAll(RequestHttp &request, ResponseHttp &response)
 
 bool User::respChannels(const QString& cmd, RequestHttp& request, ResponseHttp &response, int id)
 {
-
     UnitId::JsonMode mode;
 
     bool isSave = false;
 
-
     if( cmd == "chR") {
         mode = UnitId::JsonMode::Refresh;
     }else if( cmd == "chP") {
-        mode =  UnitId::JsonMode::Page;
+        mode = UnitId::JsonMode::Page;
     }else if( cmd == "chG") { // get channels info
         mode = UnitId::JsonMode::Set;
     }else if( cmd == "chGr") { // get available groups
@@ -185,7 +183,7 @@ bool User::respChannels(const QString& cmd, RequestHttp& request, ResponseHttp &
             // channel get
 
             if( cmd == "chG" ) {
-                all["channel"] = ch ? ch->toJSon(mode) : Channel::emptyJson();
+                all["channel"] = ch ? ch->toJSonUser(mode, this) : Channel::emptyJson();
             }
 
             ChannelManager::GroupList list = mServer->manager()->cm()->groups();
@@ -205,7 +203,7 @@ bool User::respChannels(const QString& cmd, RequestHttp& request, ResponseHttp &
 
         QJsonArray jarr;
         foreach( Channel* ch, list) {
-            jarr.append(ch->toJSon(mode));
+            jarr.append(ch->toJSonUser(mode, this));
         }
 
         all["channels"] = jarr;

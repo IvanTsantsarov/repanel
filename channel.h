@@ -12,6 +12,7 @@
 class ProcessStream;
 class Client;
 class ChannelManager;
+class User;
 
 class Channel : public UnitId
 {
@@ -90,6 +91,7 @@ public:
 
     void fromJSon(QJsonObject& json);
     QJsonObject toJSon(JsonMode mode = JsonMode::Refresh);
+    QJsonObject toJSonUser(JsonMode mode, User* user);
     static QJsonObject emptyJson();
 
     bool isEnabled(){ return mIsEnabled; }

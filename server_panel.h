@@ -13,9 +13,9 @@ class SitePanel;
 class ServerPanel;
 class ChannelManager;
 
-
 class User : public UserHttp
 {
+public:
     enum struct Changed
     {
         ChannelStatus = 0,
