@@ -106,7 +106,13 @@ void Manager::init()
 
     int refreshTimeout = gPanelConfig.Int("refreshTimeout");
 
-    mProcessTop->init(); // trash comment
+    if( !mServerPanel->init() ) {
+        gLog.error(0, "Initializing ServerPanel. Aborting...");
+        exit(-2);
+    }
+
+
+    mProcessTop->init();
 
     mProcessNetwork->init( getNetworkInterface(), refreshTimeout);
 

@@ -21,6 +21,11 @@
 
 #define SITE_DIR "../repanel/res/site/"
 
+////////////////////////////////////////////////////////////////////////////////////////////////
+/// ServerPanel
+////////////////////////////////////////////////////////////////////////////////////////////////
+
+
 ServerPanel::ServerPanel(QObject* parent)
     : ServerHttp (parent)
 {
@@ -33,6 +38,16 @@ ServerPanel::~ServerPanel()
     mSite = nullptr;
 }
 
+bool ServerPanel::init()
+{
+    QDir dir(SITE_DIR);
+    if( dir.exists()) {
+        return mSite->init(false);
+    } else {
+        return mSite->init(true);
+    }
+}
+
 void ServerPanel::listen(Manager* _manager)
 {
     mManager = _manager;
@@ -43,6 +58,11 @@ UserHttp *ServerPanel::createNewUser()
 {
     return new User(this);
 }
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////
+/// User
+////////////////////////////////////////////////////////////////////////////////////////////////
 
 User::User(ServerPanel *_server) :
     mServer(_server)
@@ -111,7 +131,6 @@ bool User::respAll(RequestHttp &request, ResponseHttp &response)
     } else if( respClients(cmd, response, i0)) {
         return true;
     }
-
 
     return false;
 }
@@ -194,7 +213,6 @@ bool User::respChannels(const QString& cmd, RequestHttp& request, ResponseHttp &
 
             all["groups"] = jarr;
         }
-
 
     } else {
         // multiple channels
@@ -307,19 +325,26 @@ ChannelManager *User::cm()
     return mServer->manager()->cm();
 }
 
+////////////////////////////////////////////////////////////////////////////////////////////////
+/// SitePanel
+////////////////////////////////////////////////////////////////////////////////////////////////
+
+
 SitePanel::SitePanel(const QString &dir) :
     SiteHttp(dir)
 {
-
+    mCompress = new Compress;
 }
 
-void SitePanel::init(bool useCompressed)
+SitePanel::~SitePanel()
+{
+    delete mCompress;
+    mCompress = nullptr;
+}
+
+bool SitePanel::init(bool useCompressed)
 {
     mIsUseCompessed = useCompressed;
-
-    if( mIsUseCompessed ) {
-        mCompress = new Compress;
-    }
 
 #ifdef QT_DEBUG
     // make compression of the site
@@ -332,16 +357,18 @@ void SitePanel::init(bool useCompressed)
         // read compressed files from resources
         if( !mCompress->deflate(":/res/site.comp") ) {
             gLog.error( 0, "*** Error deflating \":/res/site.comp\"!" );
+            return false;
         }
     }
 #else
     // read compressed files from resources
     if( !mCompress->deflate(":/res/site.comp") ) {
         gLog.error( 0, "*** Error deflating \":/res/site.comp\"!" );
+        return false;
     }
 #endif
 
-
+    return true;
 }
 
 QByteArray SitePanel::readFile(const QString &path, bool *isOk)

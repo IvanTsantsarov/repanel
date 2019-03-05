@@ -42,8 +42,9 @@ class SitePanel : public SiteHttp
     bool mIsUseCompessed = false;
 public:
     SitePanel(const QString& dir);
+    ~SitePanel();
 
-    void init(bool useCompressed);
+    bool init(bool useCompressed);
 
     QByteArray readFile(const QString& path, bool* isOk = nullptr);
 };
@@ -55,9 +56,13 @@ class ServerPanel : public ServerHttp
     Manager* mManager = nullptr;
     SitePanel* mSite = nullptr;
 
+    // QMap<QString> mBlacklist;
+
 public:
     ServerPanel(QObject *parent = nullptr);
     ~ServerPanel();
+
+    bool init();
 
     Manager* manager(){ return mManager; };
     SitePanel* site(){ return mSite; }
