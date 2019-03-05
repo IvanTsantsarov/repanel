@@ -124,21 +124,25 @@ public:
     void setStatus(int code, const QString& txt = QString() ){ mStatus.code = code; mStatus.txt = txt;}
     void write(const QByteArray& data){ mContent.append(data); }
 
+    void writeJson(const QJsonObject &json);
+    void writeData(const QByteArray &data);
+    bool writeFile(const QString &path, const QByteArray& fileContent);
 };
 
 //////////////////////////////////////////////////////////////////////////////////
 /// Connection
 //////////////////////////////////////////////////////////////////////////////////
 
-class ConnectionHandlerHttp
+class UserHttp
 {
 public:
-    virtual ~ConnectionHandlerHttp(){ }
-    virtual void onData(const QByteArray& ) {}
-    virtual void onDisconnect() {}
-    virtual void onError(QAbstractSocket::SocketError) {}
-    virtual void onRequest( RequestHttp& , ResponseHttp& ) { }
+    // Overwrite this method to get data when received from socket
+    virtual void onRequest( RequestHttp& , ResponseHttp& )  = 0;
 
+    virtual ~UserHttp();
+    virtual void onDisconnect()  { }
+    virtual void onError(QAbstractSocket::SocketError)  { }
+    virtual void onData(const QByteArray& ) { }
 };
 
 class ConnectionHttp : public QObject
@@ -149,7 +153,7 @@ class ConnectionHttp : public QObject
 
     ServerHttp* mServer = nullptr;
     QTcpSocket* mSocket = nullptr;
-    ConnectionHandlerHttp* mHandler;
+    UserHttp* mUser = nullptr;
 
     RequestHttp mRequest;
     QTcpSocket* socket(){ return mSocket; }
@@ -157,7 +161,8 @@ class ConnectionHttp : public QObject
     bool sendToSocket(const QByteArray& data);
 
 protected:
-    ConnectionHttp(ServerHttp* server, QTcpSocket* socket, ConnectionHandlerHttp* handler);
+    ConnectionHttp(ServerHttp* server, QTcpSocket* socket, UserHttp* user);
+    ~ConnectionHttp();
 
 private slots:
     void onSocketData();
@@ -181,13 +186,20 @@ class ServerHttp : public QObject
 
     QList<ConnectionHttp*> mConnections;
 
-    ConnectionHandlerHttp* mConnectionHandler = nullptr;
 protected:
     void SocketDisconnected(ConnectionHttp* con);
 public:
     explicit ServerHttp(QObject *parent = nullptr);
     ~ServerHttp();
-    void listen(Settings* settings, ConnectionHandlerHttp* handler);
+
+    void listen(Settings* settings);
+    static void responseJson(ResponseHttp &response, const QJsonObject &json);
+    static void responseData(ResponseHttp &response, const QByteArray &data);
+
+
+    // Overwrite this method to create
+    // inheritted user with own properties
+    virtual UserHttp* createNewUser() = 0;
 
 private slots:
     void onNewConnection();
@@ -195,6 +207,21 @@ private slots:
 signals:
 
 public slots:
+};
+
+class SiteHttp : public QObject
+{
+private:
+    QString mDir;
+    bool includeFile(QByteArray &text, const QString& srcPath, int &level);
+
+public:
+    SiteHttp(const QString& _dir);
+    QString siteDir(){ return  mDir; }
+
+    virtual QByteArray readFile(const QString& path, bool *isOk = nullptr);
+
+    bool responseFile(const QString &path, ResponseHttp &response);
 };
 
 #endif // SERVER_HTTP_H

@@ -7,6 +7,7 @@
 #include <QList>
 
 #include "unit_id.h"
+#include "onetimeflag.h"
 
 class ProcessStream;
 class Client;
@@ -42,7 +43,7 @@ class Channel : public UnitId
     int mRestartSequenceTimeout = 0;
     void whenSecondStreamStops();
 
-    bool mIsStatusChanged = false;
+    OneTimeFlag mStatusChanged;
 
 public:
     enum struct Status {
@@ -96,9 +97,7 @@ public:
 
     void update();
 
-
     void setStatus(Status s);
-    bool getStatusChanged();
 
 private slots:
     void onSet();

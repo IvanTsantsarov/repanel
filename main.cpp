@@ -61,28 +61,6 @@ void gQtMessageOutput(QtMsgType type, const QMessageLogContext &context, const Q
 
 int main(int argc, char *argv[])
 {
-
-#ifdef QT_DEBUG
-    // make compression of the site
-    qDebug() << "Infalting \"../repanel/res/site\"";
-    if( gSite.inflateInFile("../repanel/res/site", "../repanel/res/site.comp", true) ){
-        qDebug() << "Inflated in \"../repanel/res/site.comp\"";
-        qDebug() << "Now you must build again to include compressed site into the resources";
-    } else {
-        qDebug() << "Error inflating - maybe directory is missing. Will use site from the resources...";
-        // read compressed files from resources
-        if( !gSite.deflate(":/res/site.comp") ) {
-            qDebug() << "*** Error deflating \":/res/site.comp\"!";
-        }
-    }
-#else
-    // read compressed files from resources
-    if( !gSite.deflate(":/res/site.comp") ) {
-        qDebug() << "*** Error deflating \":/res/site.comp\"!";
-    }
-#endif
-
-
     qInstallMessageHandler(gQtMessageOutput);
 
     QString dirName;

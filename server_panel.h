@@ -3,49 +3,77 @@
 
 #include <QObject>
 #include "server_http.h"
+#include "onetimeflag.h"
 
 class QTcpServer;
 class QNetworkSession;
 class Manager;
+class Compress;
+class SitePanel;
+class ServerPanel;
+class ChannelManager;
 
 
-class ConnectionPanel : public ConnectionHandlerHttp
+class User : public UserHttp
 {
-    void onRequest( RequestHttp& , ResponseHttp& );
+    enum struct Changed
+    {
+        ChannelStatus = 0,
+        InputInfo = 1,
+        Last
+    };
 
-    bool includeFile(QByteArray &text, const QString& srcPath, int& level);
+    OneTimeFlags<Changed> mChanged;
 
-    void respWriteJson(ResponseHttp& response, const QJsonObject& json);
-    void respWriteData(ResponseHttp& response, const QByteArray& data);
+private:
 
-    bool serviceRequest( RequestHttp& request, ResponseHttp& response );
+    void onRequest( RequestHttp &request, ResponseHttp &response );
 
+    bool respAll( RequestHttp& request, ResponseHttp& response );
     bool respFile(const QString &path, RequestHttp &request, ResponseHttp &response);
     bool respChannels(const QString &cmd, RequestHttp &request, ResponseHttp &response, int id);
     bool respChannelsBtn(const QString &cmd, int channelId);
     bool respHeader(const QString &cmd, ResponseHttp &response );
     bool respClients(const QString& cmd,  ResponseHttp &response, int id );
 
-    // QString decodeParam(RequestHttp &request, const QByteArray &name);
+    ServerPanel* mServer = nullptr;
+    Manager* m();
+    ChannelManager* cm();
 
-    bool mIsLoadFromDir = false;
-    Manager* mManager;
 public:
-    ConnectionPanel( Manager* manager, QObject* parent = nullptr );
-
+    User( ServerPanel* _server );
 };
 
+
+class SitePanel : public SiteHttp
+{
+    Compress* mCompress = nullptr;
+    bool mIsUseCompessed = false;
+public:
+    SitePanel(const QString& dir);
+
+    void init(bool useCompressed);
+
+    QByteArray readFile(const QString& path, bool* isOk = nullptr);
+};
 
 class ServerPanel : public ServerHttp
 {
     Q_OBJECT
 
-    QNetworkSession *mSession = nullptr;
-    // RequestHandler* mRequestHandler = nullptr;
+    Manager* mManager = nullptr;
+    SitePanel* mSite = nullptr;
 
 public:
     ServerPanel(QObject *parent = nullptr);
-    void listen(Manager* manager);
+    ~ServerPanel();
+
+    Manager* manager(){ return mManager; };
+    SitePanel* site(){ return mSite; }
+
+    void listen(Manager* _manager);
+
+    UserHttp* createNewUser();
 };
 
 #endif // SERVER_H

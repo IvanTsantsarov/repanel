@@ -227,7 +227,7 @@ QJsonObject Channel::toJSon(JsonMode mode)
         }
 
         json["st"] = static_cast<int>(mStatus); // static_cast<int>(4 * Tools::rnd(0, 1));
-        json["stc"] = getStatusChanged();
+        json["stc"] = static_cast<bool>(mStatusChanged);
 
         json["cl"] = mClients.count();
         json["cpu"] = mCpuPerc;
@@ -307,18 +307,9 @@ void Channel::setStatus(Channel::Status s)
     }
 
     mStatus = s;
-    mIsStatusChanged = true;
+    mStatusChanged.raise();
 }
 
-bool Channel::getStatusChanged()
-{
-    if( mIsStatusChanged ) {
-        mIsStatusChanged = false;
-        return true;
-    }
-
-    return false;
-}
 //////////////////////////////////////////////////////////////////////////////////////////////////
 /// Switching between primary and backup source
 ///

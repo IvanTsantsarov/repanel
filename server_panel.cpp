@@ -19,25 +19,39 @@
 #include "settings.h"
 
 
-#define SITE_PATH "../repanel/res/site"
+#define SITE_DIR "../repanel/res/site/"
 
 ServerPanel::ServerPanel(QObject* parent)
     : ServerHttp (parent)
 {
+    mSite = new SitePanel( SITE_DIR );
 }
 
-void ServerPanel::listen(Manager* manager)
+ServerPanel::~ServerPanel()
 {
-    ServerHttp::listen( &gPanelConfig, new ConnectionPanel(manager, parent()) );
+    delete mSite;
+    mSite = nullptr;
 }
 
-ConnectionPanel::ConnectionPanel(Manager *manager, QObject *) :
-    mManager(manager)
+void ServerPanel::listen(Manager* _manager)
+{
+    mManager = _manager;
+    ServerHttp::listen( &gPanelConfig );
+}
+
+UserHttp *ServerPanel::createNewUser()
+{
+    return new User(this);
+}
+
+User::User(ServerPanel *_server) :
+    mChanged(Changed::Last),
+    mServer(_server)
 {
 }
 
 
-void ConnectionPanel::onRequest( RequestHttp &request, ResponseHttp &response)
+void User::onRequest( RequestHttp &request, ResponseHttp &response )
 {
     QString path = request.getPath();
 
@@ -57,68 +71,12 @@ void ConnectionPanel::onRequest( RequestHttp &request, ResponseHttp &response)
 
 
     if( isCmd ) {
-        serviceRequest(request, response);
+        respAll(request, response);
     }
 }
 
-bool ConnectionPanel::includeFile(QByteArray& text, const QString& srcPath , int &level)
-{
-    int index = text.indexOf("<?");
 
-    if( level > 4 ) {
-        gLog.debug(1, QString("ERROR:Include nesting level %1 > 4 in %2").arg(level).arg(srcPath) );
-        return false;
-    }
-
-    level++;
-
-    while( index >= 0) {
-        int start = index + 2;
-        int end = text.indexOf("?>", start);
-
-        if( end < 0) {
-            gLog.debug(1, QString("ERROR:Include missing ?> ending sequence in %1").arg(srcPath) );
-            return false;
-        }
-        int len = end - start;
-        QByteArray name = text.mid(start, len);
-
-        if( name.length() > 100 ) {
-            gLog.debug(1, QString("ERROR:Included file name too long in %1").arg(srcPath));
-            return false;
-        }
-
-        QString path = QString::fromUtf8(name);//QString(SITE_PATH "/%1").arg(QString::fromUtf8(name));
-        QByteArray content = gSite.file(path, mIsLoadFromDir);
-        if( !content.isEmpty() ) {
-            includeFile(content, path, level);
-            text.replace(start - 2, len + 4, content);
-        }else {
-            gLog.debug(1, QString("ERROR:Opening included file: %1 in %2").arg(path).arg(srcPath));
-        }
-
-        index = text.indexOf("<?", start + len);
-    }
-
-    return true;
-}
-
-void ConnectionPanel::respWriteJson(ResponseHttp &response, const QJsonObject &json)
-{
-    QByteArray ba = Tools::json2utf8(json);
-    response.setHeader("Content-Type", "application/json; charset=utf-8");
-    response.setHeader("Content-Length", ba.size());
-    response.write(ba);
-}
-
-void ConnectionPanel::respWriteData(ResponseHttp &response, const QByteArray &data)
-{
-    response.setHeader("Content-Type", "application/octet-stream");
-    response.setHeader("Content-Length", data.size());
-    response.write(data);
-}
-
-bool ConnectionPanel::respFile(const QString &path, RequestHttp &request, ResponseHttp &response )
+bool User::respFile(const QString &path, RequestHttp &request, ResponseHttp &response )
 {
     QString endPath = path.mid(1);//QString(SITE_PATH "%1").arg(path);
 
@@ -130,72 +88,17 @@ bool ConnectionPanel::respFile(const QString &path, RequestHttp &request, Respon
         response.setHeader("Accept-Ranges", "bytes" );
         response.setHeader("Cache-Control", "public");
         response.setHeader("Pragma", "public");
-        response.write( mManager->cm()->exportM3u(id).toUtf8() );
+        response.write( mServer->manager()->cm()->exportM3u(id).toUtf8() );
         response.setStatus(200, "OK");
         return true;
     }
 
-    QByteArray fileContent = gSite.file(endPath, mIsLoadFromDir);
-    if( fileContent.isEmpty() ) {
-        gLog.error(0, QString("Site:File from panel site not exists: %1").arg(path));
-        response.setStatus(404, QString("%1").arg(path).toUtf8() ); // todo error not found
-        return false;
-    }
-
-
-    QString ext;
-
-    int suffixIndex = endPath.lastIndexOf('.');
-    if( suffixIndex >= 0 ) {
-        ext = endPath.mid(suffixIndex + 1);
-    }
-
-    QString contentType;
-    bool checkInclude = false;
-
-    if( !ext.compare("html", Qt::CaseInsensitive) ) {
-        contentType = "text/html";
-        checkInclude = true;
-    } else if( !ext.compare("js", Qt::CaseInsensitive) ) {
-        contentType = "application/javascript";
-    } else if( !ext.compare("css", Qt::CaseInsensitive) ) {
-        contentType = "text/css";
-    } else if( !ext.compare("jpg", Qt::CaseInsensitive) ||
-               ext.compare("jpeg", Qt::CaseInsensitive) ) {
-        contentType = "image/jpg";
-    } else if( !ext.compare("png", Qt::CaseInsensitive)) {
-        contentType = "image/png";
-    } else if( !ext.compare("ico", Qt::CaseInsensitive)) {
-        contentType = "image/ico";
-    } else {
-        gLog.warning(0, QString("Site:Not supported file extension for Content-type:").arg(ext) );
-        response.setStatus(415, "File format not supported");
-    }
-
-    response.setHeader("Content-Type", contentType.toUtf8());
-
-
-    if( checkInclude ) {
-        int level = 0;
-        includeFile(fileContent, path, level);
-    }
-
-    fileContent.append("\r\n");
-    response.write(fileContent);
-
-    response.setStatus(200, "OK");
-
-    return true;
+    return mServer->site()->responseFile(path, response);;
 }
 
-bool ConnectionPanel::serviceRequest(RequestHttp &request,
-                                         ResponseHttp &response)
+bool User::respAll(RequestHttp &request, ResponseHttp &response)
 {
     response.setStatus(200, "OK");
-
-    // here crashes HTTP serverafter kick, because it's not a place to set content-type
-    // but without this
-    // response.setHeader("Content-Type", "application/json; charset=utf-8");
 
     const QString cmd = QString::fromUtf8(request.getParameter("cmd"));
     int i0 = request.getParameter("p0").toInt();
@@ -216,7 +119,7 @@ bool ConnectionPanel::serviceRequest(RequestHttp &request,
 
 
 
-bool ConnectionPanel::respChannels(const QString& cmd, RequestHttp& request, ResponseHttp &response, int id)
+bool User::respChannels(const QString& cmd, RequestHttp& request, ResponseHttp &response, int id)
 {
 
     UnitId::JsonMode mode;
@@ -237,7 +140,7 @@ bool ConnectionPanel::respChannels(const QString& cmd, RequestHttp& request, Res
         isSave = true;
     }else if( cmd == "chExp") {
         // not working now - export is from files
-        respWriteData( response, mManager->cm()->exportM3u(id).toUtf8() );
+        response.writeData( mServer->manager()->cm()->exportM3u(id).toUtf8() );
         response.setStatus(200, "OK");
         return true;
     }else if( cmd == "chImp") {
@@ -255,7 +158,7 @@ bool ConnectionPanel::respChannels(const QString& cmd, RequestHttp& request, Res
 
         Channel* ch = nullptr;
         if( id >= 0 ){
-            ch = mManager->cm()->channel(id);
+            ch = mServer->manager()->cm()->channel(id);
             all["valid"] = ch ? 1 : 0;
         }
 
@@ -270,9 +173,9 @@ bool ConnectionPanel::respChannels(const QString& cmd, RequestHttp& request, Res
             int group = request.getParameter("gr").toInt();
 
             if( id >= 0 ) {
-                mManager->cm()->setChannel(id, name,  src, srcBk, cmd, group);
+                mServer->manager()->cm()->setChannel(id, name,  src, srcBk, cmd, group);
             } else {
-                mManager->cm()->newChannel(name, src, srcBk, cmd, group, false );
+                mServer->manager()->cm()->newChannel(name, src, srcBk, cmd, group, false );
             }
 
             all["confirm"] = 1;
@@ -285,7 +188,7 @@ bool ConnectionPanel::respChannels(const QString& cmd, RequestHttp& request, Res
                 all["channel"] = ch ? ch->toJSon(mode) : Channel::emptyJson();
             }
 
-            ChannelManager::GroupList list = mManager->cm()->groups();
+            ChannelManager::GroupList list = mServer->manager()->cm()->groups();
 
             QJsonArray jarr;
             foreach( Group* gr, list) {
@@ -298,7 +201,7 @@ bool ConnectionPanel::respChannels(const QString& cmd, RequestHttp& request, Res
 
     } else {
         // multiple channels
-        QList<Channel*> list = mManager->cm()->channelsFromGroup(id);
+        QList<Channel*> list = mServer->manager()->cm()->channelsFromGroup(id);
 
         QJsonArray jarr;
         foreach( Channel* ch, list) {
@@ -308,38 +211,38 @@ bool ConnectionPanel::respChannels(const QString& cmd, RequestHttp& request, Res
         all["channels"] = jarr;
         all["grId"] = id;
 
-        Group* gr = mManager->cm()->group(id);
+        Group* gr = mServer->manager()->cm()->group(id);
         QString grName = STR2( "%1 (%2)", (gr ? gr->name() : "<All groups>"), jarr.count() );
         all["grName"] = grName;
     }
 
     if( !isSave ) {
-        all["header"] = mManager->headerJSon();
+        all["header"] = mServer->manager()->headerJSon();
     }
 
-    respWriteJson(response, all);
+    response.writeJson(all);
     response.setStatus(200, "OK");
 
     return true;
 }
 
-bool ConnectionPanel::respChannelsBtn(const QString &cmd, int id)
+bool User::respChannelsBtn(const QString &cmd, int id)
 {
 
     if( cmd == "chOn") {
 //        gLog.debug(0, "======== PLAY ==========");
-        mManager->channelEnable(id, true);
+        m()->channelEnable(id, true);
     }else if( cmd == "chOff") {
 //        gLog.debug(0, "======== STOP ==========");
-        mManager->channelEnable(id, false);
+        m()->channelEnable(id, false);
     }else if( cmd == "chOnAll") {
         gLog.debug(0, "======== PLAY ALL ==========");
-        mManager->channelsEnable(id, false);
+        m()->channelsEnable(id, false);
     }else if( cmd == "chOffAll") {
         gLog.debug(0, "======== STOP ALL ==========");
-        mManager->channelsEnable(id, false);
+        m()->channelsEnable(id, false);
     }else if( cmd == "chDel") {
-        mManager->channelDelete(id);
+        m()->channelDelete(id);
     }else {
         return false;
     }
@@ -348,25 +251,25 @@ bool ConnectionPanel::respChannelsBtn(const QString &cmd, int id)
     return true;
 }
 
-bool ConnectionPanel::respHeader(const QString &cmd, ResponseHttp &response)
+bool User::respHeader(const QString &cmd, ResponseHttp &response)
 {
     if( "getH" != cmd ) {
         return false;
     }
 
     QJsonObject json;
-    json["header"] = mManager->headerJSon();
-    respWriteJson(response, json );
+    json["header"] = m()->headerJSon();
+    response.writeJson( json );
     response.setStatus(200, "OK");
 
     return true;
 }
 
-bool ConnectionPanel::respClients(const QString &cmd, ResponseHttp &response, int id)
+bool User::respClients(const QString &cmd, ResponseHttp &response, int id)
 {
     if( "clDel" == cmd ) {
 
-        bool result = mManager->cm()->kickClient(id);
+        bool result = cm()->kickClient(id);
         if( result ) {
 
         } else {
@@ -377,7 +280,7 @@ bool ConnectionPanel::respClients(const QString &cmd, ResponseHttp &response, in
     } else if( "clP" == cmd || "clR" == cmd) {
         QJsonObject all;
 
-        ChannelManager::ClientList list = mManager->cm()->clients(id);
+        ChannelManager::ClientList list = cm()->clients(id);
 
         QJsonArray jarr;
         foreach( Client* cl, list) {
@@ -386,9 +289,9 @@ bool ConnectionPanel::respClients(const QString &cmd, ResponseHttp &response, in
         }
 
         all["clients"] = jarr;
-        all["header"] = mManager->headerJSon();
+        all["header"] = m()->headerJSon();
 
-        respWriteJson(response, all);
+        response.writeJson( all);
         response.setStatus(200, "OK");
 
         return true;
@@ -397,10 +300,58 @@ bool ConnectionPanel::respClients(const QString &cmd, ResponseHttp &response, in
     return false;
 }
 
-/*
-QString ConnectionPanel::decodeParam(RequestHttp &request, const QByteArray &name)
+Manager *User::m()
 {
-    QByteArray param = request.getParameter(name);
-    return QUrl::fromPercentEncoding(param);
+    return mServer->manager();
 }
-*/
+
+ChannelManager *User::cm()
+{
+    return mServer->manager()->cm();
+}
+
+SitePanel::SitePanel(const QString &dir) :
+    SiteHttp(dir)
+{
+
+}
+
+void SitePanel::init(bool useCompressed)
+{
+    mIsUseCompessed = useCompressed;
+
+    if( mIsUseCompessed ) {
+        mCompress = new Compress;
+    }
+
+#ifdef QT_DEBUG
+    // make compression of the site
+    gLog.info( 1, STR1("Infalting \"%1\"", siteDir()) );
+    if( mCompress->inflateInFile( siteDir(), "../repanel/res/site.comp", true) ){
+        gLog.info( 1, "Inflated in \"../repanel/res/site.comp\"");
+        gLog.info( 1, "Now you must build again to include compressed site into the resources" );
+    } else {
+        gLog.warning( 0, "Error inflating - maybe directory is missing. Will use site from the resources...");
+        // read compressed files from resources
+        if( !mCompress->deflate(":/res/site.comp") ) {
+            gLog.error( 0, "*** Error deflating \":/res/site.comp\"!" );
+        }
+    }
+#else
+    // read compressed files from resources
+    if( !mCompress->deflate(":/res/site.comp") ) {
+        gLog.error( 0, "*** Error deflating \":/res/site.comp\"!" );
+    }
+#endif
+
+
+}
+
+QByteArray SitePanel::readFile(const QString &path, bool *isOk)
+{
+    if( mIsUseCompessed ) {
+        return mCompress->file(path, isOk);
+    }
+
+    return SiteHttp::readFile(path, isOk);
+}

@@ -2,6 +2,7 @@
 #include <QTcpSocket>
 #include <QDateTime>
 #include <QUrl>
+#include <QFileInfo>
 
 #include "server_http.h"
 #include "logger.h"
@@ -50,11 +51,15 @@ bool ProtocolHttp::isSameHeader(const QByteArray &name, const QByteArray& value)
     return 0 == QString::compare( getHeader(name).toLower(), value.toLower() );
 }
 
-ConnectionHttp::ConnectionHttp(ServerHttp *server, QTcpSocket *socket, ConnectionHandlerHttp* handler)
+ConnectionHttp::ConnectionHttp(ServerHttp *server, QTcpSocket *socket, UserHttp* user)
 {
+    Q_ASSERT(server);
+    Q_ASSERT(socket);
+    Q_ASSERT(user);
+
     mServer = server;
     mSocket = socket;
-    mHandler = handler;
+    mUser = user;
 
     connect(mSocket, SIGNAL(readyRead()), this, SLOT(onSocketData()) );
     connect(mSocket, SIGNAL(disconnected()), this, SLOT(onSocketDisconnected()));
@@ -64,7 +69,7 @@ ConnectionHttp::ConnectionHttp(ServerHttp *server, QTcpSocket *socket, Connectio
 void ConnectionHttp::onSocketData()
 {
     QByteArray data = mSocket->readAll();
-    mHandler->onData(data);
+    mUser->onData(data);
 
     // gLog.print(data); // trash
 
@@ -77,7 +82,7 @@ void ConnectionHttp::onSocketData()
             response.setHeader("Connection", "close");
         }
 
-        mHandler->onRequest(mRequest, response);
+        mUser->onRequest(mRequest, response);
 
         sendToSocket( response.head() );
         sendToSocket( response.content() );
@@ -113,13 +118,19 @@ bool ConnectionHttp::sendToSocket(const QByteArray& data)
     return true;
 }
 
+ConnectionHttp::~ConnectionHttp()
+{
+    delete mUser;
+    mUser = nullptr;
+}
+
 void ConnectionHttp::onSocketDisconnected()
 {
     disconnect(mSocket, SIGNAL(readyRead()), this, SLOT(onSocketData()) );
     disconnect(mSocket, SIGNAL(disconnected()), this, SLOT(onSocketDisconnected()));
     disconnect(mSocket, SLOT(error(QAbstractSocket::SocketError)), this, SLOT(onSocketError(QAbstractSocket::SocketError)) );
 
-    mHandler->onDisconnect();
+    mUser->onDisconnect();
 
     mServer->SocketDisconnected(this);
 }
@@ -127,7 +138,7 @@ void ConnectionHttp::onSocketDisconnected()
 void ConnectionHttp::onSocketError(QAbstractSocket::SocketError err)
 {
     gLog.error(2, STR1("ConnectionHttp::onSocketError(): %1", mSocket->errorString()) );
-    mHandler->onError(err);
+    mUser->onError(err);
 }
 
 //////////////////////////////////////////////////////////////////////////////////
@@ -150,12 +161,9 @@ ServerHttp::~ServerHttp()
     mConnections.clear();
 }
 
-void ServerHttp::listen(Settings *settings, ConnectionHandlerHttp *handler)
+void ServerHttp::listen(Settings *settings)
 {
-    Q_ASSERT(handler);
     Q_ASSERT(settings);
-
-    mConnectionHandler = handler;
 
     mServer = new QTcpServer(this);
     connect( mServer, SIGNAL(newConnection()), this, SLOT(onNewConnection()) );
@@ -184,9 +192,7 @@ void ServerHttp::onNewConnection()
     gLog.info(1, STR1("New HTTP connection from %1 ", socket->peerAddress().toString()) );
     gLog.info(2, Tools::printSocketOptions(socket) );
 
-    /// TODO: Create new connection handler for each connection
-    // to store individual for admins data like channel info and status changed, etc
-    mConnections.append( new ConnectionHttp(this, socket, mConnectionHandler) );
+    mConnections.append( new ConnectionHttp(this, socket, createNewUser()) );
 }
 
 void ServerHttp::SocketDisconnected(ConnectionHttp *con)
@@ -195,6 +201,63 @@ void ServerHttp::SocketDisconnected(ConnectionHttp *con)
     mConnections.removeOne(con);
     con->deleteLater();
 }
+
+void ResponseHttp::writeJson(const QJsonObject &json)
+{
+    QByteArray ba = Tools::json2utf8(json);
+    setHeader("Content-Type", "application/json; charset=utf-8");
+    setHeader("Content-Length", ba.size());
+    write(ba);
+}
+
+void ResponseHttp::writeData(const QByteArray &data)
+{
+    setHeader("Content-Type", "application/octet-stream");
+    setHeader("Content-Length", data.size());
+    write(data);
+}
+
+bool ResponseHttp::writeFile(const QString &path, const QByteArray& fileContent)
+{
+    QFileInfo fi(path);
+    QString ext = fi.suffix().toLower();
+
+    QString contentType;
+    bool checkInclude = false;
+
+    if( !ext.compare("html", Qt::CaseInsensitive) ) {
+        contentType = "text/html";
+        checkInclude = true;
+    } else if( !ext.compare("js", Qt::CaseInsensitive) ) {
+        contentType = "application/javascript";
+    } else if( !ext.compare("css", Qt::CaseInsensitive) ) {
+        contentType = "text/css";
+    } else if( !ext.compare("jpg", Qt::CaseInsensitive) ||
+               ext.compare("jpeg", Qt::CaseInsensitive) ) {
+        contentType = "image/jpg";
+    } else if( !ext.compare("png", Qt::CaseInsensitive)) {
+        contentType = "image/png";
+    } else if( !ext.compare("ico", Qt::CaseInsensitive)) {
+        contentType = "image/ico";
+    } else {
+        gLog.warning(0, QString("Site:Not supported file extension for Content-type:").arg(ext) );
+        setStatus(415, "File format not supported");
+    }
+
+    setHeader("Content-Type", contentType.toUtf8());
+
+    write(fileContent);
+    write("\r\n");
+
+    setStatus(200, "OK");
+
+    return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////////////
+/// Request
+//////////////////////////////////////////////////////////////////////////////////
 
 bool RequestHttp::parseBegin()
 {
@@ -384,6 +447,9 @@ bool RequestHttp::parse(const QByteArray &data)
     return false;
 }
 
+//////////////////////////////////////////////////////////////////////////////////
+/// Response
+//////////////////////////////////////////////////////////////////////////////////
 
 QByteArray ResponseHttp::head()
 {
@@ -413,5 +479,88 @@ QByteArray ResponseHttp::head()
     return result.toUtf8();
 }
 
+// This destructor is her to prevent of vtable warning
+UserHttp::~UserHttp()
+{
+}
 
 
+//////////////////////////////////////////////////////////////////////////////////
+/// Site
+//////////////////////////////////////////////////////////////////////////////////
+
+SiteHttp::SiteHttp(const QString &_dir) :
+    mDir(_dir)
+{
+
+}
+
+bool SiteHttp::responseFile(const QString &path, ResponseHttp &response)
+{
+    bool isOk = false;
+    QByteArray fileContent = readFile(path, &isOk);
+    if( !isOk ) {
+        gLog.error(0, QString("Site:File from panel site not exists: %1").arg(path));
+        response.setStatus(404, QString("%1").arg(path).toUtf8() ); // todo error not found
+        return false;
+    }
+
+    QFileInfo fi(path);
+
+    if( fi.suffix().toLower() == "html" ) {
+        int level = 0;
+        includeFile(fileContent, path, level);
+    }
+
+    response.writeFile(path, fileContent);
+
+    return true;
+}
+
+bool SiteHttp::includeFile(QByteArray& text, const QString& srcPath , int &level)
+{
+    int index = text.indexOf("<?");
+
+    if( level > 4 ) {
+        gLog.debug(1, QString("ERROR:Include nesting level %1 > 4 in %2").arg(level).arg(srcPath) );
+        return false;
+    }
+
+    level++;
+
+    while( index >= 0) {
+        int start = index + 2;
+        int end = text.indexOf("?>", start);
+
+        if( end < 0) {
+            gLog.error(1, QString("ERROR:Include missing ?> ending sequence in %1").arg(srcPath) );
+            return false;
+        }
+        int len = end - start;
+        QByteArray name = text.mid(start, len);
+
+        if( name.length() > 100 ) {
+            gLog.error(1, QString("ERROR:Included file name too long in %1").arg(srcPath));
+            return false;
+        }
+
+        QString path = QString::fromUtf8(name);
+        QByteArray content = readFile(path);
+        if( !content.isEmpty() ) {
+            includeFile(content, path, level);
+            text.replace(start - 2, len + 4, content);
+        }else {
+            gLog.error(1, QString("ERROR:Opening included file: %1 in %2").arg(path).arg(srcPath));
+        }
+
+        index = text.indexOf("<?", start + len);
+    }
+
+    return true;
+}
+
+QByteArray SiteHttp::readFile(const QString &path, bool* isOk )
+{
+    QString endPath = QString("%1%2").arg(mDir).arg(path);
+    return Tools::readAll(endPath, isOk);
+}

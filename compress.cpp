@@ -5,8 +5,6 @@
 #include "tools.h"
 #include "macros.h"
 
-Compress gSite;
-
 //////////////////////////////////////////////////////////////////////////////////////////
 /// Descritor
 //////////////////////////////////////////////////////////////////////////////////////////
@@ -135,13 +133,8 @@ bool Compress::deflate(const QString &path)
     return true;
 }
 
-QByteArray Compress::file(const QString &path, bool fromDir, bool* isOk)
+QByteArray Compress::file(const QString &path, bool* isOk)
 {
-    if( fromDir ) {
-        QString filePath = mIsReducedDirPath ? QString("%1/%2").arg( mDirPath ).arg(path) : path ;
-        return Tools::readAll(filePath);
-    }
-
     Desc desc( mFat.value(path) );
     if( !desc.isValid() ) {
         if( isOk) {

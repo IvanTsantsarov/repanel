@@ -563,3 +563,37 @@ QUrl copy("Movie%2520Clip%2520Ade");
 copy.setQuery(copy.query(QUrl::FullyDecoded), QUrl::DecodedMode);
 
 return 0;
+
+
+/*
+QString User::decodeParam(RequestHttp &request, const QByteArray &name)
+{
+    QByteArray param = request.getParameter(name);
+    return QUrl::fromPercentEncoding(param);
+}
+*/
+
+// here crashes HTTP server after kick, because it's not a place to set content-type
+// but without this
+// response.setHeader("Content-Type", "application/json; charset=utf-8");
+
+
+#ifdef QT_DEBUG
+    // make compression of the site
+    qDebug() << "Infalting \"../repanel/res/site\"";
+    if( gSiteCompressed.inflateInFile("../repanel/res/site", "../repanel/res/site.comp", true) ){
+        qDebug() << "Inflated in \"../repanel/res/site.comp\"";
+        qDebug() << "Now you must build again to include compressed site into the resources";
+    } else {
+        qDebug() << "Error inflating - maybe directory is missing. Will use site from the resources...";
+        // read compressed files from resources
+        if( !gSiteCompressed.deflate(":/res/site.comp") ) {
+            qDebug() << "*** Error deflating \":/res/site.comp\"!";
+        }
+    }
+#else
+    // read compressed files from resources
+    if( !gSiteCompressed.deflate(":/res/site.comp") ) {
+        qDebug() << "*** Error deflating \":/res/site.comp\"!";
+    }
+#endif

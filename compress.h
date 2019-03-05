@@ -66,12 +66,10 @@ public:
     bool inflateInFile(const QString& dirPath, const QString& destPath, bool isReducePath, int level = 9);
     bool deflate(const QString& dirPath);
 
-    QByteArray file(const QString& path, bool fromDir = false, bool *isOk = nullptr);
+    QByteArray file(const QString& path, bool *isOk = nullptr);
 
     QString inflateDir(){ return mDirPath; }
     bool isReducedDir(){ return mIsReducedDirPath; }
 };
-
-extern Compress gSite;
 
 #endif // COMPRESS_H
