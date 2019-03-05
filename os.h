@@ -27,7 +27,12 @@ public:
     void chmod(QString path, QString mode, bool isRoot = false);
 	bool shuthdown();
 	bool restart();
+
+    [[noreturn]]
     void restartApp();
+
+    [[noreturn]]
+    static void startAppBackground();
 
     static bool fileExists(const QString& filePath);
 

@@ -4,6 +4,7 @@
 #include <QSettings>
 
 #include "macros.h"
+#include "os.h"
 #include "compress.h"
 #include "logger.h"
 #include "settings.h"
@@ -59,19 +60,54 @@ void gQtMessageOutput(QtMsgType type, const QMessageLogContext &context, const Q
     std::cout << outStr.toUtf8().data();
 }
 
+#include <QCommandLineParser>
+
 int main(int argc, char *argv[])
 {
     qInstallMessageHandler(gQtMessageOutput);
 
-    QString dirName;
-    if( argc > 1 ) {
-        dirName = QString::fromUtf8(argv[1]);
-        QDir::setCurrent(dirName);
-    }
+    QCoreApplication app(argc, argv);
 
-    QCoreApplication a(argc, argv);
+    QCommandLineParser parser;
+
+    QCommandLineOption setDirOption("d", "Set working directory.");
+    parser.addOption(setDirOption);
+
+    QCommandLineOption runBackgroundOption("q", "Run quiet (on background).");
+    parser.addOption(runBackgroundOption);
+    parser.process(app);
 
     gLog.init();
+
+    if( parser.isSet(setDirOption)) {
+
+        QString dirName = parser.value(setDirOption);
+        QDir::setCurrent(dirName);
+    }
+#ifdef QT_NO_DEBUG
+    else {
+        QFile f(gPanelConfig.name());
+
+        if( !f.exists() ) {
+            QDir::setCurrent("/repanel");
+            f.setFileName(gPanelConfig.name());
+
+            if( !f.exists() ) {
+                gLog.error(0, "Repanel missing config file!Aborting..");
+                gLog.flush();
+                exit(1);
+            }
+
+        }
+    }
+#endif
+
+    if( parser.isSet(runBackgroundOption) ) {
+        gLog.info(0, "Restarting on background...");
+        gLog.flush();
+        OS::startAppBackground();
+    }
+
 
     gPanelConfig.init(PANEL_CONFIG_NAME, true);
     gChannelsConfig.init(CHANNELS_CONFIG_NAME, true);
@@ -80,9 +116,9 @@ int main(int argc, char *argv[])
 
     gLog.setVerbose( gPanelConfig.Int("verbose") );
 
-    Manager manager(&a);
+    Manager manager(&app);
 
     manager.init();
 
-    return a.exec();
+    return app.exec();
 }

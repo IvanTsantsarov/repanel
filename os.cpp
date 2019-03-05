@@ -1,9 +1,12 @@
 #include <QThread>
+#include <QDir>
 #include <QMap>
 #include <QDebug>
 #include <QFile>
 #include <QProcess>
 #include <QCoreApplication>
+#include <QProcess>
+
 
 #include "os.h"
 #include "logger.h"
@@ -69,6 +72,7 @@ bool OS::restart()
 {
     return gOS.runShellCmd("shutdown -r now", true);
 }
+
 
 bool OS::fileExists(const QString &filePath)
 {
@@ -163,9 +167,21 @@ QProcess* OS::runProcess(QString cmd, bool isDetached)
     return process;
 }
 
+
+void OS::startAppBackground()
+{
+    QStringList args( QCoreApplication::applicationDirPath() );
+    QProcess::startDetached( QCoreApplication::applicationFilePath(), args );
+    QCoreApplication::quit();
+    exit(123456);
+}
+
 void OS::restartApp()
 {
-    qApp->quit();
-    OS::runProcess( QString("./repanel &"), true );
-    // OS::runShellCmd( QString("bash ./%1 &").arg(SCRIPT_START), true );
+//    QStringList args = QCoreApplication::arguments();
+//    args.removeFirst();
+//    QProcess::startDetached(QCoreApplication::applicationFilePath(), args);
+//    QCoreApplication::quit();
+//    exit(123456);
 }
+
