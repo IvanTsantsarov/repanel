@@ -80,7 +80,7 @@ void User::onRequest( RequestHttp &request, ResponseHttp &response )
     if( !isCmd || isPath ) {
 
         if( path == "/") {
-            path = "/index.html";
+            path = "index.html";
         }
 
         if( !respFile(path, request, response)){
@@ -368,9 +368,9 @@ bool SitePanel::init(bool useCompressed)
     }
 #endif
     if( mIsUseCompessed ) {
-        gLog.info(0, "* Using compressed site.");
+        gLog.info(0, "* Using compressed site: :/res/site.comp/" );
     } else {
-        gLog.info(0, "* Using site from directory.");
+        gLog.info(0, STR1("* Using site from directory: %1", siteDir()) );
     }
 
 
