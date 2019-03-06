@@ -178,6 +178,13 @@ void Channel::sendStream(const QByteArray &data)
     }
 }
 
+void Channel::clearStream()
+{
+    foreach(Client* c, mClients) {
+        c->clearStream();
+    }
+}
+
 void Channel::fromJSon(QJsonObject& json)
 {
     UnitId::fromJson(json);
@@ -315,8 +322,8 @@ void Channel::onPrimaryStart()
 {
     gLog.info(1, QString("Started source %1 for channel %2...").arg(mSource).arg(mId) );
 
-    if( !mStreamBk->isNotStreaming() ) {
-        gLog.info(1, QString("Source back stopped for primary source %1 for channel %2...").arg(mSourceBack).arg(mId) );
+    if( mStreamBk->isRunning() ) {
+        gLog.info(1, QString("Source Back stopping to proceed with main source channel %2...").arg(mId) );
         mStreamBk->terminate(true);
     }
 
@@ -325,13 +332,14 @@ void Channel::onPrimaryStart()
 
 void Channel::onPrimaryStarting()
 {
+    clearStream();
     gLog.info(1, QString("Starting source %1 for channel %2...").arg(mSource).arg(mId) );
     setStatus( Status::Starting);
 }
 
 void Channel::onPrimaryStop()
 {
-    gLog.warning(1, QString("Primary source %1 for channel %2 stopped.").arg(mSource).arg(mId) );
+    gLog.warning(1, QString("Source %1 for channel %2 stopped.").arg(mSource).arg(mId) );
 
     if( mIsEnabled ) {
         setStatus(Status::StartingBk);
@@ -346,13 +354,14 @@ void Channel::onPrimaryStop()
 void Channel::onSecondaryStart()
 {
     setStatus( Status::RunningBk );
-    gLog.info(1, QString("Started back source %1 for channel %2...").arg(mSourceBack).arg(mId) );
+    gLog.info(1, QString("Started Back source %1 for channel %2...").arg(mSourceBack).arg(mId) );
 }
 
 void Channel::onSecondaryStarting()
 {
-    gLog.info(1, QString("Starting back source %1 for channel %2...").arg(mSource).arg(mId) );
+    clearStream();
     setStatus( Status::StartingBk);
+    gLog.info(1, QString("Starting Back source %1 for channel %2...").arg(mSourceBack).arg(mId) );
 }
 
 void Channel::onSecondaryStop()
@@ -361,6 +370,8 @@ void Channel::onSecondaryStop()
         setStatus( Status::NotRunning );
         return;
     }
+
+    gLog.warning(1, QString("Back source %1 for channel %2 stopped. Restarting sequence called...").arg(mSourceBack).arg(mId) );
 
     setStatus( Status::Error );
     QTimer::singleShot(mRestartSequenceTimeout, this, SLOT(onSequenceRestart()));
@@ -374,7 +385,7 @@ void Channel::onSequenceRestart()
         return;
     }
 
-    gLog.info( 1, QString("Channel %1 restaring sequence...").arg(mId) );
+    gLog.info( 1, QString("Channel %1 restaring sequence.").arg(mId) );
     mStream->start();
 }
 

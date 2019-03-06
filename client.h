@@ -37,6 +37,7 @@ public:
     int id(){ return mId; }
     int channelId(){ return mChannelId; }
     void sendStream(const QByteArray *data = nullptr);
+    void clearStream();
 
     QJsonObject toJSon(bool isRealtime = false);
     QString info();

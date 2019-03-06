@@ -106,8 +106,15 @@ void Client::sendStream(const QByteArray* data )
 
 }
 
+void Client::clearStream()
+{
+    mStreamData.clear();
+}
+
 void Client::onTimerStream()
 {
     sendStream();
     mStreamData.clear();
 }
+
+
