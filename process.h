@@ -61,6 +61,7 @@ protected slots:
     virtual void onStarted();
     virtual void onRestart();
     virtual void onKill();
+    virtual void onTerminate();
     virtual void onUndead();
 
 private slots:

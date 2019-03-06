@@ -25,13 +25,13 @@ class ProcessStream : public Process
     qint64 mNoStreamTimeout = -1;
     uint mTimeToKill = 0;
 
-    void streamStopped(bool isStopCheckTimer = true);
+    void streamStopped();
 
 public:
 
     enum struct Status {
         NotStreaming = 0,
-        Buffering = 1,
+        Starting = 1,
         Streaming = 2,
         Stopped = 3
     };
@@ -54,7 +54,7 @@ public:
     Status status() { return mStatus; }
 
     bool isNotStreaming(){ return Status::NotStreaming == mStatus; }
-    bool isBuffering(){ return Status::Buffering == mStatus; }
+    bool isStarting(){ return Status::Starting == mStatus; }
     bool isStreaming(){ return Status::Streaming == mStatus; }
     bool isStopped(){ return Status::Stopped == mStatus; }
 
@@ -72,9 +72,9 @@ private slots:
     void onCheckStream();
 
 signals:
-    void onStreamNotStarting();
     void onStreamStop();
     void onStreamStart();
+    void onStreamStarting();
 };
 
 

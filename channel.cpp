@@ -21,18 +21,17 @@ void Channel::createStreams(int delay)
     mRestartSequenceTimeout = gStreamConfig.Int("delayStart");
 
     mStream = new ProcessStream( makeStreamCommand(), this, delay );
-    connect( mStream, SIGNAL(onStreamNotStarting()), this, SLOT(onPrimaryNotStarting()) );
     connect( mStream, SIGNAL(onStreamStart()), this, SLOT(onPrimaryStart()) );
+    connect( mStream, SIGNAL(onStreamStarting()), this, SLOT(onPrimaryStarting()) );
     connect( mStream, SIGNAL(onStreamStop()), this, SLOT(onPrimaryStop()) );
-
 
     if( mSourceBack.isEmpty() ) {
         gLog.warning(0, QString("Channel %1 missing back source.").arg(mId) );
     }
 
     mStreamBk = new ProcessStream( makeStreamCommand(true), this, -1 );
-    connect( mStreamBk, SIGNAL(onStreamNotStarting()), this, SLOT(onSecondaryNotStarting()) );
     connect( mStreamBk, SIGNAL(onStreamStart()), this, SLOT(onSecondaryStart()) );
+    connect( mStreamBk, SIGNAL(onStreamStarting()), this, SLOT(onSecondaryStarting()) );
     connect( mStreamBk, SIGNAL(onStreamStop()), this, SLOT(onSecondaryStop()) );
 
     mHasStreams = true;
@@ -43,16 +42,16 @@ void Channel::deleteStreams()
     mHasStreams = false;
 
     if( mStream ) {
-        disconnect( mStream, SIGNAL(onStreamNotStarting()), this, SLOT(onPrimaryNotStarting()) );
         disconnect( mStream, SIGNAL(onStreamStart()), this, SLOT(onPrimaryStart()) );
+        disconnect( mStream, SIGNAL(onStreamStarting()), this, SLOT(onPrimaryStarting()) );
         disconnect( mStream, SIGNAL(onStreamStop()), this, SLOT(onPrimaryStop()) );
         delete mStream;
         mStream = nullptr;
     }
 
     if( mStreamBk ) {
-        disconnect( mStreamBk, SIGNAL(onStreamNotStarting()), this, SLOT(onSecondaryNotStarting()) );
         disconnect( mStreamBk, SIGNAL(onStreamStart()), this, SLOT(onSecondaryStart()) );
+        disconnect( mStreamBk, SIGNAL(onStreamStarting()), this, SLOT(onSecondaryStarting()) );
         disconnect( mStreamBk, SIGNAL(onStreamStop()), this, SLOT(onSecondaryStop()) );
         delete mStreamBk;
         mStreamBk = nullptr;
@@ -311,16 +310,23 @@ void Channel::setStatus(Channel::Status s)
 /// Switching between primary and backup source
 ///
 
-void Channel::onPrimaryNotStarting()
-{
-    gLog.warning(1, QString("Primary source %1 for channel %2 not starting.").arg(mSource).arg(mId) );
 
-    if( mIsEnabled ) {
-        setStatus( Status::StartingBk );
-        mStreamBk->start();
-    }else {
-        setStatus( Status::NotRunning );
+void Channel::onPrimaryStart()
+{
+    gLog.info(1, QString("Started source %1 for channel %2...").arg(mSource).arg(mId) );
+
+    if( !mStreamBk->isNotStreaming() ) {
+        gLog.info(1, QString("Source back stopped for primary source %1 for channel %2...").arg(mSourceBack).arg(mId) );
+        mStreamBk->terminate(true);
     }
+
+    setStatus( Status::Running );
+}
+
+void Channel::onPrimaryStarting()
+{
+    gLog.info(1, QString("Starting source %1 for channel %2...").arg(mSource).arg(mId) );
+    setStatus( Status::Starting);
 }
 
 void Channel::onPrimaryStop()
@@ -336,18 +342,20 @@ void Channel::onPrimaryStop()
 
 }
 
-void Channel::onPrimaryStart()
+//////////////////////////////////////////////////////////////////////////////////////////////////
+void Channel::onSecondaryStart()
 {
-    gLog.info(1, QString("Started source %1 for channel %2...").arg(mSource).arg(mId) );
-
-    if( !mStreamBk->isNotStreaming() ) {
-        mStreamBk->terminate(true);
-    }
-
-    setStatus( Status::Running );
+    setStatus( Status::RunningBk );
+    gLog.info(1, QString("Started back source %1 for channel %2...").arg(mSourceBack).arg(mId) );
 }
 
-void Channel::whenSecondStreamStops()
+void Channel::onSecondaryStarting()
+{
+    gLog.info(1, QString("Starting back source %1 for channel %2...").arg(mSource).arg(mId) );
+    setStatus( Status::StartingBk);
+}
+
+void Channel::onSecondaryStop()
 {
     if( !mIsEnabled ) {
         setStatus( Status::NotRunning );
@@ -358,6 +366,7 @@ void Channel::whenSecondStreamStops()
     QTimer::singleShot(mRestartSequenceTimeout, this, SLOT(onSequenceRestart()));
 }
 
+//////////////////////////////////////////////////////////////////////////////////////////////////
 void Channel::onSequenceRestart()
 {
     if( !mIsEnabled ) {
@@ -375,32 +384,5 @@ void Channel::onEnabledLater()
 }
 
 
-void Channel::onSecondaryNotStarting()
-{
-    gLog.warning(1, QString("Starting back source %1 for channel %2 not starting").arg(mSourceBack).arg(mId) );
-
-    if( mIsEnabled && !mStream->isStreaming() ) {
-        whenSecondStreamStops();
-    }
-}
-
-void Channel::onSecondaryStop()
-{
-    gLog.warning(1, QString("Back source %1 for channel %2 stopped").arg(mSourceBack).arg(mId) );
-
-    if( !mStream->isStreaming() ) {
-        if( mIsEnabled ) {
-            whenSecondStreamStops();
-        } else{
-            setStatus( Status::NotRunning );
-        }
-    }
-}
-
-void Channel::onSecondaryStart()
-{
-    setStatus( Status::RunningBk );
-    gLog.info(1, QString("Started back source %1 for channel %2...").arg(mSourceBack).arg(mId) );
-}
 
 

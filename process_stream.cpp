@@ -103,9 +103,11 @@ void ProcessStream::onStdoutBin(const QByteArray &data)
 
 void ProcessStream::onStarted()
 {
-    mStatus = Status::Buffering;
+    mStatus = Status::Starting;
     Process::onStarted();
     mNoStreamTimer.restart();
+
+    emit onStreamStarting();
 
     QTimer::singleShot(INT(mBufferingStreamTimeout), this, SLOT(onCheckStreamStart()) );
 }
@@ -113,14 +115,22 @@ void ProcessStream::onStarted()
 
 void ProcessStream::onCheckStreamStart()
 {
-    if( !isRunning() ) {
-        // do not check if proccess is not running
-        // it already received "finished" signal maybe
+    if( !isRunning() || Status::Streaming == mStatus ) {
         return;
     }
 
-    if( mNoStreamTimer.elapsed() > mBufferingStreamTimeout ) {
-        gLog.error(1, QString("Stream channel %1 buffering timeout.").arg(mChanel->id()));
+    gLog.error(1, QString("Channel stream %1 starting timeout.").arg(mChanel->id()));
+    streamStopped();
+}
+
+void ProcessStream::onCheckStream()
+{
+    if( !isRunning() || Status::Streaming == mStatus ) {
+        return;
+    }
+
+    if( mNoStreamTimer.elapsed() > mNoStreamTimeout ) {
+        gLog.error(1, QString("Channel stream %1 timeout.").arg(mChanel->id()));
         streamStopped();
     }
 }
@@ -133,29 +143,14 @@ void ProcessStream::onFinished(int exitCode, QProcess::ExitStatus exitStatus)
 }
 
 
-void ProcessStream::onCheckStream()
-{
-    if( Status::Streaming == mStatus ) {
-        return;
-    }
 
-    if( Status::Streaming == mStatus &&
-      ( mNoStreamTimer.elapsed() > mNoStreamTimeout )) {
-        streamStopped();
-    }
-}
-
-void ProcessStream::streamStopped(bool isStopCheckTimer)
+void ProcessStream::streamStopped()
 {
     mStatus = Status::NotStreaming;
 
     mOutputBitrate = 0.0;
     mOutputBitrateSuffix = "";
 
-    if( isStopCheckTimer ) {
-        mCheckStreamingTimer.stop();
-    }
-
-    mNoStreamTimer.restart();
+    mCheckStreamingTimer.stop();
     emit onStreamStop();
 }

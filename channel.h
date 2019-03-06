@@ -42,7 +42,6 @@ class Channel : public UnitId
     int mMemPerc = 0, mCpuPerc = 0;
 
     int mRestartSequenceTimeout = 0;
-    void whenSecondStreamStops();
 
 public:
     enum struct Status {
@@ -100,13 +99,15 @@ public:
 
 private slots:
     void onSet();
-    void onPrimaryNotStarting();
-    void onPrimaryStop();
-    void onPrimaryStart();
 
-    void onSecondaryNotStarting();
-    void onSecondaryStop();
+    void onPrimaryStart();
+    void onPrimaryStarting();
+    void onPrimaryStop();
+
+
     void onSecondaryStart();
+    void onSecondaryStarting();
+    void onSecondaryStop();
 
     void onSequenceRestart();
 

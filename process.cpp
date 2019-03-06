@@ -26,6 +26,10 @@ Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject
 
     connect( mProcess, SIGNAL(started()), this, SLOT(onStarted()) );
 
+    connect( mProcess, SIGNAL(terminate()), this, SLOT(onTerminate()) );
+    connect( mProcess, SIGNAL(kill()), this, SLOT(onKill()) );
+
+
     connect( mProcess, SIGNAL(readyReadStandardOutput()), this, SLOT(onReadyReadStdout()) );
     connect( mProcess, SIGNAL(readyReadStandardError()), this, SLOT(onReadyReadError()) );
 
@@ -137,6 +141,10 @@ void Process::start()
 {
     Q_ASSERT( QThread::currentThread() == qApp->thread() );
     mProcess->start(mCmd);
+    if( !mProcess->waitForStarted(10) ) {
+        gLog.error(1, STR1("Process waitForStart timeout:%1", mCmd) );
+        mProcess->kill();
+    }
 }
 
 
@@ -191,6 +199,12 @@ void Process::onKill()
     }
 }
 
+void Process::onTerminate()
+{
+    gLog.info(1, QString("%1 terminated! %1 ").arg(describe()));
+}
+
+
 void Process::onUndead()
 {
     if( pid() ) {
@@ -217,12 +231,13 @@ void Process::onReadyReadStdout()
 void Process::onReadyReadError()
 {
     QString str = QString::fromUtf8(mProcess->readAllStandardError());
-    gLog.error(3, str);
+    gLog.error(2, str);
     onErrout(str);
 }
 
 void Process::onStartRemote()
 {
+    gLog.info( 2, QString("Starting remote %1...").arg(describe()) );
     mProcess->start(mCmd);
 }
 
