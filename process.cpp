@@ -141,10 +141,6 @@ void Process::start()
 {
     Q_ASSERT( QThread::currentThread() == qApp->thread() );
     mProcess->start(mCmd);
-    if( !mProcess->waitForStarted(10) ) {
-        gLog.error(1, STR1("Process waitForStart timeout:%1", mCmd) );
-        mProcess->kill();
-    }
 }
 
 
