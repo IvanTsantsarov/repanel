@@ -35,8 +35,12 @@ class ChannelManager : public QObject
         Enable = 0,
         Disable,
         Set,
+        Delete,
+
+        // no pointer to channel
         New,
-        Delete
+        EnableAll,
+        DisableAll
     };
 
     struct ChannelReq {
@@ -51,6 +55,8 @@ class ChannelManager : public QObject
 
     void manipulateChannelsRequest(bool isClear, ChannelReq* req = nullptr);
 
+    void disableChannelInternal(Channel* ch);
+
 public:
     ~ChannelManager();
     void init();
@@ -62,6 +68,7 @@ public:
     int newChannel(QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled);
     void setChannel(int id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group );
     void enableChannel(int id, bool is);
+    void enableChannels(int groupId, bool is);
 
     Client* addClient(int channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket);
 
@@ -92,7 +99,7 @@ public:
     bool importM3u(const QString& path, bool isOverwrite = false); // inputs
     QString exportM3u(int groupId, bool isOutput = true); // outputs
 
-    bool channelDelete(int id);
+    bool deleteChannel(int id);
 
     void update();
 };

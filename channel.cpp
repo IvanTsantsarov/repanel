@@ -263,11 +263,13 @@ QJsonObject Channel::emptyJson()
     return json;
 }
 
-void Channel::setEnabled(bool is)
+void Channel::setEnabled(bool is, int delay)
 {  
-//    if( mIsEnabled == is ) {
-//        return;
-//    }
+    // start with delay
+    if( delay ) {
+        QTimer::singleShot( delay, this, SLOT(onEnabledLater()) );
+        return;
+    }
 
     gLog.info( 1, QString("Channel %1 %2").arg(mId).arg(is ? "ENABLED" : "DISABLED") );
 
@@ -365,6 +367,11 @@ void Channel::onSequenceRestart()
 
     gLog.info( 1, QString("Channel %1 restaring sequence...").arg(mId) );
     mStream->start();
+}
+
+void Channel::onEnabledLater()
+{
+    setEnabled(true);
 }
 
 

@@ -246,18 +246,18 @@ bool User::respChannelsBtn(const QString &cmd, int id)
 
     if( cmd == "chOn") {
 //        gLog.debug(0, "======== PLAY ==========");
-        m()->channelEnable(id, true);
+        cm()->enableChannel(id, true);
     }else if( cmd == "chOff") {
 //        gLog.debug(0, "======== STOP ==========");
-        m()->channelEnable(id, false);
+        cm()->enableChannel(id, false);
     }else if( cmd == "chOnAll") {
         gLog.debug(0, "======== PLAY ALL ==========");
-        m()->channelsEnable(id, false);
+        cm()->enableChannels(id, true);
     }else if( cmd == "chOffAll") {
         gLog.debug(0, "======== STOP ALL ==========");
-        m()->channelsEnable(id, false);
+        cm()->enableChannels(id, false);
     }else if( cmd == "chDel") {
-        m()->channelDelete(id);
+        cm()->deleteChannel(id);
     }else {
         return false;
     }

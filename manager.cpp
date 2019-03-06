@@ -73,6 +73,8 @@ void Manager::init()
 {
     gOS.init();
 
+    Process::setFastKill(gPanelConfig.Bool("fastKillProcess"));
+
     QString logo = QString::fromUtf8( Tools::readAll(":/res/logo.txt") );
     logo = QString(logo).arg(VERSION).arg(
 #ifdef QT_DEBUG
@@ -291,7 +293,7 @@ void Manager::onCommand(QString str)
                     if( !ch->isEnabled() ) gLog.answer( QString("Channel %1 is already OFF").arg(int1) );
                     else mChannelManager->enableChannel(ch->id(), false);
                 } else if( str2 == "del" ) {
-                    if( channelDelete(int1)) {
+                    if( cm()->deleteChannel(int1)) {
                         gLog.answer( QString("Channel %1 deleted").arg(int1) );
                     } else {
                         gLog.answer( QString("Error: Channel not deleted").arg(int1) );
@@ -475,26 +477,4 @@ QString Manager::printNetworkInterfaces()
 
     return str;
 }
-
-bool Manager::channelEnable(int id, bool is)
-{
-    Channel* ch = mChannelManager->channel(id);
-    if( !ch) {
-        return false;
-    }
-
-    mChannelManager->enableChannel(ch->id(), is );
-    return true;
-}
-
-bool Manager::channelDelete(int id)
-{
-    return mChannelManager->channelDelete(id);
-}
-
-bool Manager::channelsEnable(int groupId, bool is)
-{
-    return true;
-}
-
 

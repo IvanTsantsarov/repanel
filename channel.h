@@ -18,7 +18,7 @@ class Channel : public UnitId
 {
     Q_OBJECT
 
-    friend void gEnableChannel(Channel* ch, bool is);
+    friend void gEnableChannel(Channel* ch, bool is, int delay );
 
     bool mIsEnabled = false;
     QString mSource;
@@ -57,7 +57,7 @@ private:
     Status mStatus = Status::NotRunning;
     ChannelManager* mManager = nullptr;
 
-    void setEnabled(bool is);
+    void setEnabled(bool is, int delay = 0);
 
 public:
     Channel(ChannelManager* _manager, int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled);
@@ -109,6 +109,10 @@ private slots:
     void onSecondaryStart();
 
     void onSequenceRestart();
+
+    void onEnabledLater();
 };
+
+void gEnableChannel(Channel* ch, bool is, int delay = 0 );
 
 #endif // CHANNEL_H

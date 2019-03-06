@@ -627,3 +627,7 @@ QJsonObject Channel::toJSonUser(UnitId::JsonMode mode, User *user)
 
     return json;
 }
+
+
+
+}

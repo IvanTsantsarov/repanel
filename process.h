@@ -19,12 +19,15 @@ class Process : public QObject
 
     bool mIsBinaryStdout = false;
 
+    static bool mFastKill;
+
 protected:
 
 public:
     // if restartTimeout == 0: no restart
     Process(const QString &cmd, uint restartTimout, int delayStart = 0, QObject *parent = nullptr);
     void setBinaryStdout(bool is){ mIsBinaryStdout = is; }
+
     virtual ~Process();
     QProcess* process(){ return mProcess; }
     bool keepAlive(){ return 0 != mRestartTimout; }
@@ -41,6 +44,8 @@ public:
     QString cmd(){ return mCmd; }
 
     bool isRunning();
+    static void setFastKill(bool fastKill);
+
 protected:
     virtual void onStdout(const QString& ) { }
     virtual void onStdoutBin(const QByteArray& ) { }

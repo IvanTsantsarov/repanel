@@ -7,6 +7,12 @@
 #include "macros.h"
 #include "uptime.h"
 
+bool Process::mFastKill;
+
+void Process::setFastKill(bool fastKill)
+{
+    mFastKill = fastKill;
+}
 
 Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject *parent ):
     QObject(parent),
@@ -92,6 +98,13 @@ Process::~Process()
 
 void Process::terminate(bool noRestart, uint timeoutToKill)
 {
+    // kill without terminate
+    if( Process::mFastKill ) {
+        kill(noRestart);
+        return;
+    }
+
+
     if( noRestart ) {
         mRestartTimout = 0;
     }

@@ -325,7 +325,7 @@ QString ChannelManager::exportM3u(int groupId, bool isOutput )
     return result;
 }
 
-bool ChannelManager::channelDelete(int id)
+bool ChannelManager::deleteChannel(int id)
 {
     Channel* ch = channel(id);
     if( !ch) {
@@ -387,9 +387,30 @@ void ChannelManager::enableChannel(int id, bool is)
     manipulateChannelsRequest(false, req);
 }
 
-void gEnableChannel(Channel* ch, bool is)
+void ChannelManager::enableChannels(int groupId, bool is)
 {
-    ch->setEnabled(is);
+    ChannelReq* req = new ChannelReq;
+    req->action = is ? Action::EnableAll : Action::DisableAll;
+    req->id = groupId;
+    manipulateChannelsRequest(false, req);
+}
+
+void gEnableChannel(Channel* ch, bool is, int delay)
+{
+    ch->setEnabled(is, delay);
+}
+
+void ChannelManager::disableChannelInternal(Channel* ch)
+{
+    Q_ASSERT(ch);
+
+    ClientList list = clients(ch->id());
+    foreach( Client* cl, list) {
+        cl->kick();
+    }
+
+    gEnableChannel(ch, false);
+
 }
 
 void ChannelManager::update()
@@ -408,62 +429,78 @@ void ChannelManager::update()
 
 void ChannelManager::manipulateChannelsRequest(bool isClear, ChannelReq *req)
 {
-     QMutexLocker locker(&mMutex);
+    QMutexLocker locker(&mMutex);
 
     if( isClear ) {
-        foreach(ChannelReq* chReq, mChannelsRequest){
-            Channel* ch;
 
-            if(  Action::New == chReq->action ) {
-                ch = nullptr;
-            } else {
+        foreach(ChannelReq* chReq, mChannelsRequest){
+
+            Channel* ch = nullptr;
+
+            if(  chReq->action < Action::New ) {
                 ch = channel(chReq->id);
                 Q_ASSERT(ch);
             }
 
-            switch(chReq->action) {
+            switch( chReq->action ) {
 
-            case Action::Enable:
-                gEnableChannel( ch, true );
+                case Action::Enable:
+                    gEnableChannel( ch, true );
                 break;
 
-            case Action::Disable: {
-                gEnableChannel( ch, false );
-
-                // kick all the clients
-                ClientList list = clients(ch->id());
-                foreach( Client* cl, list) {
-                    kickClient(cl->id());
+                case Action::Disable: {
+                    disableChannelInternal(ch);
+                    break;
                 }
 
-                break;
-            }
-
-            case Action::New: {
-                ch = new Channel(this, chReq->id, chReq->name, chReq->source, chReq->sourceBack, chReq->cmd, chReq->group, chReq->isEnabled);
-                mChannels[chReq->id] = ch;
-            }
+                case Action::New: {
+                    ch = new Channel(this, chReq->id, chReq->name, chReq->source, chReq->sourceBack, chReq->cmd, chReq->group, chReq->isEnabled);
+                    mChannels[chReq->id] = ch;
+                }
                 break;
 
-            case Action::Set:
-                ch = channel(chReq->id);
-                ch->set(chReq->name, chReq->source, chReq->sourceBack, chReq->cmd, chReq->group);
+                case Action::Set:
+                    ch = channel(chReq->id);
+                    ch->set(chReq->name, chReq->source, chReq->sourceBack, chReq->cmd, chReq->group);
                 break;
 
-            case Action::Delete:
-                gEnableChannel( ch, false );
-                mChannels.remove(ch->id());
-                delete ch;
-            }
+                case Action::Delete:
+                    gEnableChannel( ch, false );
+                    mChannels.remove(ch->id());
+                    delete ch;
+                break;
 
+                case Action::EnableAll: {
+                    ChannelList list = channelsFromGroup(chReq->id);
+                    int delayChannels = gStreamConfig.Int("delayStart");
+                    int delay = 0;
+                    foreach( Channel* ch, list) {
+                        if( ch->isEnabled() ) continue;
+                        gEnableChannel(ch, true, delay);
+                        delay += delayChannels;
+                    }
+                }
+                break;
+                case Action::DisableAll: {
+                    ChannelList list = channelsFromGroup(chReq->id);
+                    foreach( Channel* ch, list) {
+                        if( !ch->isEnabled() ) continue;
+                        disableChannelInternal(ch);
+                    }
+                }
+                break;
+            } // switch
             delete chReq;
-        }
+        } // foreach
 
+        // requests ready to be cleared
         if( mChannelsRequest.count() ) {
             mChannelsRequest.clear();
             save();
         }
-    } else {
+
+    } // isClear
+    else {
         mChannelsRequest.append(req);
     }
 }
