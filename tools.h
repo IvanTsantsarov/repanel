@@ -49,6 +49,8 @@ public:
 
     static QStringList grep(const QString& where, const QString &what);
 
+    static QString ebibytesString(qint64 val);
+
 signals:
 
 public slots:

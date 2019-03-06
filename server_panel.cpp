@@ -367,6 +367,13 @@ bool SitePanel::init(bool useCompressed)
         return false;
     }
 #endif
+    if( mIsUseCompessed ) {
+        gLog.info(0, "* Using compressed site.");
+    } else {
+        gLog.info(0, "* Using site from directory.");
+    }
+
+
 
     return true;
 }

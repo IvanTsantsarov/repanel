@@ -8,12 +8,6 @@
 
 #define PROCESS_NETWORK_STAT_DIR "/sys/class/net"
 
-#define KiB 1024L
-#define MiB (KiB*KiB)
-#define GiB (KiB*MiB)
-#define TiB (KiB*GiB)
-
-
 ProcessNetwork::ProcessNetwork(QObject *parent) :
     QObject(parent)
 {
@@ -33,37 +27,8 @@ QString ProcessNetwork::string()
     if( mTx < 0 || mRx < 0) {
         return QString();
     }
-    return QString("%1/%2").arg(toString(mRxD)).arg(toString(mTxD));
+    return QString("%1/%2").arg(Tools::ebibytesString(mRxD)).arg(Tools::ebibytesString(mTxD));
 }
-
-QString ProcessNetwork::toString(qint64 val)
-{
-    qreal result;
-    qreal div;
-    QString suffix;
-
-    if( val > TiB ) {
-        suffix = "TiB";
-        div = static_cast<qreal>(TiB);
-    } else  if( val > GiB ) {
-        suffix = "GiB";
-        div = static_cast<qreal>(GiB);
-    } else if( val > MiB ) {
-        suffix = "MiB";
-        div = static_cast<qreal>(MiB);
-    } else if( val > KiB ) {
-        suffix = "KiB";
-        div = static_cast<qreal>(KiB);
-    } else  {
-        suffix = "B";
-        div = 1;
-    }
-
-    result = static_cast<qreal>(val) / div;
-
-    return QString("%1%2").arg(result, 0, 'f', 1).arg(suffix);
-}
-
 
 void ProcessNetwork::onUpdate()
 {
