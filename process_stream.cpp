@@ -120,7 +120,7 @@ void ProcessStream::onCheckStreamStart()
     }
 
     gLog.error(1, QString("Channel stream %1 starting timeout.").arg(mChanel->id()));
-    streamStopped();
+    terminate(false);
 }
 
 void ProcessStream::onCheckStream()
@@ -131,7 +131,7 @@ void ProcessStream::onCheckStream()
 
     if( mNoStreamTimer.elapsed() > mNoStreamTimeout ) {
         gLog.error(1, QString("Channel stream %1 timeout.").arg(mChanel->id()));
-        streamStopped();
+        terminate(false);
     }
 }
 
