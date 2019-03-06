@@ -4,6 +4,7 @@
 #include <QString>
 #include <QTimer>
 
+#define EXIT_CODE_RESTART 10001
 
 class QProcess;
 
@@ -28,7 +29,6 @@ public:
 	bool shuthdown();
 	bool restart();
 
-    [[noreturn]]
     void restartApp();
 
     [[noreturn]]

@@ -67,63 +67,65 @@ int main(int argc, char *argv[])
     int exitCode = 0;
 
     try {
-        qInstallMessageHandler(gQtMessageOutput);
+        do {
+            qInstallMessageHandler(gQtMessageOutput);
 
-        QCoreApplication app(argc, argv);
+            QCoreApplication app(argc, argv);
 
-        QCommandLineParser parser;
+            QCommandLineParser parser;
 
-        QCommandLineOption setDirOption("d", "Set working directory.");
-        parser.addOption(setDirOption);
+            QCommandLineOption setDirOption("d", "Set working directory.");
+            parser.addOption(setDirOption);
 
-        QCommandLineOption runBackgroundOption("q", "Run quiet (on background).");
-        parser.addOption(runBackgroundOption);
-        parser.process(app);
+            QCommandLineOption runBackgroundOption("q", "Run quiet (on background).");
+            parser.addOption(runBackgroundOption);
+            parser.process(app);
 
-        gLog.init();
+            gLog.init();
 
-        if( parser.isSet(setDirOption)) {
+            if( parser.isSet(setDirOption)) {
 
-            QString dirName = parser.value(setDirOption);
-            QDir::setCurrent(dirName);
-        }
-    #ifdef QT_NO_DEBUG
-        else {
-            QFile f(gPanelConfig.name());
-
-            if( !f.exists() ) {
-                QDir::setCurrent("/repanel");
-                f.setFileName(gPanelConfig.name());
+                QString dirName = parser.value(setDirOption);
+                QDir::setCurrent(dirName);
+            }
+        #ifdef QT_NO_DEBUG
+            else {
+                QFile f(gPanelConfig.name());
 
                 if( !f.exists() ) {
-                    gLog.error(0, "Repanel missing config file!Aborting..");
-                    gLog.flush();
-                    exit(1);
+                    QDir::setCurrent("/repanel");
+                    f.setFileName(gPanelConfig.name());
+
+                    if( !f.exists() ) {
+                        gLog.error(0, "Repanel missing config file!Aborting..");
+                        gLog.flush();
+                        exit(1);
+                    }
+
                 }
-
             }
-        }
-    #endif
+        #endif
 
-        if( parser.isSet(runBackgroundOption) ) {
-            gLog.info(0, "Restarting on background...");
-            gLog.flush();
-            OS::startAppBackground();
-        }
+            if( parser.isSet(runBackgroundOption) ) {
+                gLog.info(0, "Restarting on background...");
+                gLog.flush();
+                OS::startAppBackground();
+            }
 
 
-        gPanelConfig.init(PANEL_CONFIG_NAME, true);
-        gChannelsConfig.init(CHANNELS_CONFIG_NAME, true);
-        gGroupsConfig.init(GROUPS_CONFIG_NAME, true);
-        gStreamConfig.init(STREAMS_CONFIG_NAME, true);
+            gPanelConfig.init(PANEL_CONFIG_NAME, true);
+            gChannelsConfig.init(CHANNELS_CONFIG_NAME, true);
+            gGroupsConfig.init(GROUPS_CONFIG_NAME, true);
+            gStreamConfig.init(STREAMS_CONFIG_NAME, true);
 
-        gLog.setVerbose( gPanelConfig.Int("verbose") );
+            gLog.setVerbose( gPanelConfig.Int("verbose") );
 
-        Manager manager(&app);
+            Manager manager(&app);
 
-        manager.init();
+            manager.init();
 
-        exitCode = app.exec();
+            exitCode = app.exec();
+            }while( EXIT_CODE_RESTART == exitCode);
     } catch(...) {
         gLog.error(0, "##### !CRASHED! ######");
     }

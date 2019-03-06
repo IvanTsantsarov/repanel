@@ -173,15 +173,11 @@ void OS::startAppBackground()
     QStringList args( QCoreApplication::applicationDirPath() );
     QProcess::startDetached( QCoreApplication::applicationFilePath(), args );
     QCoreApplication::quit();
-    exit(123456);
+    exit(0);
 }
 
 void OS::restartApp()
 {
-//    QStringList args = QCoreApplication::arguments();
-//    args.removeFirst();
-//    QProcess::startDetached(QCoreApplication::applicationFilePath(), args);
-//    QCoreApplication::quit();
-//    exit(123456);
+    QCoreApplication::exit(EXIT_CODE_RESTART);
 }
 
