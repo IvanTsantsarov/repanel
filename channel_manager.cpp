@@ -512,9 +512,12 @@ ChannelManager::~ChannelManager()
     }
     mGroups.clear();
 
-    foreach(Client* cl, mClients) {
-        delete cl;
-    }
+/// TODO
+// Do not delete client, couse when they are disconnecting
+// they are deleted already
+//    foreach(Client* cl, mClients) {
+//        delete cl;
+//    }
     mClients.clear();
 
     foreach(Channel* ch, mChannels) {
