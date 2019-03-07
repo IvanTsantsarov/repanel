@@ -1,6 +1,7 @@
 #include <QCryptographicHash>
 #include <QAbstractSocket>
 #include <QTextStream>
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QThread>
@@ -190,4 +191,9 @@ QByteArray Tools::hash(const QByteArray &data)
     QCryptographicHash cryptoHash(QCryptographicHash::Sha1);
     cryptoHash.addData(data);
     return cryptoHash.result();
+}
+
+bool Tools::mkdir(const QString &dirStr, const QString &subDirStr)
+{
+    QDir last = QDir::current();
 }

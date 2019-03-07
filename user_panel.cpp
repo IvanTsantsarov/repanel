@@ -14,11 +14,11 @@
 #include "macros.h"
 
 
-#define USER_CONFIG_DIR "~/.config"
+#define USER_CONFIG_DIR ".config/" NAME_LOW
 #define USER_PANEL_FILE "users"
-#define USER_PANEL_PATH (USER_CONFIG_DIR "/" NAME_LOW "/" USER_PANEL_FILE)
+#define USER_PANEL_PATH USER_CONFIG_DIR "/" USER_PANEL_FILE
 
-#define USER_PANELL_ENTRY_MIN_LEN 5
+#define USER_PANELL_ENTRY_MIN_LEN 3
 #define USER_PANELL_ENTRY_MAX_LEN 20
 
 
@@ -32,11 +32,9 @@ QString UserPanel::mErrorStrings[static_cast<int>(UserPanel::Error::ErrorLast)];
 
 int UserPanel::userInit()
 {
-    QDir dir(USER_CONFIG_DIR);
-    if( !dir.exists(NAME_LOW) ) {
-        if( !dir.mkdir(NAME_LOW)) {
-            gLog.error(0, STR2( "Cannot create directory \"%1\" for storing clients list \"%2\"", USER_CONFIG_DIR "/" NAME_LOW,  USER_PANEL_FILE) );
-        }
+    QDir dir(QDir::home());
+    if( !dir.mkdir(USER_CONFIG_DIR) ) {
+        gLog.error(0, STR2( "Cannot create directory \"%1\" for storing clients list \"%2\"", USER_CONFIG_DIR "/" NAME_LOW,  USER_PANEL_FILE) );
     }
 
     mErrorStrings[INT(Error::Ok)] = "Ok";

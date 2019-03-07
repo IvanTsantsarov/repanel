@@ -57,6 +57,8 @@ public:
 
     static QByteArray hash(const QByteArray& data);
 
+    static bool mkdir(const QString& dirStr, const QString& subDirStr );
+
 signals:
 
 public slots:

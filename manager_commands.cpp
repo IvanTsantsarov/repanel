@@ -13,6 +13,7 @@
 #include "process_network.h"
 #include "pussy.h"
 
+#define TERM_ARGS_COUNT 5
 
 void Manager::printHelp()
 {
@@ -39,6 +40,9 @@ void Manager::printHelp()
                  "   pussy: Yet another sweety\n"
                  "   restart: Restart Repanel. You can use also command \"brexit\"\n"
                  "   stream [id]: Print stream info\n"
+                 "   user add [name] [pass]: Add user with specified name and password\n"
+                 "   user del [name]: Delete user with specified name\n"
+                 "   user login [name] [pass]: Test user login with specified name and password\n"
                  "   verb [0..3]: Set verbose level\n"
                  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
                  " * - To be announced" );
@@ -47,6 +51,8 @@ void Manager::printHelp()
 
 #define MANAGER_COMMAND_IF(__cmd__) if( cmd == #__cmd__) {
 #define MANAGER_COMMAND_ELSEIF(__cmd__) } else if( #__cmd__ == cmd ) {
+#define MANAGER_COMMAND_ELSEIF2(__cmd__, __arg__) } else if( #__cmd__ == cmd &&  #__arg__ == argStr[0]) {
+
 #define MANAGER_COMMAND_ELSE } else {
 
 void Manager::onCommand(QString str)
@@ -68,16 +74,18 @@ void Manager::onCommand(QString str)
     gLog.cmd( str );
 
     int argCount = ls.count() - 1;
-    QString str1, str2;
-    int int1 = 0;
-
-    if( argCount ) {
-        str1 = ls.at(1);
-        QTextStream(&str1) >> int1;
-
-        if( argCount > 1)
-            str2 = ls.at(2);
+    if( argCount > TERM_ARGS_COUNT ) {
+        argCount = TERM_ARGS_COUNT;
     }
+
+    QString argStr[TERM_ARGS_COUNT];
+    int argInt[TERM_ARGS_COUNT] = { 0 };
+
+    for( int i = 0; i < argCount; i ++ ) {
+            argStr[i] = ls[i+1];
+            argInt[i] = argStr[i].toInt();
+    }
+
 
     MANAGER_COMMAND_IF(groups)
         ChannelManager::GroupList list = mChannelManager->groups();
@@ -92,26 +100,26 @@ void Manager::onCommand(QString str)
         }
     MANAGER_COMMAND_ELSEIF(channel)
         if( argCount ) {
-            Channel* ch = mChannelManager->channel(int1);
+            Channel* ch = mChannelManager->channel(argInt[0]);
             if( !ch ) {
-                gLog.answer( QString("Error: Channel with id=%1 not found!").arg(int1) );
+                gLog.answer( QString("Error: Channel with id=%1 not found!").arg(argInt[0]) );
                 return;
             }
 
             if( argCount == 1) {
                 gLog.print(ch->info());
             } else {
-                if( str2 == "on" ) {
-                    if( ch->isEnabled() ) gLog.answer( QString("Channel %1 is already ON").arg(int1) );
+                if( argStr[1] == "on" ) {
+                    if( ch->isEnabled() ) gLog.answer( QString("Channel %1 is already ON").arg(argInt[0]) );
                     else mChannelManager->enableChannel(ch->id(), true);
-                } else if( str2 == "off" ) {
-                    if( !ch->isEnabled() ) gLog.answer( QString("Channel %1 is already OFF").arg(int1) );
+                } else if( argStr[1] == "off" ) {
+                    if( !ch->isEnabled() ) gLog.answer( QString("Channel %1 is already OFF").arg(argInt[0]) );
                     else mChannelManager->enableChannel(ch->id(), false);
-                } else if( str2 == "del" ) {
-                    if( cm()->deleteChannel(int1)) {
-                        gLog.answer( QString("Channel %1 deleted").arg(int1) );
+                } else if( argStr[1] == "del" ) {
+                    if( cm()->deleteChannel(argInt[0])) {
+                        gLog.answer( QString("Channel %1 deleted").arg(argInt[0]) );
                     } else {
-                        gLog.answer( QString("Error: Channel not deleted").arg(int1) );
+                        gLog.answer( QString("Error: Channel not deleted").arg(argInt[0]) );
                     }
                 } else {
                     gLog.answer( "Error: channel second argument can be ON or OFF.");
@@ -126,12 +134,12 @@ void Manager::onCommand(QString str)
 
         if( argCount ) {
 
-            if( str1 == "save") {
+            if( argStr[0] == "save") {
                 mChannelManager->save();
                 gLog.info( 0, QString("%1 shannels saved.").arg(mChannelManager->channelsCount()) );
                 return;
             }
-            groupId = int1;
+            groupId = argInt[0];
         }
 
         ChannelManager::ChannelList list = mChannelManager->channelsFromGroup(groupId);
@@ -145,9 +153,9 @@ void Manager::onCommand(QString str)
     MANAGER_COMMAND_ELSEIF(client)
 
         if( argCount ) {
-            Client* cl = mChannelManager->client(int1);
+            Client* cl = mChannelManager->client(argInt[0]);
             if( !cl ) {
-                gLog.answer( QString("Error: Client with id=%1 not found!").arg(int1) );
+                gLog.answer( QString("Error: Client with id=%1 not found!").arg(argInt[0]) );
                 return;
             }
             gLog.print(cl->info());
@@ -166,7 +174,7 @@ void Manager::onCommand(QString str)
 
         gLog.answer( channelId < 0 ?
                          QString( "All clients are %1:").arg(list.count())
-                       : QString("Found %1 clients for channel %1:").arg(list.count()).arg(int1) );
+                       : QString("Found %1 clients for channel %1:").arg(list.count()).arg(argInt[0]) );
 
         foreach(Client* cl, list) {
             gLog.answer( cl->info() );
@@ -175,7 +183,7 @@ void Manager::onCommand(QString str)
     MANAGER_COMMAND_ELSEIF(cls)
         gLog.cuClear();
     MANAGER_COMMAND_ELSEIF(conf)
-        switch(int1) {
+        switch(argInt[0]) {
         case 1: gLog.answer( gChannelsConfig.toString() ); break;
         case 2: gLog.answer( gGroupsConfig.toString() ); break;
         case 3: gLog.answer( gPanelConfig.toString() ); break;
@@ -187,7 +195,7 @@ void Manager::onCommand(QString str)
     MANAGER_COMMAND_ELSEIF(quit)
             qApp->quit();
     MANAGER_COMMAND_ELSEIF(import)
-        if( str1.isEmpty() ) {
+        if( argStr[0].isEmpty() ) {
             gLog.answer("Error: path is empty");
             return;
         }
@@ -196,16 +204,16 @@ void Manager::onCommand(QString str)
 
         bool isOverwrite;
         if( argCount > 1 ) {
-            if( str1 != "ovr") {
+            if( argStr[0] != "ovr") {
                 gLog.answer("First argument can be only \"ovr\"! ");
                 return;
             }
 
             isOverwrite = true;
-            path = str2;
+            path = argStr[1];
         }else {
             isOverwrite = false;
-            path = str1;
+            path = argStr[0];
         }
 
         if( !mChannelManager->importM3u(path, isOverwrite) ) {
@@ -219,8 +227,8 @@ void Manager::onCommand(QString str)
     MANAGER_COMMAND_ELSEIF(kick)
         if( argCount < 1 ) {
             gLog.answer("Error:Kick is missing client ID.");
-        }else if( !mChannelManager->kickClient(int1) ) {
-            gLog.answer( QString("Error:Kick client with ID=%1 not found.").arg(int1) );
+        }else if( !mChannelManager->kickClient(argInt[0]) ) {
+            gLog.answer( QString("Error:Kick client with ID=%1 not found.").arg(argInt[0]) );
         }
     MANAGER_COMMAND_ELSEIF(net)
         gLog.answer( mProcessNetwork->string() );
@@ -234,30 +242,30 @@ void Manager::onCommand(QString str)
         if( !argCount ) {
             gLog.answer( QString("Verbose level=%1").arg(gLog.verboseLevel()) );
         } else {
-            gLog.setVerbose(int1);
+            gLog.setVerbose(argInt[0]);
         }
 
 
-    MANAGER_COMMAND_ELSEIF(userAdd)
-        if( !UserPanel::userAdd(str1.toUtf8(), str2.toUtf8()) ) {
-            gLog.error(0, STR2("User added:%2 %3", str1, str2));
+    MANAGER_COMMAND_ELSEIF2(user,add)
+        if( !UserPanel::userAdd(argStr[0].toUtf8(), argStr[1].toUtf8()) ) {
+            gLog.error(0, STR2("User added:%2 %3", argStr[0], argStr[1]));
         } else {
-            gLog.info(0, STR1("User added:%1", str1) );
+            gLog.info(0, STR1("User added:%1", argStr[0]) );
         }
 
-    MANAGER_COMMAND_ELSEIF(userDel)
+    MANAGER_COMMAND_ELSEIF2(user,del)
 
-        if( !UserPanel::userDel(str1.toUtf8())) {
-            gLog.error(0, STR2("%1 %2", cmd, str1));
+        if( !UserPanel::userDel(argStr[0].toUtf8())) {
+            gLog.error(0, STR2("%1 %2", cmd, argStr[0]));
         }else {
-            gLog.info(0, STR1("User deleted:%1", str1) );
+            gLog.info(0, STR1("User deleted:%1", argStr[0]) );
         }
 
-    MANAGER_COMMAND_ELSEIF(userLogin)
-            if( !UserPanel::userLogin(str1.toUtf8(), str2.toUtf8())) {
+    MANAGER_COMMAND_ELSEIF2(user,login)
+            if( !UserPanel::userLogin(argStr[0].toUtf8(), argStr[1].toUtf8())) {
                 gLog.error(0, "Login incorrect");
             }else {
-                gLog.info( 0, STR1("Login \"%1\" OK", str1) );
+                gLog.info( 0, STR1("Login \"%1\" OK", argStr[0]) );
             }
 
     MANAGER_COMMAND_ELSE
