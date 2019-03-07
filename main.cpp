@@ -64,6 +64,7 @@ void gQtMessageOutput(QtMsgType type, const QMessageLogContext &context, const Q
 
 int main(int argc, char *argv[])
 {
+
     int exitCode = 0;
 
     try {

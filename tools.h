@@ -12,6 +12,8 @@ class QAbstractSocket;
 class Tools : public QObject
 {
     Q_OBJECT
+
+    static QString filePathCorrect(const QString& path);
 public:
     explicit Tools(QObject *parent = nullptr);
 
@@ -20,11 +22,11 @@ public:
     static float str2float(const QString& str);
     static double str2double(const QString& str);
 
-    static QByteArray readAll(const QString& fileName, bool* isOk = nullptr);
-    static bool fileWrite(const QByteArray& data, const QString &destPath, bool isAppend = false);
+    static QByteArray fileReadAll(const QString& filePath, bool* isOk = nullptr);
+    static bool fileWrite(const QString &filePath, const QByteArray& data, bool isAppend = false);
     static bool fileAppend(const QString& filePath, const QByteArray &data);
     static bool fileExists(const QString& filePath);
-    static QString readAllUtf8(const QString& fileName, bool *isOk = nullptr);
+    static QString fileReadAllUtf8(const QString& filePath, bool *isOk = nullptr);
 
 
     static QString json2str(const QJsonObject& json, bool isCompact = true);

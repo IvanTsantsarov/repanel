@@ -73,7 +73,7 @@ void Manager::init()
 
     Process::setFastKill(gPanelConfig.Bool("fastKillProcess"));
 
-    QString logo = QString::fromUtf8( Tools::readAll(":/res/logo.txt") );
+    QString logo = QString::fromUtf8( Tools::fileReadAll(":/res/logo.txt") );
     logo = QString(logo).arg(VERSION).arg(
 #ifdef QT_DEBUG
                 "D"

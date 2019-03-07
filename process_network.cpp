@@ -34,8 +34,8 @@ void ProcessNetwork::onUpdate()
 {
     QDateTime now = QDateTime::currentDateTime();
 
-    QString strRx = Tools::readAllUtf8(mDir + "rx_bytes");
-    QString strTx = Tools::readAllUtf8(mDir + "tx_bytes");
+    QString strRx = Tools::fileReadAllUtf8(mDir + "rx_bytes");
+    QString strTx = Tools::fileReadAllUtf8(mDir + "tx_bytes");
     qint64 tx = Parser::toValue<qint64>(strTx);
     qint64 rx = Parser::toValue<qint64>(strRx);
 

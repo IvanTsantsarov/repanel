@@ -562,5 +562,5 @@ bool SiteHttp::includeFile(QByteArray& text, const QString& srcPath , int &level
 QByteArray SiteHttp::readFile(const QString &path, bool* isOk )
 {
     QString endPath = QString("%1%2").arg(mDir).arg(path);
-    return Tools::readAll(endPath, isOk);
+    return Tools::fileReadAll(endPath, isOk);
 }

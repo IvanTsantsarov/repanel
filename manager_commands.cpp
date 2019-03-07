@@ -12,6 +12,7 @@
 #include "user_panel.h"
 #include "process_network.h"
 #include "pussy.h"
+#include "tools.h"
 
 #define TERM_ARGS_COUNT 5
 
@@ -247,7 +248,7 @@ void Manager::onCommand(QString str)
 
 
     MANAGER_COMMAND_ELSEIF2(user,add)
-        if( !UserPanel::userAdd(argStr[1].toUtf8(), argStr[2].toUtf8()) ) {
+        if( !UserPanel::userAdd(argStr[1].toUtf8(), Tools::hash(argStr[2].toUtf8())) ) {
             gLog.error(0, STR2("User NOT added:%1 %2", argStr[1], argStr[2]));
         } else {
             gLog.info(0, STR1("User added:%1", argStr[1]) );
@@ -255,14 +256,14 @@ void Manager::onCommand(QString str)
 
     MANAGER_COMMAND_ELSEIF2(user,del)
 
-        if( !UserPanel::userDel(argStr[1].toUtf8())) {
+        if( !UserPanel::userDel( argStr[1].toUtf8())) {
             gLog.error(0, STR2("User NOT deleted: %1", cmd, argStr[1]));
         }else {
             gLog.info(0, STR1("User deleted:%1", argStr[1]) );
         }
 
     MANAGER_COMMAND_ELSEIF2(user,login)
-            if( !UserPanel::userLogin(argStr[1].toUtf8(), argStr[2].toUtf8())) {
+            if( !UserPanel::userLogin(argStr[1].toUtf8(), Tools::hash(argStr[2].toUtf8())) ) {
                 gLog.error( 0, STR1("Login incorrect", argStr[1]) );
             }else {
                 gLog.info( 0, STR1("Login \"%1\" OK", argStr[1]) );

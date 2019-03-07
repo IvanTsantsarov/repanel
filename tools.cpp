@@ -18,6 +18,12 @@
 
 Tools gTools;
 
+QString Tools::filePathCorrect(const QString &path)
+{
+    QString result = path;
+    return result.replace("~", QDir::homePath());
+}
+
 Tools::Tools(QObject *parent) : QObject(parent)
 {
 }
@@ -61,19 +67,19 @@ double Tools::str2double(const QString &str)
     return atof(str.toUtf8().data());
 }
 
-QByteArray Tools::readAll(const QString &fileName, bool* isOk)
+QByteArray Tools::fileReadAll(const QString &filePath, bool* isOk)
 {
-    QFile f(fileName);
+    QFile f(filePathCorrect(filePath));
 
     if( !f.exists() ) {
         if( isOk ) *isOk = false;
-        gLog.error(1, QString("Tools::readAll(): File not exists %1").arg(fileName));
+        gLog.error(1, QString("Tools::fileReadAll(): File not exists %1").arg(filePath));
         return QByteArray();
     }
 
     if( !f.open(QIODevice::ReadOnly)) {
         if( isOk ) *isOk = false;
-        gLog.error(1, QString("Tools::readAll(): Error opening %1").arg(fileName));
+        gLog.error(1, QString("Tools::fileReadAll(): Error opening %1").arg(filePath));
         return QByteArray();
     }
 
@@ -81,9 +87,9 @@ QByteArray Tools::readAll(const QString &fileName, bool* isOk)
     return f.readAll();
 }
 
-bool Tools::fileWrite(const QByteArray &data, const QString &destPath, bool isAppend )
+bool Tools::fileWrite(const QString &filePath, const QByteArray &data, bool isAppend )
 {
-    QFile f(destPath);
+    QFile f(filePathCorrect(filePath));
 
     QIODevice::OpenMode mode = QIODevice::WriteOnly;
     if( f.exists() ) {
@@ -92,10 +98,13 @@ bool Tools::fileWrite(const QByteArray &data, const QString &destPath, bool isAp
         } else {
             mode |= QIODevice::Truncate;
         }
+    } else {
+        mode = QIODevice::ReadWrite;
     }
 
+
     if( !f.open(mode) ) {
-        gLog.error(1, QString("Tools::writeAll(): Error opening %1").arg(destPath));
+        gLog.error(1, QString("Tools::writeAll(): Error opening %1").arg(filePath));
         return false;
     }
 
@@ -103,19 +112,19 @@ bool Tools::fileWrite(const QByteArray &data, const QString &destPath, bool isAp
     return f.write(data) == data.size();
 }
 
-QString Tools::readAllUtf8(const QString &fileName, bool* isOk )
+QString Tools::fileReadAllUtf8(const QString &filePath, bool* isOk )
 {
-    return QString::fromUtf8(readAll(fileName, isOk));
+    return QString::fromUtf8(fileReadAll(filePath, isOk));
 }
 
 bool Tools::fileAppend(const QString &filePath, const QByteArray& data)
 {
-    return fileWrite(data, filePath, true);
+    return fileWrite(filePath, data, true);
 }
 
 bool Tools::fileExists(const QString &filePath)
 {
-    QFile file(filePath);
+    QFile file(filePathCorrect(filePath));
     return file.exists();
 }
 

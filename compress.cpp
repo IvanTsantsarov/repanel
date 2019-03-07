@@ -97,7 +97,7 @@ bool Compress::inflateInFile(const QString &dirPath, const QString &destPath, bo
     }
 
     QByteArray data = inflate(dirPath, isReducePath, level);
-    return Tools::fileWrite(data, destPath);
+    return Tools::fileWrite(destPath, data);
 }
 
 bool Compress::deflate(const QString &path)
@@ -105,7 +105,7 @@ bool Compress::deflate(const QString &path)
     clearFat();
 
     bool isOk = false;
-    QByteArray data = Tools::readAll(path, &isOk);
+    QByteArray data = Tools::fileReadAll(path, &isOk);
     if( !isOk || data.isEmpty() ) {
         return false;
     }
@@ -166,7 +166,7 @@ void Compress::clearFat()
 bool Compress::chunkReadFile(const QString &path)
 {
     bool isOk = false;
-    QByteArray data = Tools::readAll(path, &isOk);
+    QByteArray data = Tools::fileReadAll(path, &isOk);
     if( !isOk ) {
         return false;
     }

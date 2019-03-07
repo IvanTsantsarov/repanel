@@ -233,7 +233,7 @@ QJsonArray ChannelManager::groupsToJSon()
 bool ChannelManager::importM3u(const QString &path, bool isOverwrite)
 {
     bool isOk =true;
-    QString str = Tools::readAllUtf8(path, &isOk);
+    QString str = Tools::fileReadAllUtf8(path, &isOk);
     if( !isOk)
         return false;
 

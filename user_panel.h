@@ -36,7 +36,7 @@ private:
 public:
     static bool userOk(Error err){ return Error::Ok == err; }
     static int userInit();
-    static bool userAdd(const QByteArray& name, const QByteArray& pass);
+    static bool userAdd(const QByteArray& name, const QByteArray& passHash);
     static bool userDel(const QByteArray& name);
     static bool userExists(const QByteArray& name);
     static bool userLogin(const QByteArray& name, const QByteArray& passHash);

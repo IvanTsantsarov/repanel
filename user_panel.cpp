@@ -54,9 +54,9 @@ int UserPanel::userInit()
 
     QByteArray data;
 
-    if( Tools::fileExists(USER_PANEL_FILE)) {
+    if( Tools::fileExists(USER_PANEL_PATH)) {
         bool isOk;
-        data = Tools::readAll(USER_PANEL_PATH, &isOk);
+        data = Tools::fileReadAll(USER_PANEL_PATH, &isOk);
         if( !isOk || data.isEmpty() ) {
             return 0;
         }
@@ -115,7 +115,7 @@ UserPanel::Error UserPanel::userCheckLoginEntry(const QByteArray &str, int& inde
 }
 
 
-bool UserPanel::userAdd(const QByteArray &name, const QByteArray &pass)
+bool UserPanel::userAdd(const QByteArray &name, const QByteArray &passHash)
 {
     int index = 0;
     Error err = userCheckLoginEntry(name, index);
@@ -124,12 +124,13 @@ bool UserPanel::userAdd(const QByteArray &name, const QByteArray &pass)
         return false;
     }
 
-    index = 0;
-    err = userCheckLoginEntry(pass, index);
-    if( !userOk(err) ) {
-        gLog.error( 0, STR2("userAdd: Password: %1 @%2", userErrorString(err), index) );
-        return false;
-    }
+// do not check pasword because its hashed hexadecimal
+//    index = 0;
+//    err = userCheckLoginEntry(passHash, index);
+//    if( !userOk(err) ) {
+//        gLog.error( 0, STR2("userAdd: Password: %1 @%2", userErrorString(err), index) );
+//        return false;
+//    }
 
     if( mAccounts.contains(name)) {
         gLog.error( 0, STR1("userAdd: %1", userErrorString(Error::Exists)) );
@@ -137,7 +138,6 @@ bool UserPanel::userAdd(const QByteArray &name, const QByteArray &pass)
     }
 
 
-    const QByteArray passHash = Tools::hash(pass);
     if( !Tools::fileAppend(USER_PANEL_PATH, userAccountRow(name, passHash)) ) {
         return false;
     }
