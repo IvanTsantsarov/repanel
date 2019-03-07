@@ -1,0 +1,446 @@
+#include <QUrl>
+
+#include "group.h"
+#include "client.h"
+#include "tools.h"
+#include "user_panel.h"
+#include "manager.h"
+#include "logger.h"
+#include "channel.h"
+#include "channel_manager.h"
+#include "server_panel.h"
+#include "macros.h"
+
+#define USER_PANEL_FILE "~/.config/users"
+
+#define USER_PANELL_ENTRY_MIN_LEN 5
+#define USER_PANELL_ENTRY_MAX_LEN 20
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////
+/// UserPanel Static
+////////////////////////////////////////////////////////////////////////////////////////////////
+
+QMap<QByteArray, QByteArray> UserPanel::mAccounts;
+QString UserPanel::mErrorStrings[static_cast<int>(UserPanel::Error::ErrorLast)];
+
+int UserPanel::userInit()
+{
+    mErrorStrings[INT(Error::Ok)] = "Ok";
+    mErrorStrings[INT(Error::Exists)] = "User already exsists";
+    mErrorStrings[INT(Error::NotFound)] = "User not found";
+    mErrorStrings[INT(Error::LoginPass)] = "Invalid password";
+    mErrorStrings[INT(Error::EntryShort)] = "Entry too short";
+    mErrorStrings[INT(Error::EntryLong)] = "Entry too long";
+    mErrorStrings[INT(Error::EntrySimple)] = "Entry too simple";
+    mErrorStrings[INT(Error::EntrySymbol)] = "Entry wrong symbol";
+    mErrorStrings[INT(Error::EntryNoChar)] = "Entry symbol not a number or a character";
+
+    mAccounts.clear();
+
+    QByteArray data = Tools::readAll(USER_PANEL_FILE);
+
+    ListBA lines = data.split('\n');
+    int lineNum = 0;
+
+    foreach(QByteArray line, lines) {
+        lineNum ++;
+        ListBA couple = line.split(',');
+        if( couple.count() < 2 ) {
+            gLog.error(0, STR2("Invalid entry line %1 in %2", lineNum, USER_PANEL_FILE));
+            continue;
+        }
+
+        if( mAccounts.contains(couple[0]) ) {
+            gLog.error(0, STR2("Entry exists line %1 in %2", lineNum, USER_PANEL_FILE));
+            continue;
+        }
+
+        // insert user and password
+        mAccounts[couple[0]] = couple[1];
+    }
+
+    return mAccounts.count();
+}
+
+
+UserPanel::Error UserPanel::userCheckLoginEntry(const QByteArray &str, int& index)
+{
+    foreach(char ch, str) {
+
+        if( !isprint(ch)) {
+            return Error::EntrySymbol;
+        }
+
+        if(!isalnum(ch)) {
+            return Error::EntryNoChar;
+        }
+
+        index ++;
+    }
+
+    if( index < USER_PANELL_ENTRY_MIN_LEN ) {
+        return Error::EntryShort;
+    }
+
+    if( index > USER_PANELL_ENTRY_MAX_LEN ) {
+        return Error::EntryLong;
+    }
+
+    return Error::Ok;
+}
+
+
+bool UserPanel::userAdd(const QByteArray &name, const QByteArray &pass)
+{
+    int index = 0;
+    Error err = userCheckLoginEntry(name, index);
+    if( !userOk(err) ) {
+        gLog.error( 0, STR2("userAdd: Name: %1 @%2", userErrorString(err), index) );
+        return false;
+    }
+
+    index = 0;
+    err = userCheckLoginEntry(pass, index);
+    if( !userOk(err) ) {
+        gLog.error( 0, STR2("userAdd: Password: %1 @%2", userErrorString(err), index) );
+        return false;
+    }
+
+    if( mAccounts.contains(name)) {
+        gLog.error( 0, STR1("userAdd: %1", userErrorString(Error::Exists)) );
+        return false;
+    }
+
+
+    const QByteArray passHash = Tools::hash(pass);
+    if( Tools::fileAppend(USER_PANEL_FILE, userAccountRow(name, passHash)) ) {
+        return false;
+    }
+
+    mAccounts[name] = passHash;
+
+    return true;
+}
+
+QByteArray UserPanel::userAccountRow(const QByteArray &name, const QByteArray &passHash)
+{
+    QByteArray row;
+    row.append(name);
+    row.append(',');
+    row.append(passHash);
+    row.append('\n');
+    return row;
+}
+
+
+bool UserPanel::userDel(const QByteArray &name)
+{
+    if( !mAccounts.contains(name)) {
+        gLog.error(0, userErrorString(Error::NotFound));
+        return false;
+    }
+
+    mAccounts.remove(name);
+
+    QByteArray fileContent;
+    ListBA keys = mAccounts.keys();
+    foreach(QByteArray key, keys) {
+        fileContent.append( userAccountRow(key, mAccounts.value(key)) );
+    }
+
+    return Tools::fileWrite(fileContent, USER_PANEL_FILE);
+}
+
+bool UserPanel::userExists(const QByteArray &name)
+{
+    return mAccounts.contains(name);
+}
+
+bool UserPanel::userLogin(const QByteArray &name, const QByteArray &passHash)
+{
+    if( !userExists(name)) {
+        gLog.error(1, STR2("userLogin: User \"%1\" %2", QString::fromUtf8(name), userErrorString(Error::NotFound)) );
+        return false;
+    }
+
+    if( mAccounts.value(name) != passHash) {
+        gLog.error(1, STR2("userLogin: User \"%1\" %2", QString::fromUtf8(name), userErrorString(Error::LoginPass)) );
+        return false;
+    }
+
+    return true;
+}
+
+QString UserPanel::userErrorString(UserPanel::Error err)
+{
+    return mErrorStrings[INT(err)];
+}
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////
+/// UserPanel
+////////////////////////////////////////////////////////////////////////////////////////////////
+
+UserPanel::UserPanel(ServerPanel *_server) :
+    mServer(_server)
+{
+}
+
+
+void UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
+{
+    QString path = request.getPath();
+
+    bool isCmd = !request.getParameter("cmd").isEmpty();
+    bool isPath = path.length() > 1;
+
+    if( !isCmd || isPath ) {
+
+        if( path == "/") {
+            path = "index.html";
+        }
+
+        if( !respFile(path, request, response)){
+            return;
+        }
+    }
+
+
+    if( isCmd ) {
+        respAll(request, response);
+    }
+}
+
+
+bool UserPanel::respFile(const QString &path, RequestHttp &request, ResponseHttp &response )
+{
+    QString endPath = path.mid(1);//QString(SITE_PATH "%1").arg(path);
+
+    if( !request.getParameter("chExp").isEmpty() ) {
+        int id = request.getParameter("chExp").toInt();
+        response.setHeader("Content-Disposition", "attachment; filename=channels.m3u" );
+        response.setHeader("Content-Type", "application/force-download");
+        response.setHeader("Content-Transfer-Encoding", "binary");
+        response.setHeader("Accept-Ranges", "bytes" );
+        response.setHeader("Cache-Control", "public");
+        response.setHeader("Pragma", "public");
+        response.write( mServer->manager()->cm()->exportM3u(id).toUtf8() );
+        response.setStatus(200, "OK");
+        return true;
+    }
+
+    return mServer->site()->responseFile(path, response);;
+}
+
+bool UserPanel::respAll(RequestHttp &request, ResponseHttp &response)
+{
+    response.setStatus(200, "OK");
+
+    const QString cmd = QString::fromUtf8(request.getParameter("cmd"));
+    int i0 = request.getParameter("p0").toInt();
+
+    if( respHeader( cmd, response)) {
+        return true;
+    } else   if( respChannels(cmd, request, response, i0 )) {
+        return true;
+    } else if( respChannelsBtn(cmd, i0)) {
+        return true;
+    } else if( respClients(cmd, response, i0)) {
+        return true;
+    }
+
+    return false;
+}
+
+
+
+bool UserPanel::respChannels(const QString& cmd, RequestHttp& request, ResponseHttp &response, int id)
+{
+    UnitId::JsonMode mode;
+
+    bool isSave = false;
+
+    if( cmd == "chR") {
+        mode = UnitId::JsonMode::Refresh;
+    }else if( cmd == "chP") {
+        mode = UnitId::JsonMode::Page;
+    }else if( cmd == "chG") { // get channels info
+        mode = UnitId::JsonMode::Set;
+    }else if( cmd == "chGr") { // get available groups
+        mode = UnitId::JsonMode::Set;
+    }else if( cmd == "chS") {
+        mode = UnitId::JsonMode::Set;
+        isSave = true;
+    }else if( cmd == "chExp") {
+        // not working now - export is from files
+        response.writeData( mServer->manager()->cm()->exportM3u(id).toUtf8() );
+        response.setStatus(200, "OK");
+        return true;
+    }else if( cmd == "chImp") {
+        // request.getUploadedFile()
+        return true;
+    }else {
+        return false;
+    }
+
+    QJsonObject all;
+
+
+    if(UnitId::JsonMode::Set == mode) {
+        // Single channel
+
+        Channel* ch = nullptr;
+        if( id >= 0 ){
+            ch = mServer->manager()->cm()->channel(id);
+            all["valid"] = ch ? 1 : 0;
+        }
+
+        if( isSave ) {
+            // channel set/new (save)
+            // TODO! Here parameters MUST not be percentage encoded, but
+            // the browser encoded them twice !! Fix must be applied in java script
+            QString name = QUrl::fromPercentEncoding( request.getParameter("name") );
+            QString src = QUrl::fromPercentEncoding( request.getParameter("src") );
+            QString srcBk = QUrl::fromPercentEncoding( request.getParameter("srcBk") );
+            QString cmd = QUrl::fromPercentEncoding( request.getParameter("args") );
+            int group = request.getParameter("gr").toInt();
+
+            if( id >= 0 ) {
+                mServer->manager()->cm()->setChannel(id, name,  src, srcBk, cmd, group);
+            } else {
+                mServer->manager()->cm()->newChannel(name, src, srcBk, cmd, group, false );
+            }
+
+            all["confirm"] = 1;
+            all["string"] = QString("Channel %1 (%2) saved!").arg(name).arg(id);
+
+        } else {
+            // channel get
+
+            if( cmd == "chG" ) {
+                all["channel"] = ch ? ch->toJSon(mode) : Channel::emptyJson();
+            }
+
+            ChannelManager::GroupList list = mServer->manager()->cm()->groups();
+
+            QJsonArray jarr;
+            foreach( Group* gr, list) {
+                jarr.append(gr->toJSon(mode));
+            }
+
+            all["groups"] = jarr;
+        }
+
+    } else {
+        // multiple channels
+        QList<Channel*> list = mServer->manager()->cm()->channelsFromGroup(id);
+
+        QJsonArray jarr;
+        foreach( Channel* ch, list) {
+            jarr.append(ch->toJSon(mode));
+        }
+
+        all["channels"] = jarr;
+        all["grId"] = id;
+
+        Group* gr = mServer->manager()->cm()->group(id);
+        QString grName = STR2( "%1 (%2)", (gr ? gr->name() : "<All groups>"), jarr.count() );
+        all["grName"] = grName;
+    }
+
+    if( !isSave ) {
+        all["header"] = mServer->manager()->headerJSon();
+    }
+
+    response.writeJson(all);
+    response.setStatus(200, "OK");
+
+    return true;
+}
+
+bool UserPanel::respChannelsBtn(const QString &cmd, int id)
+{
+
+    if( cmd == "chOn") {
+//        gLog.debug(0, "======== PLAY ==========");
+        cm()->enableChannel(id, true);
+    }else if( cmd == "chOff") {
+//        gLog.debug(0, "======== STOP ==========");
+        cm()->enableChannel(id, false);
+    }else if( cmd == "chOnAll") {
+        gLog.debug(0, "======== PLAY ALL ==========");
+        cm()->enableChannels(id, true);
+    }else if( cmd == "chOffAll") {
+        gLog.debug(0, "======== STOP ALL ==========");
+        cm()->enableChannels(id, false);
+    }else if( cmd == "chDel") {
+        cm()->deleteChannel(id);
+    }else {
+        return false;
+    }
+
+
+    return true;
+}
+
+bool UserPanel::respHeader(const QString &cmd, ResponseHttp &response)
+{
+    if( "getH" != cmd ) {
+        return false;
+    }
+
+    QJsonObject json;
+    json["header"] = m()->headerJSon();
+    response.writeJson( json );
+    response.setStatus(200, "OK");
+
+    return true;
+}
+
+bool UserPanel::respClients(const QString &cmd, ResponseHttp &response, int id)
+{
+    if( "clDel" == cmd ) {
+
+        bool result = cm()->kickClient(id);
+        if( result ) {
+
+        } else {
+
+        }
+
+        return true;
+    } else if( "clP" == cmd || "clR" == cmd) {
+        QJsonObject all;
+
+        ChannelManager::ClientList list = cm()->clients(id);
+
+        QJsonArray jarr;
+        foreach( Client* cl, list) {
+            // jarr.append(cl->toJSon("clR" == cmd));
+            jarr.append(cl->toJSon(false));
+        }
+
+        all["clients"] = jarr;
+        all["header"] = m()->headerJSon();
+
+        response.writeJson( all);
+        response.setStatus(200, "OK");
+
+        return true;
+    }
+
+    return false;
+}
+
+Manager *UserPanel::m()
+{
+    return mServer->manager();
+}
+
+ChannelManager *UserPanel::cm()
+{
+    return mServer->manager()->cm();
+}

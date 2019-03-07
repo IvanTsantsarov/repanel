@@ -1,3 +1,4 @@
+#include <QCryptographicHash>
 #include <QAbstractSocket>
 #include <QTextStream>
 #include <QFile>
@@ -79,12 +80,19 @@ QByteArray Tools::readAll(const QString &fileName, bool* isOk)
     return f.readAll();
 }
 
-bool Tools::writeAll(const QByteArray &data, const QString &destPath)
+bool Tools::fileWrite(const QByteArray &data, const QString &destPath, bool isAppend )
 {
     QFile f(destPath);
 
-    if( !f.open(QIODevice::WriteOnly)) {
-        gLog.error(1, QString("Tools::wwriteAll(): Error opening %1").arg(destPath));
+    QIODevice::OpenMode mode = QIODevice::WriteOnly;
+    if( isAppend ) {
+        mode |= QIODevice::Append;
+    } else {
+        mode |= QIODevice::Truncate;
+    }
+
+    if( !f.open(mode) ) {
+        gLog.error(1, QString("Tools::writeAll(): Error opening %1").arg(destPath));
         return false;
     }
 
@@ -94,6 +102,11 @@ bool Tools::writeAll(const QByteArray &data, const QString &destPath)
 QString Tools::readAllUtf8(const QString &fileName, bool* isOk )
 {
     return QString::fromUtf8(readAll(fileName, isOk));
+}
+
+bool Tools::fileAppend(const QString &filePath, const QByteArray& data)
+{
+    return fileWrite(data, filePath, true);
 }
 
 QString Tools::json2str(const QJsonObject &json, bool isCompact)
@@ -170,4 +183,11 @@ QString Tools::ebibytesString(qint64 val)
     result = static_cast<qreal>(val) / div;
 
     return QString("%1%2").arg(result, 0, 'f', 1).arg(suffix);
+}
+
+QByteArray Tools::hash(const QByteArray &data)
+{
+    QCryptographicHash cryptoHash(QCryptographicHash::Sha1);
+    cryptoHash.addData(data);
+    return cryptoHash.result();
 }

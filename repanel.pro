@@ -38,7 +38,8 @@ SOURCES += \
     group.cpp \
     compress.cpp \
     unittest.cpp \
-    server_http.cpp  
+    server_http.cpp \  
+    user_panel.cpp
 
 
 # Default rules for deployment.
@@ -74,7 +75,8 @@ HEADERS += \
     compress.h \
     unittest.h \
     server_http.h \ 
-    onetimeflag.h
+    onetimeflag.h \
+    user_panel.h
 
 
 RESOURCES += \

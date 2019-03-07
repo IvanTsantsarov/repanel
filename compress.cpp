@@ -97,7 +97,7 @@ bool Compress::inflateInFile(const QString &dirPath, const QString &destPath, bo
     }
 
     QByteArray data = inflate(dirPath, isReducePath, level);
-    return Tools::writeAll(data, destPath);
+    return Tools::fileWrite(data, destPath);
 }
 
 bool Compress::deflate(const QString &path)

@@ -19,9 +19,13 @@ public:
     static int str2int(const QString& str);
     static float str2float(const QString& str);
     static double str2double(const QString& str);
+
     static QByteArray readAll(const QString& fileName, bool* isOk = nullptr);
-    static bool writeAll(const QByteArray& data, const QString &destPath);
+    static bool fileWrite(const QByteArray& data, const QString &destPath, bool isAppend = false);
+    static bool fileAppend(const QString& filePath, const QByteArray &data);
     static QString readAllUtf8(const QString& fileName, bool *isOk = nullptr);
+
+
     static QString json2str(const QJsonObject& json, bool isCompact = true);
     static QString json2str(const QJsonArray& jarr, bool isCompact = true);
     static QByteArray json2utf8(const QJsonObject& json, bool isCompact = true);
@@ -50,6 +54,8 @@ public:
     static QStringList grep(const QString& where, const QString &what);
 
     static QString ebibytesString(qint64 val);
+
+    static QByteArray hash(const QByteArray& data);
 
 signals:
 
