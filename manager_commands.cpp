@@ -32,7 +32,7 @@ void Manager::printHelp()
                  "   conf [1..4]: Prints config: 1-channels, 2-groups, 3-panel, 4-streams\n"
                  "   exit: Quits programs\n"
                  "   import [ovr] [path to m3u]: Import m3u input channels list. if \"ovr\" is the\n"
-                 "                               first argument - current channels list will be overwritten"
+                 "                               first argument - current channels list will be overwritten\n"
                  "   head: Show/hide header\n"
                  "   help: Print this help\n"
                  "   kick [clientId]: Disconnect client with specified id \n"
@@ -247,25 +247,25 @@ void Manager::onCommand(QString str)
 
 
     MANAGER_COMMAND_ELSEIF2(user,add)
-        if( !UserPanel::userAdd(argStr[0].toUtf8(), argStr[1].toUtf8()) ) {
-            gLog.error(0, STR2("User added:%2 %3", argStr[0], argStr[1]));
+        if( !UserPanel::userAdd(argStr[1].toUtf8(), argStr[2].toUtf8()) ) {
+            gLog.error(0, STR2("User NOT added:%1 %2", argStr[1], argStr[2]));
         } else {
-            gLog.info(0, STR1("User added:%1", argStr[0]) );
+            gLog.info(0, STR1("User added:%1", argStr[1]) );
         }
 
     MANAGER_COMMAND_ELSEIF2(user,del)
 
-        if( !UserPanel::userDel(argStr[0].toUtf8())) {
-            gLog.error(0, STR2("%1 %2", cmd, argStr[0]));
+        if( !UserPanel::userDel(argStr[1].toUtf8())) {
+            gLog.error(0, STR2("User NOT deleted: %1", cmd, argStr[1]));
         }else {
-            gLog.info(0, STR1("User deleted:%1", argStr[0]) );
+            gLog.info(0, STR1("User deleted:%1", argStr[1]) );
         }
 
     MANAGER_COMMAND_ELSEIF2(user,login)
-            if( !UserPanel::userLogin(argStr[0].toUtf8(), argStr[1].toUtf8())) {
-                gLog.error(0, "Login incorrect");
+            if( !UserPanel::userLogin(argStr[1].toUtf8(), argStr[2].toUtf8())) {
+                gLog.error( 0, STR1("Login incorrect", argStr[1]) );
             }else {
-                gLog.info( 0, STR1("Login \"%1\" OK", argStr[0]) );
+                gLog.info( 0, STR1("Login \"%1\" OK", argStr[1]) );
             }
 
     MANAGER_COMMAND_ELSE

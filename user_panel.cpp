@@ -16,7 +16,7 @@
 
 #define USER_CONFIG_DIR ".config/" NAME_LOW
 #define USER_PANEL_FILE "users"
-#define USER_PANEL_PATH USER_CONFIG_DIR "/" USER_PANEL_FILE
+#define USER_PANEL_PATH "~/" USER_CONFIG_DIR "/" USER_PANEL_FILE
 
 #define USER_PANELL_ENTRY_MIN_LEN 3
 #define USER_PANELL_ENTRY_MAX_LEN 20
@@ -33,8 +33,11 @@ QString UserPanel::mErrorStrings[static_cast<int>(UserPanel::Error::ErrorLast)];
 int UserPanel::userInit()
 {
     QDir dir(QDir::home());
-    if( !dir.mkdir(USER_CONFIG_DIR) ) {
-        gLog.error(0, STR2( "Cannot create directory \"%1\" for storing clients list \"%2\"", USER_CONFIG_DIR "/" NAME_LOW,  USER_PANEL_FILE) );
+    if( !dir.exists(USER_CONFIG_DIR) ) {
+        if( !dir.mkdir(USER_CONFIG_DIR) ) {
+            gLog.error(0, STR2( "Cannot create directory \"%1\" for storing clients list \"%2\"",
+                                USER_CONFIG_DIR,  USER_PANEL_FILE) );
+        }
     }
 
     mErrorStrings[INT(Error::Ok)] = "Ok";
@@ -49,7 +52,17 @@ int UserPanel::userInit()
 
     mAccounts.clear();
 
-    QByteArray data = Tools::readAll(USER_PANEL_PATH);
+    QByteArray data;
+
+    if( Tools::fileExists(USER_PANEL_FILE)) {
+        bool isOk;
+        data = Tools::readAll(USER_PANEL_PATH, &isOk);
+        if( !isOk || data.isEmpty() ) {
+            return 0;
+        }
+    } else {
+        return 0;
+    }
 
     ListBA lines = data.split('\n');
     int lineNum = 0;
@@ -125,7 +138,7 @@ bool UserPanel::userAdd(const QByteArray &name, const QByteArray &pass)
 
 
     const QByteArray passHash = Tools::hash(pass);
-    if( Tools::fileAppend(USER_PANEL_PATH, userAccountRow(name, passHash)) ) {
+    if( !Tools::fileAppend(USER_PANEL_PATH, userAccountRow(name, passHash)) ) {
         return false;
     }
 

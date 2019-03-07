@@ -23,6 +23,7 @@ public:
     static QByteArray readAll(const QString& fileName, bool* isOk = nullptr);
     static bool fileWrite(const QByteArray& data, const QString &destPath, bool isAppend = false);
     static bool fileAppend(const QString& filePath, const QByteArray &data);
+    static bool fileExists(const QString& filePath);
     static QString readAllUtf8(const QString& fileName, bool *isOk = nullptr);
 
 

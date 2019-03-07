@@ -86,16 +86,19 @@ bool Tools::fileWrite(const QByteArray &data, const QString &destPath, bool isAp
     QFile f(destPath);
 
     QIODevice::OpenMode mode = QIODevice::WriteOnly;
-    if( isAppend ) {
-        mode |= QIODevice::Append;
-    } else {
-        mode |= QIODevice::Truncate;
+    if( f.exists() ) {
+        if( isAppend ) {
+            mode |= QIODevice::Append;
+        } else {
+            mode |= QIODevice::Truncate;
+        }
     }
 
     if( !f.open(mode) ) {
         gLog.error(1, QString("Tools::writeAll(): Error opening %1").arg(destPath));
         return false;
     }
+
 
     return f.write(data) == data.size();
 }
@@ -108,6 +111,12 @@ QString Tools::readAllUtf8(const QString &fileName, bool* isOk )
 bool Tools::fileAppend(const QString &filePath, const QByteArray& data)
 {
     return fileWrite(data, filePath, true);
+}
+
+bool Tools::fileExists(const QString &filePath)
+{
+    QFile file(filePath);
+    return file.exists();
 }
 
 QString Tools::json2str(const QJsonObject &json, bool isCompact)
@@ -190,7 +199,7 @@ QByteArray Tools::hash(const QByteArray &data)
 {
     QCryptographicHash cryptoHash(QCryptographicHash::Sha1);
     cryptoHash.addData(data);
-    return cryptoHash.result();
+    return cryptoHash.result().toHex();
 }
 
 bool Tools::mkdir(const QString &dirStr, const QString &subDirStr)

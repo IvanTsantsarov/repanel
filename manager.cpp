@@ -71,8 +71,6 @@ void Manager::init()
 {
     gOS.init();
 
-    UserPanel::userInit();
-
     Process::setFastKill(gPanelConfig.Bool("fastKillProcess"));
 
     QString logo = QString::fromUtf8( Tools::readAll(":/res/logo.txt") );
@@ -93,6 +91,9 @@ void Manager::init()
     }
 
     gLog.answer(printNetworkInterfaces());
+
+    int usersCount = UserPanel::userInit();
+    gLog.answer( STR1("* Loaded %1 users", usersCount) );
 
     gLog.answer( "*************************************************");
     gLog.answer( STR1("Current directory is:\n%1", QDir::current().path()));
