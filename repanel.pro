@@ -39,7 +39,8 @@ SOURCES += \
     compress.cpp \
     unittest.cpp \
     server_http.cpp \  
-    user_panel.cpp
+    user_panel.cpp \
+    manager_commands.cpp
 
 
 # Default rules for deployment.

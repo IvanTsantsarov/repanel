@@ -43,6 +43,8 @@ public:
 
     static QString userErrorString(Error err);
 
+    static bool userCommand(const QString& cmd, const QString& strArg1, const QString& strArg2 = QString() );
+
 private:
     void onRequest( RequestHttp &request, ResponseHttp &response );
 

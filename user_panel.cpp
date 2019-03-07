@@ -1,5 +1,7 @@
 #include <QUrl>
+#include <QDir>
 
+#include "version.h"
 #include "group.h"
 #include "client.h"
 #include "tools.h"
@@ -11,7 +13,10 @@
 #include "server_panel.h"
 #include "macros.h"
 
-#define USER_PANEL_FILE "~/.config/users"
+
+#define USER_CONFIG_DIR "~/.config"
+#define USER_PANEL_FILE "users"
+#define USER_PANEL_PATH (USER_CONFIG_DIR "/" NAME_LOW "/" USER_PANEL_FILE)
 
 #define USER_PANELL_ENTRY_MIN_LEN 5
 #define USER_PANELL_ENTRY_MAX_LEN 20
@@ -27,6 +32,13 @@ QString UserPanel::mErrorStrings[static_cast<int>(UserPanel::Error::ErrorLast)];
 
 int UserPanel::userInit()
 {
+    QDir dir(USER_CONFIG_DIR);
+    if( !dir.exists(NAME_LOW) ) {
+        if( !dir.mkdir(NAME_LOW)) {
+            gLog.error(0, STR2( "Cannot create directory \"%1\" for storing clients list \"%2\"", USER_CONFIG_DIR "/" NAME_LOW,  USER_PANEL_FILE) );
+        }
+    }
+
     mErrorStrings[INT(Error::Ok)] = "Ok";
     mErrorStrings[INT(Error::Exists)] = "User already exsists";
     mErrorStrings[INT(Error::NotFound)] = "User not found";
@@ -39,7 +51,7 @@ int UserPanel::userInit()
 
     mAccounts.clear();
 
-    QByteArray data = Tools::readAll(USER_PANEL_FILE);
+    QByteArray data = Tools::readAll(USER_PANEL_PATH);
 
     ListBA lines = data.split('\n');
     int lineNum = 0;
@@ -48,12 +60,12 @@ int UserPanel::userInit()
         lineNum ++;
         ListBA couple = line.split(',');
         if( couple.count() < 2 ) {
-            gLog.error(0, STR2("Invalid entry line %1 in %2", lineNum, USER_PANEL_FILE));
+            gLog.error(0, STR2("Invalid entry line %1 in %2", lineNum, USER_PANEL_PATH));
             continue;
         }
 
         if( mAccounts.contains(couple[0]) ) {
-            gLog.error(0, STR2("Entry exists line %1 in %2", lineNum, USER_PANEL_FILE));
+            gLog.error(0, STR2("Entry exists line %1 in %2", lineNum, USER_PANEL_PATH));
             continue;
         }
 
@@ -115,7 +127,7 @@ bool UserPanel::userAdd(const QByteArray &name, const QByteArray &pass)
 
 
     const QByteArray passHash = Tools::hash(pass);
-    if( Tools::fileAppend(USER_PANEL_FILE, userAccountRow(name, passHash)) ) {
+    if( Tools::fileAppend(USER_PANEL_PATH, userAccountRow(name, passHash)) ) {
         return false;
     }
 
@@ -150,7 +162,7 @@ bool UserPanel::userDel(const QByteArray &name)
         fileContent.append( userAccountRow(key, mAccounts.value(key)) );
     }
 
-    return Tools::fileWrite(fileContent, USER_PANEL_FILE);
+    return Tools::fileWrite(fileContent, USER_PANEL_PATH);
 }
 
 bool UserPanel::userExists(const QByteArray &name)
@@ -176,6 +188,17 @@ bool UserPanel::userLogin(const QByteArray &name, const QByteArray &passHash)
 QString UserPanel::userErrorString(UserPanel::Error err)
 {
     return mErrorStrings[INT(err)];
+}
+
+
+
+bool UserPanel::userCommand(const QString &cmd, const QString &strArg1, const QString &strArg2)
+{
+    QByteArray arg1 = strArg1.toUtf8();
+    QByteArray arg2 = strArg2.toUtf8();
+
+
+    return false;
 }
 
 

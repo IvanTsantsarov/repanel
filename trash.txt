@@ -631,3 +631,9 @@ QJsonObject Channel::toJSonUser(UnitId::JsonMode mode, User *user)
 
 
 }
+
+
+#define USER_COMMAND_ERROR gLog.error(0, STR3("%1 %2 %3", cmd, strArg1, strArg2) )
+
+#define USER_COMMAND_IF(__cmd__) if( cmd == #__cmd__) {
+#define USER_COMMAND_ELSEIF(__cmd__) return true; } else if( cmd == #__cmd__) {
