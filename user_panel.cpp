@@ -1,7 +1,9 @@
 #include <QUrl>
 #include <QDir>
+#include <QSettings>
 
 #include "version.h"
+#include "settings.h"
 #include "group.h"
 #include "client.h"
 #include "tools.h"
@@ -12,6 +14,7 @@
 #include "channel_manager.h"
 #include "server_panel.h"
 #include "macros.h"
+
 
 
 #define USER_CONFIG_DIR ".config/" NAME_LOW
@@ -27,6 +30,7 @@
 /// UserPanel Static
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
+bool UserPanel::mDisableLogin = false;
 QMap<QByteArray, QByteArray> UserPanel::mAccounts;
 QString UserPanel::mErrorStrings[static_cast<int>(UserPanel::Error::ErrorLast)];
 
@@ -39,6 +43,9 @@ int UserPanel::userInit()
                                 USER_CONFIG_DIR,  USER_PANEL_FILE) );
         }
     }
+
+    QSettings s(PANEL_CONFIG_NAME, QSettings::IniFormat);
+    mDisableLogin = s.value("disableLogin").toBool();
 
     mErrorStrings[INT(Error::Ok)] = "Ok";
     mErrorStrings[INT(Error::Exists)] = "User already exsists";
@@ -69,9 +76,14 @@ int UserPanel::userInit()
 
     foreach(QByteArray line, lines) {
         lineNum ++;
+
+        if( line.isEmpty()) {
+            continue;
+        }
+
         ListBA couple = line.split(',');
         if( couple.count() < 2 ) {
-            gLog.error(0, STR2("Invalid entry line %1 in %2", lineNum, USER_PANEL_PATH));
+            gLog.warning(0, STR2("Invalid entry line %1 in %2", lineNum, USER_PANEL_PATH));
             continue;
         }
 
@@ -181,37 +193,33 @@ bool UserPanel::userExists(const QByteArray &name)
     return mAccounts.contains(name);
 }
 
-bool UserPanel::userLogin(const QByteArray &name, const QByteArray &passHash)
+bool UserPanel::userLogin(const QByteArray &name, const QByteArray &passHash, QString* errorMsg)
 {
+    QString errStr;
+    Error err = Error::Ok;
+
     if( !userExists(name)) {
-        gLog.error(1, STR2("userLogin: User \"%1\" %2", QString::fromUtf8(name), userErrorString(Error::NotFound)) );
-        return false;
+        err = Error::NotFound;
+    }else if( mAccounts.value(name) != passHash) {
+        err = Error::LoginPass;
     }
 
-    if( mAccounts.value(name) != passHash) {
-        gLog.error(1, STR2("userLogin: User \"%1\" %2", QString::fromUtf8(name), userErrorString(Error::LoginPass)) );
-        return false;
+    if( Error::Ok == err) {
+        return true;
     }
 
-    return true;
+    errStr = userErrorString(err);
+    gLog.error(1, STR2("userLogin: User \"%1\" %2", QString::fromUtf8(name), errStr) );
+    if( errorMsg ) {
+        *errorMsg = errStr;
+    }
+    return false;
 }
 
 QString UserPanel::userErrorString(UserPanel::Error err)
 {
     return mErrorStrings[INT(err)];
 }
-
-
-
-bool UserPanel::userCommand(const QString &cmd, const QString &strArg1, const QString &strArg2)
-{
-    QByteArray arg1 = strArg1.toUtf8();
-    QByteArray arg2 = strArg2.toUtf8();
-
-
-    return false;
-}
-
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////
@@ -224,28 +232,52 @@ UserPanel::UserPanel(ServerPanel *_server) :
 }
 
 
-void UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
+bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
 {
     QString path = request.getPath();
+
 
     bool isCmd = !request.getParameter("cmd").isEmpty();
     bool isPath = path.length() > 1;
 
     if( !isCmd || isPath ) {
 
-        if( path == "/") {
+        /// TODO
+        if( !isLoggedIn() && !mDisableLogin ) {
+            path = "login.html";
+        }else if( path == "/") {
             path = "index.html";
         }
 
         if( !respFile(path, request, response)){
-            return;
+            return true;
         }
     }
 
 
     if( isCmd ) {
-        respAll(request, response);
+        if( mDisableLogin || isLoggedIn() ) {
+            respAll(request, response);
+        } else {
+            QByteArray cmd = request.getParameter("login");
+            QByteArray name = request.getParameter("name");
+            QByteArray passHash = request.getParameter("pass");
+
+            if( cmd.isEmpty() || name.isEmpty())
+                return false;
+
+            QString errMsg;
+            if( !UserPanel::userLogin(name, passHash, &errMsg) )
+            {
+                // wait for some time for flood protecton
+                Tools::sleep(3000);
+                response.setStatus(401, errMsg);
+                return false;
+            }
+        }
     }
+
+    return true;
 }
 
 

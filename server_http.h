@@ -137,7 +137,8 @@ class UserHttp
 {
 public:
     // Overwrite this method to get data when received from socket
-    virtual void onRequest( RequestHttp& , ResponseHttp& )  = 0;
+    // if returns false - invalid login
+    virtual bool onRequest( RequestHttp& , ResponseHttp& )  = 0;
 
     virtual ~UserHttp();
     virtual void onDisconnect()  { }

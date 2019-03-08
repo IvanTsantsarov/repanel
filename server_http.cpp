@@ -82,12 +82,20 @@ void ConnectionHttp::onSocketData()
             response.setHeader("Connection", "close");
         }
 
-        mUser->onRequest(mRequest, response);
+        // if onRequest returns false
+        // close the connection after response
+        bool isDisconnect = !mUser->onRequest(mRequest, response);
 
         sendToSocket( response.head() );
         sendToSocket( response.content() );
 
         mRequest.clear();
+
+        if( isDisconnect) {
+            gLog.info(2, "ConnectionHttp closed by onRequest" );
+            mSocket->close();
+        }
+
     } else {
         gLog.error(2, STR1("ConnectionHttp:Parsing request %1:\n", QString::fromUtf8(data)));
     }

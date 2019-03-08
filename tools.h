@@ -62,6 +62,8 @@ public:
 
     static bool mkdir(const QString& dirStr, const QString& subDirStr );
 
+    static void sleep(ulong msec);
+
 signals:
 
 public slots:

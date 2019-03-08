@@ -11,7 +11,7 @@ class ChannelManager;
 class UserPanel : public UserHttp
 {
 
-    static QByteArray userAccountRow(const QByteArray& name, const QByteArray &passHash);
+    static QByteArray userAccountRow(const QByteArray& name, const QByteArray &passHash );
 public:
     enum struct Error
     {
@@ -28,6 +28,8 @@ public:
     };
 
 private:
+    bool mIsLoggedIn = false;
+    static bool mDisableLogin;
     static QMap<QByteArray, QByteArray> mAccounts;
     static QString mErrorStrings[static_cast<int>(Error::ErrorLast)];
 
@@ -39,14 +41,14 @@ public:
     static bool userAdd(const QByteArray& name, const QByteArray& passHash);
     static bool userDel(const QByteArray& name);
     static bool userExists(const QByteArray& name);
-    static bool userLogin(const QByteArray& name, const QByteArray& passHash);
+    static bool userLogin(const QByteArray& name, const QByteArray& passHash, QString *errorMsg = nullptr);
 
     static QString userErrorString(Error err);
 
-    static bool userCommand(const QString& cmd, const QString& strArg1, const QString& strArg2 = QString() );
+    bool isLoggedIn(){ return mIsLoggedIn; }
 
 private:
-    void onRequest( RequestHttp &request, ResponseHttp &response );
+    bool onRequest( RequestHttp &request, ResponseHttp &response );
 
     bool respAll( RequestHttp& request, ResponseHttp& response );
     bool respFile(const QString &path, RequestHttp &request, ResponseHttp &response);
@@ -58,6 +60,8 @@ private:
     ServerPanel* mServer = nullptr;
     Manager* m();
     ChannelManager* cm();
+
+
 
 public:
     UserPanel( ServerPanel* _server );

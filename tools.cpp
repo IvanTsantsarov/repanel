@@ -215,3 +215,8 @@ bool Tools::mkdir(const QString &dirStr, const QString &subDirStr)
 {
     QDir last = QDir::current();
 }
+
+void Tools::sleep(ulong msec)
+{
+    QThread::currentThread()->msleep(msec);
+}
