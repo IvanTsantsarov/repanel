@@ -1,4 +1,5 @@
 #include <QCoreApplication>
+#include <QDir>
 
 #include "manager.h"
 #include "macros.h"
@@ -37,6 +38,7 @@ void Manager::printHelp()
                  "   head: Show/hide header\n"
                  "   help: Print this help\n"
                  "   kick [clientId]: Disconnect client with specified id \n"
+                 "   pwd: Print current directory.\n"
                  "   r: Repeat last command\n"
                  "   pussy: Yet another sweety\n"
                  "   restart: Restart Repanel. You can use also command \"brexit\"\n"
@@ -231,6 +233,8 @@ void Manager::onCommand(QString str)
         }else if( !mChannelManager->kickClient(argInt[0]) ) {
             gLog.answer( QString("Error:Kick client with ID=%1 not found.").arg(argInt[0]) );
         }
+    MANAGER_COMMAND_ELSEIF(pwd)
+            gLog.answer(QDir::currentPath());
     MANAGER_COMMAND_ELSEIF(net)
         gLog.answer( mProcessNetwork->string() );
     MANAGER_COMMAND_ELSEIF(pussy)

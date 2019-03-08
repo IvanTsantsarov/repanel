@@ -75,42 +75,28 @@ int main(int argc, char *argv[])
 
             QCommandLineParser parser;
 
-            QCommandLineOption setDirOption("d", "Set working directory.");
+            QCommandLineOption setDirOption("d", "dir", "Set working directory.");
             parser.addOption(setDirOption);
 
-            QCommandLineOption runBackgroundOption("q", "Run quiet (on background).");
+            QCommandLineOption runBackgroundOption("q", "quiet", "Run quiet (on background).");
             parser.addOption(runBackgroundOption);
             parser.process(app);
 
             gLog.init();
 
+
             if( parser.isSet(setDirOption)) {
-
                 QString dirName = parser.value(setDirOption);
-                QDir::setCurrent(dirName);
-            }
-        #ifdef QT_NO_DEBUG
-            else {
-                QFile f(gPanelConfig.name());
-
-                if( !f.exists() ) {
-                    QDir::setCurrent("/repanel");
-                    f.setFileName(gPanelConfig.name());
-
-                    if( !f.exists() ) {
-                        gLog.error(0, "Repanel missing config file!Aborting..");
+                if( !QDir::setCurrent(dirName) ) {
+                    gLog.info(0, STR1("Cannot change dir to:%1", dirName));
+                    gLog.flush();
+                    dirName = "/repanel";
+                    if( !QDir::setCurrent(dirName) ) {
+                        gLog.error(0, STR1("Cannot change dir to:%1. Aborting...", QDir::current().path()));
                         gLog.flush();
-                        exit(1);
+                        exit(100);
                     }
-
                 }
-            }
-        #endif
-
-            if( parser.isSet(runBackgroundOption) ) {
-                gLog.info(0, "Restarting on background...");
-                gLog.flush();
-                OS::startAppBackground();
             }
 
 
@@ -118,6 +104,14 @@ int main(int argc, char *argv[])
             gChannelsConfig.init(CHANNELS_CONFIG_NAME, true);
             gGroupsConfig.init(GROUPS_CONFIG_NAME, true);
             gStreamConfig.init(STREAMS_CONFIG_NAME, true);
+
+
+            if( parser.isSet(runBackgroundOption) ) {
+                gLog.info(0, "Restarting on background...");
+                gLog.flush();
+                OS::startAppBackground();
+            }
+
 
             gLog.setVerbose( gPanelConfig.Int("verbose") );
 
