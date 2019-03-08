@@ -82,7 +82,7 @@ Logger::~Logger()
 void Logger::init()
 {
     // gPanelConfig not available here, because Logger is first to initialize
-    QSettings s(PANEL_CONFIG_NAME);
+    QSettings s(PANEL_CONFIG_NAME, QSettings::IniFormat );
     mIsModern = s.value("isModernTerminal").toBool();
 
     connect( &mTimerUpdate, SIGNAL(timeout()), this, SLOT(onUpdate()) );
