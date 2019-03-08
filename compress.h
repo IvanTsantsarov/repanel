@@ -64,7 +64,7 @@ public:
 
     QByteArray inflate(const QString& dirPath, bool isReducePath, int level = 9);
     bool inflateInFile(const QString& dirPath, const QString& destPath, bool isReducePath, int level = 9);
-    bool deflate(const QString& dirPath);
+    bool deflate(const QString& dirPath, bool isReducedPath );
 
     QByteArray file(const QString& path, bool *isOk = nullptr);
 

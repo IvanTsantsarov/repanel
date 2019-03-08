@@ -35,7 +35,6 @@ Compress::Compress()
 
 QByteArray Compress::inflate(const QString &dirPath, bool isReducePath, int level)
 {
-
     QString originalPath;
     bool readResult;
 
@@ -100,8 +99,10 @@ bool Compress::inflateInFile(const QString &dirPath, const QString &destPath, bo
     return Tools::fileWrite(destPath, data);
 }
 
-bool Compress::deflate(const QString &path)
+bool Compress::deflate(const QString &path, bool isReducedPath)
 {
+    mIsReducedDirPath = isReducedPath;
+
     clearFat();
 
     bool isOk = false;
@@ -135,7 +136,14 @@ bool Compress::deflate(const QString &path)
 
 QByteArray Compress::file(const QString &path, bool* isOk)
 {
-    Desc desc( mFat.value(path) );
+    QString newPath;
+    if( mIsReducedDirPath && !path.isEmpty() && path[0] == '/' ) {
+        newPath = path.mid(1);
+    }else {
+        newPath = path;
+    }
+
+    Desc desc( mFat.value(newPath) );
     if( !desc.isValid() ) {
         if( isOk) {
             *isOk = false;

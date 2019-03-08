@@ -91,20 +91,20 @@ bool SitePanel::init(bool useCompressed)
     } else {
         gLog.warning( 0, "Error inflating - maybe directory is missing. Will use site from the resources...");
         // read compressed files from resources
-        if( !mCompress->deflate(":/res/site.comp") ) {
+        if( !mCompress->deflate(":/res/site.comp", true) ) {
             gLog.error( 0, "*** Error deflating \":/res/site.comp\"!" );
             return false;
         }
     }
 #else
     // read compressed files from resources
-    if( !mCompress->deflate(":/res/site.comp") ) {
+    if( !mCompress->deflate(":/res/site.comp", true) ) {
         gLog.error( 0, "*** Error deflating \":/res/site.comp\"!" );
         return false;
     }
 #endif
     if( mIsUseCompessed ) {
-        gLog.info(0, "* Using compressed site: :/res/site.comp/" );
+        gLog.info(0, "* Using compressed site: :/res/site.comp" );
     } else {
         gLog.info(0, STR1("* Using site from directory: %1", siteDir()) );
     }

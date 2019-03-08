@@ -242,7 +242,7 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
     if( !mustLogin() ) {
         if( !isCmd || isPath ) {
             if( path == "/") {
-                path = "index.html";
+                path = "/index.html";
             }
 
             if( !respFile(path, request, response)){
