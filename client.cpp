@@ -1,4 +1,5 @@
 #include <QTcpSocket>
+#include <QHostAddress>
 #include <QTimer>
 
 #include "tools.h"
@@ -26,6 +27,16 @@ Client::~Client()
         mSocket->deleteLater();
         mSocket = nullptr;
     }
+}
+
+QString Client::ip()
+{
+    if( mSocket && mSocket->isOpen())
+    {
+        return QHostAddress(mSocket->peerAddress().toIPv4Address()).toString();
+    }
+
+    return QString();
 }
 
 QJsonObject Client::toJSon(bool isRealtime)

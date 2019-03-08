@@ -46,6 +46,7 @@ public:
     static QString userErrorString(Error err);
 
     bool isLoggedIn(){ return mIsLoggedIn; }
+    bool mustLogin(){ return !mIsLoggedIn && !mDisableLogin; }
 
 private:
     bool onRequest( RequestHttp &request, ResponseHttp &response );

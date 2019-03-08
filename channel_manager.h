@@ -26,6 +26,9 @@ class ChannelManager : public QObject
     typedef  QMap<int, Client*> ClientMap;
     ClientMap mClients;
 
+
+    QMap<QString, int> mBlockedIp;// ip string, logins attempts
+
     QMutex mMutex;
 
     void removeClient(Client *cl);
@@ -73,6 +76,7 @@ public:
     Client* addClient(int channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket);
 
     bool kickClient(int id);
+    bool blockClient(int id);
 
     int channelsCount(){ return mChannels.count(); }
     int clientsCount(){ return mClients.count(); }

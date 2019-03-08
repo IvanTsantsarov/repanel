@@ -206,14 +206,9 @@ QString Tools::ebibytesString(qint64 val)
 
 QByteArray Tools::hash(const QByteArray &data)
 {
-    QCryptographicHash cryptoHash(QCryptographicHash::Sha1);
+    QCryptographicHash cryptoHash(QCryptographicHash::Md5);
     cryptoHash.addData(data);
     return cryptoHash.result().toHex();
-}
-
-bool Tools::mkdir(const QString &dirStr, const QString &subDirStr)
-{
-    QDir last = QDir::current();
 }
 
 void Tools::sleep(ulong msec)

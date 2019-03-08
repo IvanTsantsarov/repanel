@@ -186,6 +186,28 @@ bool ChannelManager::kickClient(int id)
     return true;
 }
 
+bool ChannelManager::blockClient(int id)
+{
+    Client* cl = client(id);
+    if( !cl) {
+        return false;
+    }
+
+    QString ip = cl->ip();
+    if( ip.isEmpty() ) {
+        return false;
+    }
+
+    if( mBlockedIp.contains(ip) ) {
+        gLog.warning(0, STR2("Client %1 (%2) already blocked!", cl->id(), ip) );
+        return true;
+    }
+
+    mBlockedIp[ip] = 0;
+
+    return true;
+}
+
 
 void ChannelManager::save()
 {

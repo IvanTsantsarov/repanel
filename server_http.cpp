@@ -80,6 +80,8 @@ void ConnectionHttp::onSocketData()
         // copy conection request
         if( mRequest.isSameHeader("Connection", "close")) {
             response.setHeader("Connection", "close");
+        }else {
+            response.setHeader("Connection:", "keep-alive");
         }
 
         // if onRequest returns false
