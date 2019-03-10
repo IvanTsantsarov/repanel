@@ -58,7 +58,7 @@ void ProcessTop::init()
 
 QString ProcessTop::string()
 {
-    return QString("CPU:%1% MEM:%2 %3/%4").arg(mCPU).arg(stringMem());
+    return QString("CPU:%1% MEM:%2").arg(mCPU).arg(stringMem());
 }
 
 QString ProcessTop::stringCpu()
@@ -68,7 +68,7 @@ QString ProcessTop::stringCpu()
 
 QString ProcessTop::stringMem()
 {
-    return QString("%1% %3/%4")
+    return QString("%1% %2/%3")
             .arg(mMemUsedPerc)
             .arg(Tools::ebibytesString(mMemUsed * 1024))
             .arg(Tools::ebibytesString(mMemAll * 1024));
@@ -92,7 +92,11 @@ void ProcessTop::onStdout(const QString &out)
 
     mMemAll = p.value<quint64>(":", "total");
     mMemFree = p.value<quint64>(",", "free");
-    mMemUsed = p.value<quint64>(",", "used");
+    // mMemUsed = p.value<quint64>(",", "used");
+    // calculate it instead of reading it
+    mMemUsed = mMemAll - mMemFree;
+
+
 
     mMemUsedPerc = INT(100 * mMemUsed / mMemAll);
 
