@@ -68,7 +68,6 @@ void Client::forceDisconnect()
     }
 }
 
-
 void Client::sendStream(const QByteArray* data )
 {
     QMutexLocker locker(&mMutex);
@@ -82,39 +81,38 @@ void Client::sendStream(const QByteArray* data )
         return;
     }
 
-    if( !mSocket || !mSocket->isValid()  || !mSocket->isOpen() || !mSocket->isWritable() ) {
+    if( !mSocket || !mSocket->isValid() || !mSocket->isOpen() || !mSocket->isWritable() ) {
         gLog.error(0, QString("Client::sendSocket(): Invalid socket"), COUNTER_CLIENT_SOCKET, -2 );
         return;
     }
 
-    int dataSize  = mStreamData.size();
+    QByteArray socketData(QString::number(mStreamData.size(), 16).toUtf8());
+    socketData.append("\r\n");
 
-#if QT_LAST_VERSION
-    int maxSize = mSocket->socketOption(QAbstractSocket::SendBufferSizeSocketOption).toInt();
+    int index = 0;
+    int end = socketData.size()  - 1;
 
-    if( dataSize > maxSize  ) {
-        gLog.warning(0, QString("Client::sendSocket(): Streaming data buffer (%1) bigger then SO_SNDBUF (%2). Skipping send...").arg(dataSize).arg(maxSize) );
-    }
-#endif
+    while( index < end ) {
 
-    // send data
-    qint64 bytesWritten = mSocket->write( mStreamData );
-
-    if( bytesWritten < 0 ) {
-        gLog.error(1, QString("Client::sendSocket():  %1, %2")
-                   .arg(mSocket->error())
-                   .arg(mSocket->errorString()),
-                   COUNTER_CLIENT_SOCKET,
-                   mSocket->error() );
-    } else {
-        if( bytesWritten < dataSize ) {
-            mStreamData = mStreamData.mid( INT(bytesWritten) );
-        } else {
-            mStreamData.clear();
+        if ( mSocket->bytesToWrite() > 16384 ) {
+            mSocket->waitForBytesWritten( -1 );
         }
+
+        qint64 writeResult = mSocket->write( mStreamData.mid(index) );
+
+        if( writeResult < 0 ) {
+            gLog.error(1, QString("Client::sendSocket():  %1, %2")
+                       .arg(mSocket->error())
+                       .arg(mSocket->errorString()),
+                       COUNTER_CLIENT_SOCKET,
+                       mSocket->error() );
+            return;
+        }
+
+        index += writeResult;
     }
 
-
+    mStreamData.clear();
 }
 
 void Client::clearStream()

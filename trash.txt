@@ -643,3 +643,19 @@ Host: 192.168.2.112:8080
 User-Agen"
 
 
+
+
+#if !QT_OLD_VERSION
+    int maxSize = mSocket->socketOption(QAbstractSocket::SendBufferSizeSocketOption).toInt();
+
+    if( dataSize > maxSize  ) {
+        gLog.warning(0, QString("Client::sendSocket(): Streaming data buffer (%1) bigger then SO_SNDBUF (%2). Skipping send...").arg(dataSize).arg(maxSize) );
+    }
+#endif
+
+
+// send data
+mSocket->write();
+mSocket->write("\r\n");
+qint64 bytesWritten = mSocket->write( mStreamData );
+// mSocket->write("\r\n");
