@@ -22,14 +22,12 @@ SOURCES += \
     os.cpp \
     process.cpp \
     manager.cpp \
-    process_top.cpp \
     process_stream.cpp \
     channel.cpp \
     server_panel.cpp \
     server_stream.cpp \
     client.cpp \
     tools.cpp \
-    process_network.cpp \
     pussy.cpp \
     parser.cpp \
     uptime.cpp \
@@ -40,7 +38,8 @@ SOURCES += \
     unittest.cpp \
     server_http.cpp \  
     user_panel.cpp \
-    manager_commands.cpp
+    manager_commands.cpp \
+    system_info.cpp
 
 
 # Default rules for deployment.
@@ -57,16 +56,13 @@ HEADERS += \
     os.h \
     process.h \
     manager.h \
-    process_top.h \
     process_stream.h \
     channel.h \
     server_panel.h \
     server_stream.h \
     tools.h \
-    process_network.h \
     client.h \
     macros.h \
-    process_top.h \
     version.h \
     parser.h \
     uptime.h \
@@ -78,7 +74,8 @@ HEADERS += \
     server_http.h \ 
     onetimeflag.h \
     user_panel.h \
-    exit_codes.h
+    exit_codes.h \
+    system_info.h
 
 
 RESOURCES += \

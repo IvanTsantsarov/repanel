@@ -11,7 +11,7 @@
 #include "group.h"
 #include "client.h"
 #include "user_panel.h"
-#include "process_network.h"
+#include "system_info.h"
 #include "pussy.h"
 #include "tools.h"
 
@@ -236,7 +236,7 @@ void Manager::onCommand(QString str)
     MANAGER_COMMAND_ELSEIF(pwd)
             gLog.answer(QDir::currentPath());
     MANAGER_COMMAND_ELSEIF(net)
-        gLog.answer( mProcessNetwork->string() );
+        gLog.answer( mSystemInfo->stringNetwork() );
     MANAGER_COMMAND_ELSEIF(pussy)
         gLog.answer(gPussy.get() );
     MANAGER_COMMAND_ELSEIF(restart)

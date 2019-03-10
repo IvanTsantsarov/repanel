@@ -187,8 +187,6 @@ void Logger::info(int verbose, const QString& txt, int registrantId, int msgId)
 
 void Logger::debug(int verbose, const QString &txt)
 {
-    appendToFile(txt, Type::DEBG);
-
     if( canVerbose(verbose) ) {
         print(txt, Color::FG_BLACK_BR);
     }
@@ -275,6 +273,15 @@ void Logger::setHeader(const QString &header)
 {
     mHeader = header;
     printHeader();
+}
+
+void Logger::showHeader(bool is)
+{
+    mIsShowHeader = is;
+
+    if( !mIsModern ) {
+        gLog.answer(mHeader);
+    }
 }
 
 void Logger::flush()

@@ -36,6 +36,9 @@ public:
 
     QString rootPassword(){ return mSuPass; }
 
+    static long memAll();
+    static long memFree();
+
 };
 
 extern OS gOS;

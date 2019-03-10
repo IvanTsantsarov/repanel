@@ -1,3 +1,6 @@
+#include <unistd.h>
+#include <stdlib.h>
+
 #include <QThread>
 #include <QDir>
 #include <QMap>
@@ -78,6 +81,20 @@ bool OS::restart()
 bool OS::fileExists(const QString &filePath)
 {
     return QFile::exists(filePath);
+}
+
+long OS::memAll()
+{
+    long pages = sysconf(_SC_PHYS_PAGES);
+    long page_size = sysconf(_SC_PAGE_SIZE);
+    return pages * page_size;
+}
+
+long OS::memFree()
+{
+    long pages = sysconf(_SC_PHYS_PAGES);
+    long page_size = sysconf(_SC_PAGE_SIZE);
+    return sysconf(_SC_AVPHYS_PAGES) * page_size;
 }
 
 

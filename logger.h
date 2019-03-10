@@ -168,8 +168,9 @@ public:
     QString counterPrintKey(int key);
 
     void setHeader(const QString& header);
-    void showHeader(bool is){ mIsShowHeader = is; }
+    void showHeader(bool is);
     bool isHeader(){ return mIsShowHeader; }
+    bool isModern(){ return mIsModern; }
 
     void flush();
 

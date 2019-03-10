@@ -14,7 +14,7 @@ class ProcessTop;
 class ChannelManager;
 class Group;
 
-class ProcessNetwork;
+class SystemInfo;
 class UpTime;
 class Channel;
 
@@ -30,8 +30,7 @@ class Manager : public QObject
     ServerPanel* mServerPanel = nullptr;
     ServerStream* mServerStream = nullptr;
 
-    ProcessTop* mProcessTop  = nullptr;
-    ProcessNetwork* mProcessNetwork  = nullptr;
+    SystemInfo* mSystemInfo = nullptr;
 
     QTimer mTimerUpdate, mTimerOutput;
     QString mLastCommand = "help";

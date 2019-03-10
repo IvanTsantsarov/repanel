@@ -9,9 +9,8 @@
 #include "settings.h"
 #include "tools.h"
 #include "logger.h"
-#include "process_top.h"
+#include "system_info.h"
 #include "process_stream.h"
-#include "process_network.h"
 #include "channel.h"
 #include "channel_manager.h"
 #include "client.h"
@@ -32,8 +31,7 @@ Manager::Manager(QObject *parent) : QObject(parent)
 
     mChannelManager = new ChannelManager;
 
-    mProcessTop = new ProcessTop(mChannelManager, this);
-    mProcessNetwork = new ProcessNetwork(this);
+    mSystemInfo = new SystemInfo(mChannelManager, this);
 
     mServerPanel = new ServerPanel(this);
     mServerStream = new ServerStream(mChannelManager, this);
@@ -55,8 +53,8 @@ Manager::~Manager()
     delete mServerPanel;
     mServerPanel = nullptr;
 
-    delete mProcessTop;
-    mProcessTop = nullptr;
+    delete mSystemInfo;
+    mSystemInfo = nullptr;
 
     delete mStdOut;
     mStdOut = nullptr;
@@ -116,9 +114,7 @@ void Manager::init()
     }
 
 
-    mProcessTop->init();
-
-    mProcessNetwork->init( getNetworkInterface(), refreshTimeout);
+    mSystemInfo->init( getNetworkInterface(), refreshTimeout);
 
     if( gStreamConfig.Bool("enabled") ) {
         mChannelManager->init();
@@ -217,17 +213,17 @@ QString Manager::header(bool isName)
     return QString("%1%2 %3 %4")
             .arg(isName ? "Repanel " : "")
             .arg(mUpTime->string())
-            .arg(mProcessNetwork->string())
-            .arg(mProcessTop->string());
+            .arg(mSystemInfo->stringNetwork())
+            .arg(mSystemInfo->stringCpuMem());
 }
 
 QJsonObject Manager::headerJSon()
 {
     QJsonObject json;
     json["tm"] = mUpTime->string();
-    json["net"] = mProcessNetwork->string();
-    json["cpu"] = mProcessTop->stringCpu();
-    json["mem"] = mProcessTop->stringMem();
+    json["net"] = mSystemInfo->stringNetwork();
+    json["cpu"] = mSystemInfo->stringCpu();
+    json["mem"] = mSystemInfo->stringMem();
     return json;
 }
 
