@@ -45,7 +45,7 @@ public:
     Manager* manager(){ return mManager; };
     SitePanel* site(){ return mSite; }
 
-    void listen(Manager* _manager);
+    bool listen(Manager* _manager);
 
     UserHttp* createNewUser();
 };

@@ -48,10 +48,10 @@ bool ServerPanel::init()
     }
 }
 
-void ServerPanel::listen(Manager* _manager)
+bool ServerPanel::listen(Manager* _manager)
 {
     mManager = _manager;
-    ServerHttp::listen( &gPanelConfig );
+    return ServerHttp::listen( &gPanelConfig );
 }
 
 UserHttp *ServerPanel::createNewUser()

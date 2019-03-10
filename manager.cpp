@@ -19,6 +19,7 @@
 #include "os.h"
 #include "uptime.h"
 #include "user_panel.h"
+#include "exit_codes.h"
 
 
 #define UPDATE_TIMEOUT 500
@@ -87,7 +88,7 @@ void Manager::init()
     if( !gOS.runShellCmd(restreamerPath)) {
         gLog.error(0, STR2("*** Critical error! Restreamer tool \"%1\" specified in \"%2\" as \"restreamerPath\" value NOT EXISTS! Aborting...", restreamerPath, gStreamConfig.name()) );
         gLog.flush();
-        exit(-1);
+        exit(EXIT_CODE_RESTREAMER_TOOL);
     }
 
     gLog.answer(printNetworkInterfaces());
@@ -104,14 +105,14 @@ void Manager::init()
     QStringList list = Tools::grep(out, "repanel");
     int newLinesCount = list.count();
     if( newLinesCount > 1) {
-        gLog.warning(0, "*** Repanel started more then one time! ");
+        gLog.warning(0, STR1("** Repanel started %1 times. ", newLinesCount) );
     }
 
     int refreshTimeout = gPanelConfig.Int("refreshTimeout");
 
     if( !mServerPanel->init() ) {
         gLog.error(0, "Initializing ServerPanel. Aborting...");
-        exit(-2);
+        exit(EXIT_CODE_PANEL_INIT);
     }
 
 
@@ -121,7 +122,12 @@ void Manager::init()
 
     if( gStreamConfig.Bool("enabled") ) {
         mChannelManager->init();
-        mServerStream->listen();
+        if( !mServerStream->listen() )
+        {
+            gLog.error(0, "Error listening for users and aboring. Is it port free?");
+            exit(EXIT_CODE_STREAMS_LISTENING);
+        }
+
 
     } else {
         gLog.warning(0, QString("Channels disabled from %1").arg(STREAMS_CONFIG_NAME) );
@@ -129,7 +135,11 @@ void Manager::init()
 
 
     if( gPanelConfig.Bool("enabled") ) {
-        mServerPanel->listen(this);
+        if( !mServerPanel->listen(this) )
+        {
+            gLog.error(0, "Error listening for users and aboring. Is it port free?");
+            exit(EXIT_CODE_PANEL_LISTENING);
+        }
     } else {
         gLog.warning(0, QString("Panel HTTP server disabled from %1").arg(PANEL_CONFIG_NAME) );
     }
@@ -183,7 +193,7 @@ QString Manager::getNetworkInterface()
                    .arg(ifaceName)
                    .arg(PANEL_CONFIG_NAME));
         gLog.flush();
-        exit(2);
+        exit(EXIT_CODE_NETWORK_IFACE);
     };
 
     QNetworkInterface::InterfaceFlags flags = iface.flags();

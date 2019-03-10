@@ -11,6 +11,7 @@
 #include "os.h"
 #include "logger.h"
 #include "settings.h"
+#include "exit_codes.h"
 
 #define SCRIPT_UPDATE "update.sh"
 #define SCRIPT_START "start.sh"

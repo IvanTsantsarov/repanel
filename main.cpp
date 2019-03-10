@@ -2,6 +2,7 @@
 #include <QDir>
 #include <QDebug>
 #include <QSettings>
+#include <iostream>
 
 #include "macros.h"
 #include "os.h"
@@ -11,8 +12,8 @@
 #include "version.h"
 
 #include "manager.h"
+#include "exit_codes.h"
 
-#include <iostream>
 
 void gQtMessageOutput(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
@@ -94,7 +95,7 @@ int main(int argc, char *argv[])
                     if( !QDir::setCurrent(dirName) ) {
                         gLog.error(0, STR1("Cannot change dir to:%1. Aborting...", QDir::current().path()));
                         gLog.flush();
-                        exit(100);
+                        exit(EXIT_CODE_CURENT_DIR);
                     }
                 }
             }

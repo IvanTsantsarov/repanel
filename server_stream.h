@@ -49,7 +49,7 @@ class ServerStream : public QObject
 
 public:
     ServerStream(ChannelManager* manager, QObject *parent = nullptr);
-    void listen();
+    bool listen();
     QString networkInterface();
 
 private slots:

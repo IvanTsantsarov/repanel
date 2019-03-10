@@ -77,7 +77,8 @@ HEADERS += \
     unittest.h \
     server_http.h \ 
     onetimeflag.h \
-    user_panel.h
+    user_panel.h \
+    exit_codes.h
 
 
 RESOURCES += \

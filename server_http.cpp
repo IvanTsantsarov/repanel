@@ -171,7 +171,7 @@ ServerHttp::~ServerHttp()
     mConnections.clear();
 }
 
-void ServerHttp::listen(Settings *settings)
+bool ServerHttp::listen(Settings *settings)
 {
     Q_ASSERT(settings);
 
@@ -190,7 +190,7 @@ void ServerHttp::listen(Settings *settings)
     }
 
     gLog.info(0, QString("Http server listening on ip: %1:%2").arg(addr.toString()).arg(port) );
-    mServer->listen( addr, static_cast<quint16>(port) );
+    return mServer->listen( addr, static_cast<quint16>(port) );
 }
 
 

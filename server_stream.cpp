@@ -17,7 +17,7 @@ ServerStream::ServerStream(ChannelManager *manager, QObject *parent)
 
 }
 
-void ServerStream::listen()
+bool ServerStream::listen()
 {
     mServer = new QTcpServer(this);
     connect( mServer, SIGNAL(newConnection()), this, SLOT(onNewConnection()) );
@@ -34,7 +34,7 @@ void ServerStream::listen()
     }
 
     gLog.info(0, QString("Stream server listening on ip: %1:%2").arg(address.toString()).arg(port) );
-    mServer->listen( address, static_cast<quint16>(port) );
+    return mServer->listen( address, static_cast<quint16>(port) );
 }
 
 void ServerStream::onNewConnection()
