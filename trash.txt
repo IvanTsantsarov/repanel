@@ -637,3 +637,9 @@ QJsonObject Channel::toJSonUser(UnitId::JsonMode mode, User *user)
 
 #define USER_COMMAND_IF(__cmd__) if( cmd == #__cmd__) {
 #define USER_COMMAND_ELSEIF(__cmd__) return true; } else if( cmd == #__cmd__) {
+
+"GET /?cmd=login&username=sdgsdgsdg&password=sdsdgsdgds HTTP/1.1
+Host: 192.168.2.112:8080
+User-Agen"
+
+

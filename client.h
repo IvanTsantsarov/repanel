@@ -35,6 +35,7 @@ public:
     ~Client();
 
     int id(){ return mId; }
+    QString ip();
     int channelId(){ return mChannelId; }
     void sendStream(const QByteArray *data = nullptr);
     void clearStream();

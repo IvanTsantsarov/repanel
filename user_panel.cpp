@@ -236,44 +236,55 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
 {
     QString path = request.getPath();
 
-
     bool isCmd = !request.getParameter("cmd").isEmpty();
     bool isPath = path.length() > 1;
 
-    if( !isCmd || isPath ) {
+    if( !mustLogin() ) {
+        if( !isCmd || isPath ) {
+            if( path == "/") {
+                path = "/index.html";
+            }
 
-        /// TODO
-        if( !isLoggedIn() && !mDisableLogin ) {
-            path = "login.html";
-        }else if( path == "/") {
-            path = "index.html";
+            if( !respFile(path, request, response)){
+                return true;
+            }
+        }
+
+        if( isCmd ) {
+            respAll(request, response);
+        }
+
+        return true;
+    }
+
+    ////////// Login
+
+     if( !isCmd ) {
+        if( path == "/") {
+            path = "/login/index.html";
+        }else if( path.left(7) != "/login/" ) {
+            response.setStatus(404, "Not from login dir");
+            return false;
         }
 
         if( !respFile(path, request, response)){
-            return true;
+            return false;
         }
-    }
+    } else
+    {
+        QByteArray name = request.getParameter("user");
+        QByteArray passHash = request.getParameter("pass");
 
-
-    if( isCmd ) {
-        if( mDisableLogin || isLoggedIn() ) {
-            respAll(request, response);
+        QString errMsg;
+        if( !UserPanel::userLogin(name, passHash, &errMsg) )
+        {
+            // wait for some time for flood protecton
+            Tools::sleep(3000);
+            respFile("login/fail.html", request, response);
+            response.setStatus(401, errMsg);
+            return false;
         } else {
-            QByteArray cmd = request.getParameter("login");
-            QByteArray name = request.getParameter("name");
-            QByteArray passHash = request.getParameter("pass");
-
-            if( cmd.isEmpty() || name.isEmpty())
-                return false;
-
-            QString errMsg;
-            if( !UserPanel::userLogin(name, passHash, &errMsg) )
-            {
-                // wait for some time for flood protecton
-                Tools::sleep(3000);
-                response.setStatus(401, errMsg);
-                return false;
-            }
+            respFile("index.html", request, response);
         }
     }
 
