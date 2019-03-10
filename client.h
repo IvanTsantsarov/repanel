@@ -31,6 +31,7 @@ class Client : public QObject
     QMutex mMutex;
 
 
+
 public:
     Client(int _channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket);
     ~Client();

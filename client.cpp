@@ -81,7 +81,7 @@ void Client::sendStream(const QByteArray* data )
         return;
     }
 
-    if( !mSocket || !mSocket->isValid() || !mSocket->isOpen() || !mSocket->isWritable() ) {
+    if( !mSocket || !mSocket->isValid()  || !mSocket->isOpen() || !mSocket->isWritable() ) {
         gLog.error(0, QString("Client::sendSocket(): Invalid socket"), COUNTER_CLIENT_SOCKET, -2 );
         return;
     }
@@ -106,7 +106,6 @@ void Client::sendStream(const QByteArray* data )
                        .arg(mSocket->errorString()),
                        COUNTER_CLIENT_SOCKET,
                        mSocket->error() );
-            return;
         }
 
         index += writeResult;
