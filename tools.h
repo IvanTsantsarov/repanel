@@ -21,6 +21,7 @@ public:
     static int str2int(const QString& str);
     static float str2float(const QString& str);
     static double str2double(const QString& str);
+    static QString double2str(double value, int prec = 1);
 
     static QByteArray fileReadAll(const QString& filePath, bool* isOk = nullptr);
     static bool fileWrite(const QString &filePath, const QByteArray& data, bool isAppend = false);
@@ -56,7 +57,7 @@ public:
 
     static QStringList grep(const QString& where, const QString &what);
 
-    static QString ebibytesString(qint64 val);
+    static QString ebibytesString(quint64 val);
 
     static QByteArray hash(const QByteArray& data);
 

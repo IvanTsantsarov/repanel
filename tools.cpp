@@ -67,6 +67,11 @@ double Tools::str2double(const QString &str)
     return atof(str.toUtf8().data());
 }
 
+QString Tools::double2str(double value, int prec)
+{
+    return QString::number(value, 'f', prec);
+}
+
 QByteArray Tools::fileReadAll(const QString &filePath, bool* isOk)
 {
     QFile f(filePathCorrect(filePath));
@@ -152,7 +157,7 @@ QByteArray Tools::json2utf8(const QJsonArray &jarr, bool isCompact)
 
 float Tools::rnd(float min, float max)
 {
-    return min + (max - min) * (float)rand() / (float)RAND_MAX;
+    return min + (max - min) * static_cast<float>(rand()) / static_cast<float>(RAND_MAX);
 }
 
 QStringList Tools::grep(const QString &where, const QString& what)
@@ -176,7 +181,7 @@ QStringList Tools::grep(const QString &where, const QString& what)
 
 
 
-QString Tools::ebibytesString(qint64 val)
+QString Tools::ebibytesString(quint64 val)
 {
     qreal result;
     qreal div;

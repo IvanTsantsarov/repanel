@@ -5,6 +5,7 @@
 #include "os.h"
 #include "tools.h"
 #include "macros.h"
+#include "channel.h"
 
 #define SYSINFO_NETWORK_STAT_DIR "/sys/class/net"
 
@@ -34,8 +35,8 @@ void SystemInfo::onUpdate()
     }
 
     updateNetwork(interval);
-    updateMem();
-    updateCpu();
+    updateCpuMem();
+    updateChannels();
 
     mLastTime = now;
 }
@@ -75,31 +76,42 @@ void SystemInfo::updateNetwork(qint64 interval)
 
 QString SystemInfo::stringCpuMem()
 {
-    return QString("CPU:%1% MEM:%2").arg(mCPU).arg(stringMem());
+    return QString("CPU:%1% MEM:%2").arg(Tools::double2str(mCpuPerc)).arg(stringMem());
 }
 
 QString SystemInfo::stringCpu()
 {
-    return QString("%1%").arg(mCPU);
+    return STR(qRound(mCpuPerc));
 }
 
 QString SystemInfo::stringMem()
 {
     return QString("%1% %2/%3")
             .arg(mMemUsedPerc)
-            .arg(Tools::ebibytesString(mMemUsed * 1024))
-            .arg(Tools::ebibytesString(mMemAll * 1024));
+            .arg(Tools::ebibytesString(mMemUsed))
+            .arg(Tools::ebibytesString(mMemAll));
 }
 
-void SystemInfo::updateMem()
+void SystemInfo::updateCpuMem()
 {
+    mCpuPerc = gOS.cpuUsage(&mCpuBusy);
+
     mMemAll = OS::memAll();
     mMemFree = OS::memFree();
     mMemUsed = mMemAll - mMemFree;
-    mMemUsedPerc = INT(100 * mMemUsed / mMemAll);
+    mMemUsedPerc = OS::memUsedPerc();
 }
 
-void SystemInfo::updateCpu()
+///////////////////////////////////////////////////////////////////////////////////////////////////
+/// Channels
+///////////////////////////////////////////////////////////////////////////////////////////////////
+
+void SystemInfo::updateChannels()
 {
+    ChannelManager::ChannelList list = mChannelManager->channelsFromGroup();
+    foreach(Channel* ch, list) {
+        ch->updateStat(mMemAll, mCpuBusy);
+    }
 
 }
+

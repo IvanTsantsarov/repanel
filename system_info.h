@@ -24,17 +24,19 @@ class SystemInfo : public QObject
     quint64 mMemAll = 0;
     quint64 mMemFree = 0;
     quint64 mMemUsed = 0;
-    int mCPU = 0;
     int mMemUsedPerc = 0;
+
+    qint64 mCpuBusy = 0;
+    double mCpuPerc = 0.0;
+
 
     // Common
     QDateTime mLastTime;
     QTimer mTimer;
 
     void updateNetwork(qint64 interval);
-    void updateMem();
-    void updateCpu();
-
+    void updateCpuMem();
+    void updateChannels();
 
     ChannelManager* mChannelManager = nullptr;
 public:

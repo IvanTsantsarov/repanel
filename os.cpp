@@ -1,5 +1,8 @@
 #include <unistd.h>
 #include <stdlib.h>
+#include <sys/types.h>
+#include <sys/sysinfo.h>
+
 
 #include <QThread>
 #include <QDir>
@@ -24,13 +27,18 @@
 OS gOS;
 
 
+
 OS::OS()
 {
 
 }
 
+
 void OS::init()
 {
+    // populate cpu info struct
+    cpuUsage();
+
     // super user password for executing linux commands
     mSuPass = gPanelConfig.String("rootPass");
 
@@ -83,18 +91,96 @@ bool OS::fileExists(const QString &filePath)
     return QFile::exists(filePath);
 }
 
-long OS::memAll()
+qulonglong OS::memAll()
 {
-    long pages = sysconf(_SC_PHYS_PAGES);
-    long page_size = sysconf(_SC_PAGE_SIZE);
-    return pages * page_size;
+    struct sysinfo meminfo;
+    sysinfo(&meminfo);
+    return meminfo.totalram * meminfo.mem_unit;
 }
 
-long OS::memFree()
+qulonglong OS::memFree()
 {
-    long pages = sysconf(_SC_PHYS_PAGES);
-    long page_size = sysconf(_SC_PAGE_SIZE);
-    return sysconf(_SC_AVPHYS_PAGES) * page_size;
+    struct sysinfo meminfo;
+    sysinfo(&meminfo);
+    return meminfo.freeram * meminfo.mem_unit;
+}
+
+qulonglong OS::memUsed()
+{
+    struct sysinfo meminfo;
+    sysinfo(&meminfo);
+    qulonglong total = meminfo.totalram - meminfo.freeram;
+    total *= meminfo.mem_unit;
+    return total;
+}
+
+double OS::memUsedPerc()
+{
+    struct sysinfo meminfo;
+    sysinfo(&meminfo);
+    double total = 100.0 * static_cast<double>(meminfo.totalram - meminfo.freeram) /
+            static_cast<double>(meminfo.totalram);
+    return qBound( 0.0, total, 100.0 );
+}
+
+double OS::cpuUsage(qint64* busy)
+{
+    QFile file("/proc/stat");
+    file.open(QIODevice::ReadOnly);
+    QByteArray line = file.readLine();
+    file.close();
+
+    unsigned long long int usertime, nicetime, systemtime, idletime;
+    unsigned long long int ioWait, irq, softIrq, steal, guest, guestnice;
+
+    ioWait = irq = softIrq = steal = guest = guestnice = 0;
+    sscanf(line.data(), "cpu  %16llu %16llu %16llu %16llu %16llu %16llu %16llu %16llu %16llu %16llu",
+           &usertime, &nicetime, &systemtime, &idletime, &ioWait, &irq, &softIrq, &steal, &guest, &guestnice);
+
+    usertime = usertime - guest;
+    nicetime = nicetime - guestnice;
+
+    CpuInfo info, infoDelta;
+    info.mBusy = usertime + nicetime + systemtime + irq + softIrq + steal;
+    info.mIdle = idletime + ioWait;
+    info.mTotal = info.mBusy + info.mIdle;
+
+    infoDelta.mIdle = info.mIdle - mCpuInfo.mIdle;
+    infoDelta.mBusy = info.mBusy - mCpuInfo.mBusy;
+    infoDelta.mTotal = info.mTotal - mCpuInfo.mTotal;
+
+    if( busy ) {
+        *busy = infoDelta.mBusy;
+    }
+
+    mCpuInfo = info;
+
+    return qBound( 0.0, static_cast<double>(infoDelta.mBusy) / static_cast<double>(infoDelta.mTotal) * 100.0, 100.0 );
+}
+
+bool OS::processStats(int pid, unsigned long long& mem, unsigned long long& cpu)
+{
+    QFile file( QString("/proc/%1/stat").arg(pid) );
+    if( !file.open(QIODevice::ReadOnly)) {
+        return false;
+    }
+
+    QByteArray line = file.readLine();
+    file.close();
+
+    const char* ptr = line.data();
+
+    ptr = skipParamsSpaces(ptr, 14);
+    Q_ASSERT(*ptr);
+    unsigned long long utime, stime, cutime, cstime;
+    sscanf(ptr, "%16llu %16llu %16llu %16llu", &utime, &stime, &cutime, &cstime);
+    cpu = utime + stime + cutime + cstime;
+
+    ptr = skipParamsSpaces(ptr, 9);
+    Q_ASSERT(*ptr);
+    sscanf(ptr, "%16llu ", &mem);
+
+    return true;
 }
 
 

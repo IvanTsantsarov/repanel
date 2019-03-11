@@ -709,3 +709,21 @@ long  l2 = sysconf(_SC_THREAD_PROCESS_SHARED);
 
 double nelemVals[3] = { 0.0 };
 int nelem = getloadavg(nelemVals, 3);
+
+
+struct ProcessInfo {
+    int mPid = -1;
+    char mName[128] = {0};
+    char mState = ' ';
+    int mParentPid = -1;
+    int mGroup = 0;
+    int mSession = 0;
+    int mTty = 0;
+    int mTtyPid = 0;
+    uint mFlags = 0;
+    ulong mFltMin = 0;
+    ulong mFltMax = 0;
+    ulong mFltMinC = 0;
+    ulong mFltMaxC = 0;
+};
+

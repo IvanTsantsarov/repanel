@@ -39,7 +39,9 @@ class Channel : public UnitId
 
     QString makeStreamCommand(bool isBackStream = false);
 
-    int mMemPerc = 0, mCpuPerc = 0;
+    unsigned long long mCpuPrev = 0;
+    double mMemPerc = 0, mCpuPerc = 0;
+
 
     int mRestartSequenceTimeout = 0;
 
@@ -71,8 +73,8 @@ public:
     QString source(){ return mSource; }
     QString sourceBk(){ return mSourceBack; }
     inline int group(){ return mGroup; }
-    int memPerc(){ return mMemPerc; }
-    int cpuPerc(){ return mCpuPerc; }
+    int memPerc();
+    int cpuPerc();
     void save(int _section);
 
     QString path(){ return QString("/%1").arg(mId); }
@@ -94,7 +96,7 @@ public:
     bool isEnabled(){ return mIsEnabled; }
     bool isStreaming();
 
-    void update();
+    void updateStat(unsigned long long allMem, unsigned long long allCpu);
 
     void setStatus(Status s);
 

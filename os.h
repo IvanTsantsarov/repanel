@@ -14,8 +14,25 @@ class OS : public QObject
     QString mSuPass;
     QTimer mTimer;
 
-public:
+    struct CpuInfo
+    {
+        unsigned long long mIdle = 0;
+        unsigned long long mBusy = 0;
+        unsigned long long mTotal = 0;
 
+    };
+
+    CpuInfo mCpuInfo;
+
+    static const char* skipParamsSpaces(const char* ptr, int count) {
+        for( int i = 0; i < count; i ++ ) {
+            while( *ptr && !isspace(*ptr) ) ptr++;
+            while( *ptr && isspace(*ptr) ) ptr++;
+        }
+        return ptr;
+    }
+
+public:
 	OS();
 
 	void init();
@@ -36,9 +53,14 @@ public:
 
     QString rootPassword(){ return mSuPass; }
 
-    static long memAll();
-    static long memFree();
+    static qulonglong memAll();
+    static qulonglong memFree();
+    static qulonglong memUsed();
+    static double memUsedPerc();
 
+    double cpuUsage(qint64 *busy = nullptr);
+
+    static bool processStats(int pid, unsigned long long &mem, unsigned long long &cpu);
 };
 
 extern OS gOS;

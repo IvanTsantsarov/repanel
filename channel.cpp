@@ -9,6 +9,7 @@
 #include "client.h"
 #include "server_panel.h"
 #include "channel_manager.h"
+#include "os.h"
 
 void Channel::createStreams(int delay)
 {
@@ -232,8 +233,8 @@ QJsonObject Channel::toJSon(JsonMode mode)
         json["st"] = static_cast<int>(mStatus);
 
         json["cl"] = mClients.count();
-        json["cpu"] = mCpuPerc;
-        json["mem"] = mMemPerc;
+        json["cpu"] = qRound(mCpuPerc);
+        json["mem"] = qRound(mMemPerc);
 
         ProcessStream* stream = activeStream();
         json["ut"] = stream ? stream->uptime() : "";
@@ -299,9 +300,21 @@ bool Channel::isStreaming()
     return mStream->isStreaming() || mStreamBk->isStreaming();
 }
 
-void Channel::update()
+void Channel::updateStat(unsigned long long allMem, unsigned long long allCpu)
 {
+    int pid = mStream->isStreaming() ? mStream->pid() : (mStreamBk->isStreaming() ? mStreamBk->pid() : -1);
 
+    if( pid > 0 ) {
+        unsigned long long mem, cpu;
+        OS::processStats(pid, mem, cpu);
+        mCpuPerc = 100.0 * (static_cast<double>(cpu) - static_cast<double>(mCpuPrev)) / static_cast<double>(allCpu);
+        mMemPerc = 100.0 * static_cast<double>(mem) / static_cast<double>(allMem);
+        mCpuPrev = cpu;
+    } else {
+        mMemPerc = 0.0;
+        mCpuPerc = 0.0;
+        mCpuPrev = 0;
+    }
 }
 
 void Channel::setStatus(Channel::Status s)
@@ -394,6 +407,13 @@ void Channel::onEnabledLater()
     setEnabled(true);
 }
 
+int Channel::cpuPerc()
+{
+    return qRound(mCpuPerc);
+}
 
 
-
+int Channel::memPerc()
+{
+    return qRound(mMemPerc);
+}
