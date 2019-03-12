@@ -145,7 +145,7 @@ class UserHttp
     QUuid mUuid;
 public:
 
-    UserHttp();
+    UserHttp(const QByteArray& _uuid = QByteArray());
     QByteArray uuid(){ return mUuid.toByteArray(); }
 
     // Overwrite this method to get data when received from socket
@@ -199,7 +199,7 @@ class ServerHttp : public QObject
     QList<ConnectionHttp* > mConnections;
     QMap<QByteArray, UserHttp*> mUsers;
 
-    UserHttp* obtainUser(QByteArray uuid);
+    UserHttp* obtainUser(const QByteArray &_uuid = QByteArray());
 
 protected:
     void SocketDisconnected(ConnectionHttp* con);
@@ -213,7 +213,7 @@ public:
 
     // Overwrite this method to create
     // inheritted user with own properties
-    virtual UserHttp* createNewUser() = 0;
+    virtual UserHttp* createNewUser(const QByteArray& _uuid = QByteArray()) = 0;
     UserHttp* getUser(const QByteArray &uuid);
 
 private slots:

@@ -232,16 +232,17 @@ UserHttp *ServerHttp::getUser(const QByteArray& uuid)
     return mUsers.value(uuid, nullptr);
 }
 
-UserHttp* ServerHttp::obtainUser(QByteArray uuid)
+UserHttp* ServerHttp::obtainUser(const QByteArray& _uuid)
 {
     UserHttp* user = nullptr;
 
-    if( uuid.isEmpty() ) {
+    if( _uuid.isEmpty() ) {
         user = createNewUser();
         mUsers.insert(user->uuid(), user);
-    } else if( mUsers.contains(uuid) ) {
-        user = mUsers.value(uuid);
-
+    } else if( mUsers.contains(_uuid) ) {
+        user = mUsers.value(_uuid);
+    } else {
+        user = createNewUser(_uuid);
     }
 
     // if user not existing - must close session
@@ -596,9 +597,13 @@ void ResponseHttp::setCookie(const QByteArray &name, const QVariant &value)
 }
 
 // This destructor is her to prevent of vtable warning
-UserHttp::UserHttp()
+UserHttp::UserHttp(const QByteArray& _uuid)
 {
-    mUuid = QUuid::createUuid();
+    if( _uuid.isEmpty() ) {
+        mUuid = QUuid::createUuid();
+    } else {
+        mUuid = _uuid;
+    }
 }
 
 UserHttp::~UserHttp()

@@ -54,9 +54,9 @@ bool ServerPanel::listen(Manager* _manager)
     return ServerHttp::listen( &gPanelConfig );
 }
 
-UserHttp *ServerPanel::createNewUser()
+UserHttp *ServerPanel::createNewUser(const QByteArray &_uuid)
 {
-    return new UserPanel(this);
+    return new UserPanel(this, _uuid);
 }
 
 

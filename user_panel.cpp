@@ -226,7 +226,8 @@ QString UserPanel::userErrorString(UserPanel::Error err)
 /// UserPanel
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
-UserPanel::UserPanel(ServerPanel *_server) :
+UserPanel::UserPanel(ServerPanel *_server, const QByteArray &uuid) :
+    UserHttp (uuid),
     mServer(_server)
 {
 }
