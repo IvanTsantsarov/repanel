@@ -41,6 +41,17 @@ bool ProtocolHttp::initStatic()
     return  true;
 }
 
+void ProtocolHttp::clear()
+{
+    mContentLength = -1;
+    mCookies.clear();
+    mHeaders.clear();
+    mParams.clear();
+    mContent.clear();
+    mStatus = Status();
+}
+
+
 QByteArray ProtocolHttp::getHeader(const QByteArray &name)
 {
     return mHeaders.value( name, mHeaders.value(QByteArray(name).toLower()).toLower() );
@@ -51,15 +62,23 @@ bool ProtocolHttp::isSameHeader(const QByteArray &name, const QByteArray& value)
     return 0 == QString::compare( getHeader(name).toLower(), value.toLower() );
 }
 
-ConnectionHttp::ConnectionHttp(ServerHttp *server, QTcpSocket *socket, UserHttp* user)
+bool ProtocolHttp::hasCookie(const QByteArray &name)
+{
+    return mCookies.contains(name);
+}
+
+QByteArray ProtocolHttp::getCookie(const QByteArray &name)
+{
+    return mCookies.value(name);
+}
+
+ConnectionHttp::ConnectionHttp(ServerHttp *server, QTcpSocket *socket)
 {
     Q_ASSERT(server);
     Q_ASSERT(socket);
-    Q_ASSERT(user);
 
     mServer = server;
     mSocket = socket;
-    mUser = user;
 
     connect(mSocket, SIGNAL(readyRead()), this, SLOT(onSocketData()) );
     connect(mSocket, SIGNAL(disconnected()), this, SLOT(onSocketDisconnected()));
@@ -69,13 +88,28 @@ ConnectionHttp::ConnectionHttp(ServerHttp *server, QTcpSocket *socket, UserHttp*
 void ConnectionHttp::onSocketData()
 {
     QByteArray data = mSocket->readAll();
-    mUser->onData(data);
+
+    if( mUser ) {
+        mUser->onData(data);
+    }
 
     // gLog.print(data); // trash
 
     if( mRequest.parse(data) )
     {
         ResponseHttp response;
+
+        if( nullptr == mUser ) {
+
+            QByteArray userId = mRequest.getCookie("user");
+            mUser = mServer->obtainUser(userId);
+            if( !mUser) {
+                response.setStatus(403, "Session invalid");
+            } else {
+                userId = mUser->uuid();
+                response.setCookie("user", userId);
+            }
+        }
 
         // copy conection request
         if( mRequest.isSameHeader("Connection", "close")) {
@@ -86,7 +120,7 @@ void ConnectionHttp::onSocketData()
 
         // if onRequest returns false
         // close the connection after response
-        bool isDisconnect = !mUser->onRequest(mRequest, response);
+        bool isDisconnect = (nullptr == mUser) || !mUser->onRequest(mRequest, response);
 
         sendToSocket( response.head() );
         sendToSocket( response.content() );
@@ -130,8 +164,6 @@ bool ConnectionHttp::sendToSocket(const QByteArray& data)
 
 ConnectionHttp::~ConnectionHttp()
 {
-    delete mUser;
-    mUser = nullptr;
 }
 
 void ConnectionHttp::onSocketDisconnected()
@@ -140,7 +172,9 @@ void ConnectionHttp::onSocketDisconnected()
     disconnect(mSocket, SIGNAL(disconnected()), this, SLOT(onSocketDisconnected()));
     disconnect(mSocket, SLOT(error(QAbstractSocket::SocketError)), this, SLOT(onSocketError(QAbstractSocket::SocketError)) );
 
-    mUser->onDisconnect();
+    if( mUser ) {
+        mUser->onDisconnect();
+    }
 
     mServer->SocketDisconnected(this);
 }
@@ -178,7 +212,7 @@ bool ServerHttp::listen(Settings *settings)
     mServer = new QTcpServer(this);
     connect( mServer, SIGNAL(newConnection()), this, SLOT(onNewConnection()) );
 
-    QHostAddress addr = QHostAddress(settings->String("ip"));
+    QHostAddress addr = QHostAddress(settings->String("host"));
     int port = settings->Int("port");
 
     if( addr.isNull() ) {
@@ -193,22 +227,49 @@ bool ServerHttp::listen(Settings *settings)
     return mServer->listen( addr, static_cast<quint16>(port) );
 }
 
+UserHttp *ServerHttp::getUser(const QByteArray& uuid)
+{
+    return mUsers.value(uuid, nullptr);
+}
+
+UserHttp* ServerHttp::obtainUser(QByteArray uuid)
+{
+    UserHttp* user = nullptr;
+
+    if( uuid.isEmpty() ) {
+        user = createNewUser();
+        mUsers.insert(user->uuid(), user);
+    } else if( mUsers.contains(uuid) ) {
+        user = mUsers.value(uuid);
+
+    }
+
+    // if user not existing - must close session
+    return user;
+}
+
 
 void ServerHttp::onNewConnection()
 {
     QTcpSocket* socket = mServer->nextPendingConnection();
-    Tools::printSocketOptions(socket);
+    mConnections.append( new ConnectionHttp(this, socket));
 
-    gLog.info(1, STR1("New HTTP connection from %1 ", socket->peerAddress().toString()) );
-    gLog.info(2, Tools::printSocketOptions(socket) );
+    gLog.info(1, STR2("New HTTP connection from %1 (%2)",
+                      socket->peerAddress().toString(),
+                      mConnections.count()) );
 
-    mConnections.append( new ConnectionHttp(this, socket, createNewUser()) );
+    gLog.debug(2, Tools::printSocketOptions(socket) );
 }
+
 
 void ServerHttp::SocketDisconnected(ConnectionHttp *con)
 {
-    gLog.info(1, STR1("HTTP disconnected from %1 ", con->socket()->peerAddress().toString()) );
     mConnections.removeOne(con);
+
+    gLog.info(1, STR2("HTTP disconnected from %1 (%2)",
+                      con->socket()->peerAddress().toString(),
+                      mConnections.count()) );
+
     con->deleteLater();
 }
 
@@ -359,6 +420,21 @@ bool RequestHttp::parseParams(const QByteArray &data)
     return true;
 }
 
+void RequestHttp::parseCookies(const QByteArray& headerValue)
+{
+    QList<QByteArray> list = headerValue.split(';');
+    foreach( QByteArray cookie, list) {
+        QList<QByteArray> couple = cookie.split('=');
+
+        if( couple.count() < 1) {
+            continue;
+        }
+
+        mCookies[couple[0].trimmed()] =
+                couple.count() > 1 ? couple[1].trimmed() : "";
+    }
+}
+
 bool RequestHttp::parseHeader()
 {
     int index = mParseLine.indexOf(':');
@@ -369,10 +445,15 @@ bool RequestHttp::parseHeader()
 
     QByteArray name, value;
 
-    name = QString::fromUtf8( mParseLine.left(index) ).trimmed().toUtf8().toLower();
-    value = QString::fromUtf8( mParseLine.mid(index+1) ).trimmed().toUtf8().toLower();
+    name = mParseLine.left(index).trimmed().toLower();
+    value = mParseLine.mid(index+1).trimmed().toLower();
 
-    mHeaders[name] = value;
+    if( name.toLower() == "cookie" ) {
+        parseCookies(value);
+    } else {
+        mHeaders[name] = value;
+    }
+
 
     return true;
 }
@@ -475,8 +556,27 @@ QByteArray ResponseHttp::head()
     // setHeader("Server", "Repanel" );
     // setHeader("Date", QDateTime::currentDateTime().toString() );
 
+    // Add cookies
+    QByteArray cookies;
+    ListBA keys = mCookies.keys();
+    bool hasFirst = false;
+    foreach( QByteArray key, keys ) {
+
+        if( hasFirst ) {
+            result.append( ';' );
+        }
+
+        cookies.append( key );
+        cookies.append( '=' );
+        cookies.append( mCookies.value(key) );
+        hasFirst = true;
+    }
+
+    // append cookies header
+    setHeader("Set-Cookie", cookies );
+
     // Pack headers
-    ListBA keys = mHeaders.keys();
+    keys = mHeaders.keys();
     foreach( QByteArray key, keys ) {
         result.append( key );
         result.append( ':' );
@@ -484,12 +584,23 @@ QByteArray ResponseHttp::head()
         result.append( HTTP_NL );
     }
 
+
     result.append(HTTP_NL);
 
     return result.toUtf8();
 }
 
+void ResponseHttp::setCookie(const QByteArray &name, const QVariant &value)
+{
+    mCookies.insert(name, value.toString().toUtf8());
+}
+
 // This destructor is her to prevent of vtable warning
+UserHttp::UserHttp()
+{
+    mUuid = QUuid::createUuid();
+}
+
 UserHttp::~UserHttp()
 {
 }

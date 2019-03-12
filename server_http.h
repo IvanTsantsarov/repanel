@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QAbstractSocket>
 #include <QHostAddress>
+#include  <QUuid>
 
 class QTcpSocket;
 class QTcpServer;
@@ -43,6 +44,7 @@ protected:
     static QByteArray mHttpVersionString;
 
     typedef QMap<QByteArray, QByteArray> BArrayMap;
+    BArrayMap mCookies;
     BArrayMap mHeaders;
     BArrayMap mParams;
     QByteArray mContent;
@@ -57,11 +59,14 @@ protected:
     Method mMethod;
     static bool mIsStatic;
     static bool initStatic();
-    void clear(){ mContentLength = -1; mHeaders.clear(); mParams.clear();  mContent.clear(); mStatus = Status(); }
+    void clear();
 public:
     QByteArray getHeader(const QByteArray& name);
     bool isSameHeader(const QByteArray& name, const QByteArray &value);
     bool hasHeader(const QByteArray& name){ return mHeaders.contains(QByteArray(name).toLower()); }
+
+    bool hasCookie(const QByteArray& name);
+    QByteArray getCookie(const QByteArray& name);
 };
 
 //////////////////////////////////////////////////////////////////////////////////
@@ -85,6 +90,7 @@ class RequestHttp : public ProtocolHttp
     bool parseBegin();
     bool parsePath( const QByteArray& data );
     bool parseParams( const QByteArray& data );
+    void parseCookies(const QByteArray &headerValue);
     bool parseHeader();
 
     bool parse(const QByteArray& data);
@@ -119,6 +125,7 @@ class ResponseHttp : public ProtocolHttp
 public:
     void clearHeaders(){ mHeaders.clear(); }
 
+    void setCookie(const QByteArray& name, const QVariant& value);
     void setHeader(const QByteArray& name, const QVariant& value){ mHeaders[name] = value.toString().toUtf8(); }
     void setParam(const QByteArray& name, QVariant value){ mParams[name] = value.toString().toUtf8(); }
     void setStatus(int code, const QString& txt = QString() ){ mStatus.code = code; mStatus.txt = txt;}
@@ -135,7 +142,12 @@ public:
 
 class UserHttp
 {
+    QUuid mUuid;
 public:
+
+    UserHttp();
+    QByteArray uuid(){ return mUuid.toByteArray(); }
+
     // Overwrite this method to get data when received from socket
     // if returns false - invalid login
     virtual bool onRequest( RequestHttp& , ResponseHttp& )  = 0;
@@ -162,7 +174,7 @@ class ConnectionHttp : public QObject
     bool sendToSocket(const QByteArray& data);
 
 protected:
-    ConnectionHttp(ServerHttp* server, QTcpSocket* socket, UserHttp* user);
+    ConnectionHttp(ServerHttp* server, QTcpSocket* socket );
     ~ConnectionHttp();
 
 private slots:
@@ -182,10 +194,12 @@ class ServerHttp : public QObject
 
     friend class ConnectionHttp;
 
-
     QTcpServer* mServer = nullptr;
 
-    QList<ConnectionHttp*> mConnections;
+    QList<ConnectionHttp* > mConnections;
+    QMap<QByteArray, UserHttp*> mUsers;
+
+    UserHttp* obtainUser(QByteArray uuid);
 
 protected:
     void SocketDisconnected(ConnectionHttp* con);
@@ -197,10 +211,10 @@ public:
     static void responseJson(ResponseHttp &response, const QJsonObject &json);
     static void responseData(ResponseHttp &response, const QByteArray &data);
 
-
     // Overwrite this method to create
     // inheritted user with own properties
     virtual UserHttp* createNewUser() = 0;
+    UserHttp* getUser(const QByteArray &uuid);
 
 private slots:
     void onNewConnection();
