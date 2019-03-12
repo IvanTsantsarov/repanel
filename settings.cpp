@@ -35,6 +35,7 @@ void Settings::init(const QString& name, bool restoreFromResouces)
         fileResourceIni.copy(name);
     #else
         if( !fileIni.exists() ) {
+            gLog.info(0, QString("Settings (config) file not exists: %1. Copying from resources...").arg(fileIni.fileName()));
             fileResourceIni.copy(name);
         }
     #endif

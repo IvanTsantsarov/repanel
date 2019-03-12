@@ -59,6 +59,7 @@ private:
     ChannelManager* mManager = nullptr;
 
     void setEnabled(bool is, int delay = 0);
+    void stop();
 
 public:
     Channel(ChannelManager* _manager, int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled);

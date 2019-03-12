@@ -120,7 +120,7 @@ void Channel::set(QString _name, QString _source, QString _sourceBack, QString _
     mStreamBk->setCmd(makeStreamCommand(true));
 
     if( isEnabled() ) {
-        setEnabled(false);
+        stop();
         QTimer::singleShot( gStreamConfig.Int("delayStart"), this, SLOT(onSet()) );
     }
 }
@@ -270,6 +270,17 @@ QJsonObject Channel::emptyJson()
     return json;
 }
 
+void Channel::stop()
+{
+    if( mStream->isRunning() ) {
+        mStream->terminate(true);
+    }
+
+    if( mStreamBk->isRunning() ) {
+        mStreamBk->terminate(true);
+    }
+}
+
 void Channel::setEnabled(bool is, int delay)
 {  
     // start with delay
@@ -283,13 +294,7 @@ void Channel::setEnabled(bool is, int delay)
     if( is ) {
         mStream->start();
     } else {
-        if( mStream->isRunning() ) {
-            mStream->terminate(true);
-        }
-
-        if( mStreamBk->isRunning() ) {
-            mStreamBk->terminate(true);
-        }
+        stop();
     }
 
     mIsEnabled = is;
