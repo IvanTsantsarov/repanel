@@ -269,7 +269,7 @@ bool ChannelManager::importM3u(const QString &path, bool isOverwrite)
     p.goAfter('\n');
 
     int count = 0;
-    int id = 0;
+    int id = 1;
 
 
     gChannelsConfig.resetSection();
@@ -287,23 +287,15 @@ bool ChannelManager::importM3u(const QString &path, bool isOverwrite)
 
     int countInitial = count;
 
-    while(p.goTo("#EXTINF:", true)) {
+    while(p.goTo("#EXT", true)) {
 
-        QString line = p.firstLine();
-
-        int index = line.lastIndexOf(',');
-        if( index < 0) {
-            index = 0;
-        }
-
-        QString name = line.right(line.length() - index -1);
         p.goAfter('\n');
         QString path = p.firstLine();
 
         gChannelsConfig.setSection(STR(count++));
         gChannelsConfig.set("id", id++);
         gChannelsConfig.set("enabled", 0);
-        gChannelsConfig.set("name", name);
+        gChannelsConfig.set("name", STR1("Name%1", id-1));
         gChannelsConfig.set("src", path);
         gChannelsConfig.set("group", -1);
         gChannelsConfig.set("cmd", "-i {src} -f mpegts -");
