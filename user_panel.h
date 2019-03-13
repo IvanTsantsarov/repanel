@@ -65,7 +65,7 @@ private:
 
 
 public:
-    UserPanel( ServerPanel* _server, const QByteArray& uuid = QByteArray() );
+    UserPanel( ServerPanel* _server, const SessionHttp& _session );
 };
 
 

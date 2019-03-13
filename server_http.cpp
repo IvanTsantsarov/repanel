@@ -101,13 +101,18 @@ void ConnectionHttp::onSocketData()
 
         if( nullptr == mUser ) {
 
-            QByteArray userId = mRequest.getCookie("user");
-            mUser = mServer->obtainUser(userId);
+            QByteArray uuid = mRequest.getCookie("uuid");
+            QByteArray agent = mRequest.getHeader("User-Agent");
+            QHostAddress addr = mSocket->peerAddress();
+            SessionHttp session(addr, agent, uuid);
+
+            mUser = mServer->obtainUser(uuid, addr, agent);
+
             if( !mUser) {
                 response.setStatus(403, "Session invalid");
             } else {
-                userId = mUser->uuid();
-                response.setCookie("user", userId);
+                uuid = mUser->session().uuid();
+                response.setCookie("uuid", uuid);
             }
         }
 
@@ -140,7 +145,6 @@ void ConnectionHttp::onSocketData()
 
 bool ConnectionHttp::sendToSocket(const QByteArray& data)
 {
-
     int index = 0;
     int end = data.size() - 1;
 
@@ -171,10 +175,6 @@ void ConnectionHttp::onSocketDisconnected()
     disconnect(mSocket, SIGNAL(readyRead()), this, SLOT(onSocketData()) );
     disconnect(mSocket, SIGNAL(disconnected()), this, SLOT(onSocketDisconnected()));
     disconnect(mSocket, SLOT(error(QAbstractSocket::SocketError)), this, SLOT(onSocketError(QAbstractSocket::SocketError)) );
-
-    if( mUser ) {
-        mUser->onDisconnect();
-    }
 
     mServer->SocketDisconnected(this);
 }
@@ -232,17 +232,30 @@ UserHttp *ServerHttp::getUser(const QByteArray& uuid)
     return mUsers.value(uuid, nullptr);
 }
 
-UserHttp* ServerHttp::obtainUser(const QByteArray& _uuid)
+UserHttp* ServerHttp::obtainUser(const QByteArray &uuid,
+                                 const QHostAddress &addr,
+                                 const QByteArray &agent)
 {
     UserHttp* user = nullptr;
 
-    if( _uuid.isEmpty() ) {
-        user = createNewUser();
-        mUsers.insert(user->uuid(), user);
-    } else if( mUsers.contains(_uuid) ) {
-        user = mUsers.value(_uuid);
+    if( mUsers.contains(uuid) ) {
+        gLog.info(2, STR1("Obtain USER EXISTS: %1", QString::fromUtf8(uuid)) );
+        user = mUsers.value(uuid);
     } else {
-        user = createNewUser(_uuid);
+
+        // try to find with the same properties
+        foreach( UserHttp* u, mUsers ) {
+            if( u->session().similar(addr, agent) ) {
+                gLog.info(2, STR1("Obtain USER SIMILAR: %1", QString::fromUtf8(uuid)) );
+                return u;
+            }
+        }
+
+        // User not found - create new one
+        user = createNewUser(SessionHttp(addr, agent));
+        mUsers.insert( uuid, user );
+
+        gLog.info(1, STR1("Obtain USER NEW: %1", QString::fromUtf8(uuid)) );
     }
 
     // if user not existing - must close session
@@ -255,11 +268,11 @@ void ServerHttp::onNewConnection()
     QTcpSocket* socket = mServer->nextPendingConnection();
     mConnections.append( new ConnectionHttp(this, socket));
 
-    gLog.info(1, STR2("New HTTP connection from %1 (%2)",
+    gLog.info(2, STR2("New HTTP con from %1 (%2)",
                       socket->peerAddress().toString(),
                       mConnections.count()) );
 
-    gLog.debug(2, Tools::printSocketOptions(socket) );
+    gLog.debug(3, Tools::printSocketOptions(socket) );
 }
 
 
@@ -267,7 +280,7 @@ void ServerHttp::SocketDisconnected(ConnectionHttp *con)
 {
     mConnections.removeOne(con);
 
-    gLog.info(1, STR2("HTTP disconnected from %1 (%2)",
+    gLog.info(2, STR2("HTTP discon from %1 (%2)",
                       con->socket()->peerAddress().toString(),
                       mConnections.count()) );
 
@@ -596,14 +609,10 @@ void ResponseHttp::setCookie(const QByteArray &name, const QVariant &value)
     mCookies.insert(name, value.toString().toUtf8());
 }
 
-// This destructor is her to prevent of vtable warning
-UserHttp::UserHttp(const QByteArray& _uuid)
+
+UserHttp::UserHttp(const SessionHttp &_session) :
+    mSession(_session)
 {
-    if( _uuid.isEmpty() ) {
-        mUuid = QUuid::createUuid();
-    } else {
-        mUuid = _uuid;
-    }
 }
 
 UserHttp::~UserHttp()
@@ -689,4 +698,18 @@ QByteArray SiteHttp::readFile(const QString &path, bool* isOk )
 {
     QString endPath = QString("%1%2").arg(mDir).arg(path);
     return Tools::fileReadAll(endPath, isOk);
+}
+
+SessionHttp::SessionHttp(const QHostAddress &_addr,
+                         const QByteArray &_agent,
+                         const QByteArray &_uuid)
+{
+    mAddr = _addr;
+    mAgent = _agent;
+
+    if( _uuid.isEmpty() ) {
+        mUuid = QUuid::createUuid();
+    } else {
+        mUuid = _uuid;
+    }
 }

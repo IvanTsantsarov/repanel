@@ -139,14 +139,40 @@ public:
 //////////////////////////////////////////////////////////////////////////////////
 /// Connection
 //////////////////////////////////////////////////////////////////////////////////
+class SessionHttp
+{
+    QUuid mUuid;
+    QHostAddress mAddr;
+    QByteArray mAgent;
+
+public:
+    SessionHttp(const QHostAddress& _addr,
+                const QByteArray &_agent,
+                const QByteArray& _uuid = QByteArray() );
+
+    QByteArray uuid() const { return mUuid.toByteArray(); }
+    QByteArray agent() const { return mAgent; }
+    QHostAddress addr() const { return mAddr; }
+    bool isValid() const { return !mUuid.isNull(); }
+
+    bool operator= (const SessionHttp& session) {
+        return uuid() == session.uuid() && mAddr == session.addr() && mAgent == session.agent() ;
+    }
+
+    bool similar(const QHostAddress& _addr, const QByteArray &_agent) const {
+        return _addr == mAddr && mAgent == _agent;
+    }
+};
+
 
 class UserHttp
 {
-    QUuid mUuid;
+    const SessionHttp mSession;
+
 public:
 
-    UserHttp(const QByteArray& _uuid = QByteArray());
-    QByteArray uuid(){ return mUuid.toByteArray(); }
+    UserHttp(const SessionHttp& _session);
+    const SessionHttp& session(){ return mSession; }
 
     // Overwrite this method to get data when received from socket
     // if returns false - invalid login
@@ -199,7 +225,7 @@ class ServerHttp : public QObject
     QList<ConnectionHttp* > mConnections;
     QMap<QByteArray, UserHttp*> mUsers;
 
-    UserHttp* obtainUser(const QByteArray &_uuid = QByteArray());
+    UserHttp* obtainUser(const QByteArray& uuid, const QHostAddress& addr, const QByteArray& agent);
 
 protected:
     void SocketDisconnected(ConnectionHttp* con);
@@ -213,7 +239,7 @@ public:
 
     // Overwrite this method to create
     // inheritted user with own properties
-    virtual UserHttp* createNewUser(const QByteArray& _uuid = QByteArray()) = 0;
+    virtual UserHttp* createNewUser(const SessionHttp& _session) = 0;
     UserHttp* getUser(const QByteArray &uuid);
 
 private slots:

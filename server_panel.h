@@ -47,7 +47,7 @@ public:
 
     bool listen(Manager* _manager);
 
-    UserHttp* createNewUser(const QByteArray& _uuid = QByteArray());
+    UserHttp* createNewUser(const SessionHttp& _session);
 };
 
 #endif // SERVER_H
