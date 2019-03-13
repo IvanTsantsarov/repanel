@@ -157,9 +157,7 @@ void Logger::printVerbosed(int verbose, int registrantId, int msgId,
                            const QString& txt, Logger::Color fg, Logger::Color bk)
 {
     if( canVerbose(verbose) ) {
-        if( counterHit(registrantId, msgId, txt) ) {
-            print(QString(",%1 %2").arg(registrantId).arg(msgId), fg, bk, false);
-        } else {
+        if( !counterHit(registrantId, msgId, txt) ) {
             print(txt, fg, bk, true);
         }
     }

@@ -81,7 +81,7 @@ QString SystemInfo::stringCpuMem()
 
 QString SystemInfo::stringCpu()
 {
-    return STR(qRound(mCpuPerc));
+    return STR1("%1%", qRound(mCpuPerc));
 }
 
 QString SystemInfo::stringMem()

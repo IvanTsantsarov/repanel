@@ -106,6 +106,7 @@ void Client::sendStream(const QByteArray* data )
                        .arg(mSocket->errorString()),
                        COUNTER_CLIENT_SOCKET,
                        mSocket->error() );
+            break; // interrupt writing into the socket if write error occured
         }
 
         index += writeResult;
