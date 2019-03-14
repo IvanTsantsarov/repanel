@@ -224,10 +224,12 @@ QJsonObject Channel::toJSon(JsonMode mode)
     case JsonMode::Refresh: {
         // On realtime (refresh) (request param = chR)
 
+        ProcessStream* stream = activeStream();
+
         if( mStream->outputBitrateSuffix() != "kbits/s" ) {
-            json["br"] = QString( "%1%2").arg(mStream->outputBitrate(), 0, 'f', 1).arg(mStream->outputBitrateSuffix());
+            json["br"] = QString( "%1%2").arg(stream ? stream->outputBitrate() : 0.0, 0, 'f', 1).arg(mStream->outputBitrateSuffix());
         } else {
-            json["br"] = QString( "%1").arg(mStream->outputBitrate(), 0, 'f', 1);
+            json["br"] = QString( "%1").arg(stream ? stream->outputBitrate() : 0.0, 0, 'f', 1);
         }
 
         json["st"] = static_cast<int>(mStatus);
@@ -236,7 +238,7 @@ QJsonObject Channel::toJSon(JsonMode mode)
         json["cpu"] = qRound(mCpuPerc);
         json["mem"] = qRound(mMemPerc);
 
-        ProcessStream* stream = activeStream();
+
         json["ut"] = stream ? stream->uptime() : "";
 
         if( mode != JsonMode::Info ) {

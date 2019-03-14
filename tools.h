@@ -58,6 +58,7 @@ public:
     static QStringList grep(const QString& where, const QString &what);
 
     static QString ebibytesString(quint64 val);
+    static QString ebibitsString(quint64 val);
 
     static QByteArray hash(const QByteArray& data);
 

@@ -29,12 +29,12 @@ void SystemInfo::onUpdate()
 {
     QDateTime now = QDateTime::currentDateTime();
 
-    qint64 interval = -1;
+    qint64 intervalMsec = -1;
     if( mLastTime.isValid() ) {
-        interval = mLastTime.secsTo(now);
+        intervalMsec = mLastTime.msecsTo(now);
+        updateNetwork(intervalMsec);
     }
 
-    updateNetwork(interval);
     updateCpuMem();
     updateChannels();
 
@@ -50,19 +50,20 @@ QString SystemInfo::stringNetwork()
     if( mTx < 0 || mRx < 0) {
         return QString();
     }
-    return QString("%1/%2").arg(Tools::ebibytesString(mRxD)).arg(Tools::ebibytesString(mTxD));
+    return QString("%1/%2").arg(Tools::ebibitsString(mRxD)).arg(Tools::ebibitsString(mTxD));
 }
 
-void SystemInfo::updateNetwork(qint64 interval)
+void SystemInfo::updateNetwork(qint64 intervalMsec)
 {
     QString strRx = Tools::fileReadAllUtf8(mNetworkDir + "rx_bytes");
     QString strTx = Tools::fileReadAllUtf8(mNetworkDir + "tx_bytes");
     qint64 tx = Parser::toValue<qint64>(strTx);
     qint64 rx = Parser::toValue<qint64>(strRx);
 
-    if( interval > 0) {
-        mTxD = (tx - mTx) / interval;
-        mRxD = (rx - mRx) / interval;
+    if( intervalMsec > 0) {
+        double invInterval = 1.0 / static_cast<double>(intervalMsec) * 1000.0;
+        mTxD = qRound( static_cast<double>(tx - mTx) * invInterval );
+        mRxD = qRound( static_cast<double>(rx - mRx) * invInterval );
     }
 
     mTx = tx;

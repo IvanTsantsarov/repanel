@@ -10,7 +10,7 @@
 #include "logger.h"
 #include "macros.h"
 
-#define KiB 1024L
+#define KiB 1024ULL
 #define MiB (KiB*KiB)
 #define GiB (KiB*MiB)
 #define TiB (KiB*GiB)
@@ -205,6 +205,34 @@ QString Tools::ebibytesString(quint64 val)
     }
 
     result = static_cast<qreal>(val) / div;
+
+    return QString("%1%2").arg(result, 0, 'f', 1).arg(suffix);
+}
+
+QString Tools::ebibitsString(quint64 val)
+{
+    qreal result;
+    qreal div;
+    QString suffix;
+
+    if( val > TiB ) {
+        suffix = "Tib";
+        div = static_cast<qreal>(TiB);
+    } else  if( val > GiB ) {
+        suffix = "Gib";
+        div = static_cast<qreal>(GiB);
+    } else if( val > MiB ) {
+        suffix = "Mib";
+        div = static_cast<qreal>(MiB);
+    } else if( val > KiB ) {
+        suffix = "Kib";
+        div = static_cast<qreal>(KiB);
+    } else  {
+        suffix = "b";
+        div = 1;
+    }
+
+    result = 8.0 * static_cast<qreal>(val) / div;
 
     return QString("%1%2").arg(result, 0, 'f', 1).arg(suffix);
 }

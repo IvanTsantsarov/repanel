@@ -39,7 +39,9 @@ SOURCES += \
     server_http.cpp \  
     user_panel.cpp \
     manager_commands.cpp \
-    system_info.cpp
+    system_info.cpp \
+    games/game.cpp \
+    games/game_cowsbulls.cpp
 
 
 # Default rules for deployment.
@@ -75,7 +77,9 @@ HEADERS += \
     onetimeflag.h \
     user_panel.h \
     exit_codes.h \
-    system_info.h
+    system_info.h \
+    games/game.h \
+    games/game_cowsbulls.h
 
 
 RESOURCES += \

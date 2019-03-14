@@ -34,7 +34,7 @@ class SystemInfo : public QObject
     QDateTime mLastTime;
     QTimer mTimer;
 
-    void updateNetwork(qint64 interval);
+    void updateNetwork(qint64 intervalMsec);
     void updateCpuMem();
     void updateChannels();
 
