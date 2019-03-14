@@ -228,8 +228,22 @@ QString UserPanel::userErrorString(UserPanel::Error err)
 
 UserPanel::UserPanel(ServerPanel *_server, const SessionHttp &_session) :
     UserHttp (_session),
+    mLoginTime(true, false),
     mServer(_server)
 {
+}
+
+QString UserPanel::info()
+{
+    QString infoStr;
+    if( mIsLoggedIn) {
+        infoStr.append( STR1("Name:%1\n", QString::fromUtf8(mLoginName)) );
+        infoStr.append( STR1("Uptime:%1\n", mLoginTime.string()) );
+    }else {
+        infoStr.append("Not Logged.\n");
+    }
+    infoStr.append( UserHttp::info() );
+    return infoStr;
 }
 
 
@@ -283,8 +297,14 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
             Tools::sleep(3000);
             respFile("login/fail.html", request, response);
             response.setStatus(401, errMsg);
+            mIsLoggedIn = false;
+            mLoginTime.paused();
             return false;
         } else {
+            // Logged in successful
+            mIsLoggedIn = true;
+            mLoginName = name;
+            mLoginTime.reset();
             respFile("index.html", request, response);
         }
     }

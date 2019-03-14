@@ -7,15 +7,15 @@
 class UpTime
 {
     QDateTime mStart, mPause;
-    void reset();
     bool mIsPaused = false;
+    bool mIsResetOnPause = false;
 public:
-    UpTime();
+    UpTime(bool isPaused = false, bool isResetOnPause = false);
 
     QString string();
     void setPause(const bool is);
     bool paused(){ return mIsPaused; }
-
+    void reset();
 };
 
 #endif // UPTIME_H

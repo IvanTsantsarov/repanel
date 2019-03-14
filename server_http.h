@@ -6,6 +6,7 @@
 #include <QHostAddress>
 #include  <QUuid>
 
+
 class QTcpSocket;
 class QTcpServer;
 class QNetworkSession;
@@ -164,10 +165,14 @@ public:
     }
 };
 
-
+class ConnectionHttp;
 class UserHttp
 {
+    friend class ConnectionHttp;
     const SessionHttp mSession;
+
+    QList<ConnectionHttp*> mConnections;
+    void addRemoveConnection(ConnectionHttp* con, bool isAdd);
 
 public:
 
@@ -182,6 +187,9 @@ public:
     virtual void onDisconnect()  { }
     virtual void onError(QAbstractSocket::SocketError)  { }
     virtual void onData(const QByteArray& ) { }
+    virtual QString info();
+
+    int connectionsCount(){ return mConnections.count(); }
 };
 
 class ConnectionHttp : public QObject
@@ -225,7 +233,8 @@ class ServerHttp : public QObject
     QList<ConnectionHttp* > mConnections;
     QMap<QByteArray, UserHttp*> mUsers;
 
-    UserHttp* obtainUser(const QByteArray& uuid, const QHostAddress& addr, const QByteArray& agent);
+    // returns userType: 0-new, 1-existing, 2-similar
+    UserHttp* obtainUser(const QByteArray& uuid, const QHostAddress& addr, const QByteArray& agent, int &userType);
 
 protected:
     void SocketDisconnected(ConnectionHttp* con);
@@ -241,6 +250,8 @@ public:
     // inheritted user with own properties
     virtual UserHttp* createNewUser(const SessionHttp& _session) = 0;
     UserHttp* getUser(const QByteArray &uuid);
+
+    QString usersInfo();
 
 private slots:
     void onNewConnection();

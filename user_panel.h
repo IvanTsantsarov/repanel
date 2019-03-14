@@ -2,6 +2,8 @@
 #define USER_PANEL_H
 
 #include "server_http.h"
+#include "uptime.h"
+
 
 class SitePanel;
 class Manager;
@@ -29,6 +31,8 @@ public:
 
 private:
     bool mIsLoggedIn = false;
+    QByteArray mLoginName;
+    UpTime mLoginTime;
     static bool mDisableLogin;
     static QMap<QByteArray, QByteArray> mAccounts;
     static QString mErrorStrings[static_cast<int>(Error::ErrorLast)];
@@ -62,10 +66,9 @@ private:
     Manager* m();
     ChannelManager* cm();
 
-
-
 public:
     UserPanel( ServerPanel* _server, const SessionHttp& _session );
+    QString info();
 };
 
 

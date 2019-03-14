@@ -106,7 +106,11 @@ void ConnectionHttp::onSocketData()
             QHostAddress addr = mSocket->peerAddress();
             SessionHttp session(addr, agent, uuid);
 
-            mUser = mServer->obtainUser(uuid, addr, agent);
+            int userType;
+            mUser = mServer->obtainUser(uuid, addr, agent, userType);
+            if( !userType ) {
+                mUser->addRemoveConnection(this, true);
+            }
 
             if( !mUser) {
                 response.setStatus(403, "Session invalid");
@@ -177,6 +181,10 @@ void ConnectionHttp::onSocketDisconnected()
     disconnect(mSocket, SLOT(error(QAbstractSocket::SocketError)), this, SLOT(onSocketError(QAbstractSocket::SocketError)) );
 
     mServer->SocketDisconnected(this);
+
+    if( mUser ) {
+        mUser->addRemoveConnection(this, false);
+    }
 }
 
 void ConnectionHttp::onSocketError(QAbstractSocket::SocketError err)
@@ -232,21 +240,34 @@ UserHttp *ServerHttp::getUser(const QByteArray& uuid)
     return mUsers.value(uuid, nullptr);
 }
 
+QString ServerHttp::usersInfo()
+{
+    QString info(STR1("Web users (%1)\n", mUsers.count()));
+
+    foreach( UserHttp* user, mUsers) {
+        info.append(user->info());
+    }
+
+    return info;
+}
+
 UserHttp* ServerHttp::obtainUser(const QByteArray &uuid,
                                  const QHostAddress &addr,
-                                 const QByteArray &agent)
+                                 const QByteArray &agent, int& userType)
 {
     UserHttp* user = nullptr;
 
     if( mUsers.contains(uuid) ) {
         gLog.info(2, STR1("Obtain USER EXISTS: %1", QString::fromUtf8(uuid)) );
         user = mUsers.value(uuid);
+        userType = 1;
     } else {
 
         // try to find with the same properties
         foreach( UserHttp* u, mUsers ) {
             if( u->session().similar(addr, agent) ) {
                 gLog.info(2, STR1("Obtain USER SIMILAR: %1", QString::fromUtf8(uuid)) );
+                userType = 2;
                 return u;
             }
         }
@@ -254,6 +275,7 @@ UserHttp* ServerHttp::obtainUser(const QByteArray &uuid,
         // User not found - create new one
         user = createNewUser(SessionHttp(addr, agent));
         mUsers.insert( uuid, user );
+        userType = 0;
 
         gLog.info(1, STR1("Obtain USER NEW: %1", QString::fromUtf8(uuid)) );
     }
@@ -610,6 +632,15 @@ void ResponseHttp::setCookie(const QByteArray &name, const QVariant &value)
 }
 
 
+void UserHttp::addRemoveConnection(ConnectionHttp *con, bool isAdd)
+{
+    if( isAdd ) {
+        mConnections.append(con);
+    } else {
+        mConnections.removeOne(con);
+    }
+}
+
 UserHttp::UserHttp(const SessionHttp &_session) :
     mSession(_session)
 {
@@ -617,6 +648,16 @@ UserHttp::UserHttp(const SessionHttp &_session) :
 
 UserHttp::~UserHttp()
 {
+}
+
+QString UserHttp::info()
+{
+    QString infoStr;
+    infoStr.append( STR1("Id:%1\n", QString::fromUtf8(session().uuid())) );
+    infoStr.append( STR1("Ip:%1\n", QHostAddress(session().addr().toIPv4Address()).toString()) );
+    infoStr.append( STR1("Agent:%1\n", QString::fromUtf8(session().agent())) );
+    infoStr.append( STR1("Connections:%1\n\n", connectionsCount()) );
+    return infoStr;
 }
 
 

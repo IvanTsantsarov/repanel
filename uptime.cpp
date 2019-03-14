@@ -12,8 +12,10 @@ void UpTime::reset()
 
 }
 
-UpTime::UpTime()
+UpTime::UpTime(bool isPaused, bool isResetOnPause )
 {
+    mIsResetOnPause = isResetOnPause;
+    mIsPaused = isPaused;
     reset();
 }
 
@@ -45,5 +47,9 @@ void UpTime::setPause(const bool is)
     }
 
     mIsPaused = is;
-    reset();
+
+    if( mIsResetOnPause ) {
+        reset();
+    }
+
 }

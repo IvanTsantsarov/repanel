@@ -14,6 +14,8 @@
 #include "system_info.h"
 #include "pussy.h"
 #include "tools.h"
+#include "server_panel.h"
+
 
 #define TERM_ARGS_COUNT 5
 
@@ -46,6 +48,7 @@ void Manager::printHelp()
                  "   user add [name] [pass]: Add user with specified name and password\n"
                  "   user del [name]: Delete user with specified name\n"
                  "   user login [name] [pass]: Test user login with specified name and password\n"
+                 "   users: Print web users info\n"
                  "   verb [0..3]: Set verbose level\n"
                  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
                  " * - To be announced" );
@@ -272,7 +275,10 @@ void Manager::onCommand(QString str)
             }else {
                 gLog.info( 0, STR1("Login \"%1\" OK", argStr[1]) );
             }
-
+    MANAGER_COMMAND_ELSEIF(users)
+    {
+        gLog.answer( mServerPanel->usersInfo() );
+    }
     MANAGER_COMMAND_ELSE
         gLog.answer( QString("Unknown command: %1").arg(cmd) );
     }
