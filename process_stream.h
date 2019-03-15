@@ -41,7 +41,7 @@ private:
 
 public:
 
-    ProcessStream(const QString& terminalCmd, Channel* channel, int delay = 0);
+    ProcessStream(const QString& terminalCmd, Channel* channel);
     ~ProcessStream();
     QString describe();
     Channel* channel(){ return mChanel; }

@@ -18,6 +18,7 @@ class Process : public QObject
     uint mTimeToKill = 0;
 
     bool mIsBinaryStdout = false;
+    bool mIsAboutToStart = false;
 
     static bool mFastKill;
 
@@ -43,6 +44,7 @@ public:
 
     QString cmd(){ return mCmd; }
 
+    bool isAboutToStart(){ return mIsAboutToStart; }
     bool isRunning();
     static void setFastKill(bool fastKill);
 

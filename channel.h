@@ -18,7 +18,7 @@ class Channel : public UnitId
 {
     Q_OBJECT
 
-    friend void gEnableChannel(Channel* ch, bool is, int delay );
+    friend void gEnableChannel(Channel* ch, bool is);
 
     bool mIsEnabled = false;
     QString mSource;
@@ -28,7 +28,7 @@ class Channel : public UnitId
 
     ProcessStream* mStream = nullptr;
     ProcessStream* mStreamBk = nullptr; // back stream if mStream doesn't work
-    void createStreams(int delay);
+    void createStreams();
     void deleteStreams();
     bool mHasStreams = false;
 
@@ -48,22 +48,24 @@ class Channel : public UnitId
 public:
     enum struct Status {
         NotRunning = 0,     // white
-        Starting = 1,       // yellow br
-        Running = 2,        // green
-        StartingBk = 3,     // yellow
-        RunningBk = 4,      // blue
-        Error = 5           // red
+        AboutToStart = 1,       // light gray
+        Starting = 2,       // yellow br
+        Running = 3,        // green
+        AboutToStartBk = 4,     // dark gray
+        StartingBk = 5,     // yellow
+        RunningBk = 6,      // blue
+        Error = 7           // red
     };
 private:
     Status mStatus = Status::NotRunning;
     ChannelManager* mManager = nullptr;
 
-    void setEnabled(bool is, int delay = 0);
+    void setEnabled(bool is);
     void stop();
 
 public:
     Channel(ChannelManager* _manager, int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled);
-    Channel(ChannelManager* _manager, int _section, int _delay);
+    Channel(ChannelManager* _manager, int _section );
     void set(QString _name, QString _source, QString _sourceBack, QString _cmd, int _group);
 
 
@@ -81,6 +83,10 @@ public:
     QString path(){ return QString("/%1").arg(mId); }
 
     ProcessStream* activeStream();
+
+    bool isAboutToStart();
+    bool isStarting();
+
 
     Client* addClient(Client* c);
     void removeClient(Client* c);
@@ -114,10 +120,8 @@ private slots:
     void onSecondaryStop();
 
     void onSequenceRestart();
-
-    void onEnabledLater();
 };
 
-void gEnableChannel(Channel* ch, bool is, int delay = 0 );
+void gEnableChannel(Channel* ch, bool is);
 
 #endif // CHANNEL_H

@@ -36,6 +36,7 @@ Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject
     connect(mProcess, static_cast<void(QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),
             [=](int exitCode, QProcess::ExitStatus exitStatus){
 
+        mIsAboutToStart = false;
         onFinished( exitCode, exitStatus );
     });
 
@@ -139,6 +140,8 @@ void Process::kill(bool noRestart)
 
 void Process::start(int delayStart)
 {
+    mIsAboutToStart = true;
+
     Q_ASSERT( QThread::currentThread() == qApp->thread() );
     if( !delayStart) {
         mProcess->start(mCmd);

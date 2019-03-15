@@ -9,9 +9,6 @@
 
 void ChannelManager::init()
 {
-    int delayChannels = gStreamConfig.Int("delayStart");
-    int delay = delayChannels;
-
     // Load channels
     int channelsCount = gChannelsConfig.Int("count");
     gLog.info(0, STR2( "Loading %1 channels from %2", channelsCount, gChannelsConfig.name()) );
@@ -25,7 +22,7 @@ void ChannelManager::init()
         if( multiply <= 0 ) multiply = 1;
 
         for( int j = 0; j < multiply; j ++ ) {
-            Channel* ch = new Channel(this, i, delay);
+            Channel* ch = new Channel(this, i);
 
             int id = -1;
             if( !j ) {
@@ -46,11 +43,8 @@ void ChannelManager::init()
             mChannels[id] = ch;
             ch->overwriteId( id );
 
-            // do not start streems if delayCannels is < 0
-            if( delayChannels >= 0 && ch->isEnabled())
-                delay +=  delayChannels;
+            enableChannel(id, gChannelsConfig.Bool("enabled"));
         }
-
     }
 
     gLog.info(0, QString("Loaded %1 channes.").arg(mChannels.count()) );
@@ -409,9 +403,9 @@ void ChannelManager::enableChannels(int groupId, bool is)
     manipulateChannelsRequest(false, req);
 }
 
-void gEnableChannel(Channel* ch, bool is, int delay)
+void gEnableChannel(Channel* ch, bool is)
 {
-    ch->setEnabled(is, delay);
+    ch->setEnabled(is);
 }
 
 void ChannelManager::disableChannelInternal(Channel* ch)
@@ -449,7 +443,7 @@ int ChannelManager::calculateStartDelay()
     int allDelay = 0;
 
     foreach(Channel* ch, mChannels) {
-        if( ch->activeStream()->isStarting() )
+        if( ch->isAboutToStart() )
             allDelay += delayStart;
     }
 
@@ -501,12 +495,9 @@ void ChannelManager::manipulateChannelsRequest(bool isClear, ChannelReq *req)
 
                 case Action::EnableAll: {
                     ChannelList list = channelsFromGroup(chReq->id);
-                    int delayChannels = gStreamConfig.Int("delayStart");
-                    int delay = 0;
                     foreach( Channel* ch, list) {
                         if( ch->isEnabled() ) continue;
-                        gEnableChannel(ch, true, delay);
-                        delay += delayChannels;
+                        gEnableChannel(ch, true);
                     }
                 }
                 break;

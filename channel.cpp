@@ -10,8 +10,9 @@
 #include "server_panel.h"
 #include "channel_manager.h"
 #include "os.h"
+#include "channel.h"
 
-void Channel::createStreams(int delay)
+void Channel::createStreams()
 {
     if( mSource.isEmpty() ) {
         gLog.warning(0, QString("Channel %1 missing source.").arg(mId) );
@@ -21,7 +22,7 @@ void Channel::createStreams(int delay)
 
     mRestartSequenceTimeout = gStreamConfig.Int("delayStart");
 
-    mStream = new ProcessStream( makeStreamCommand(), this, delay );
+    mStream = new ProcessStream( makeStreamCommand(), this );
     connect( mStream, SIGNAL(onStreamStart()), this, SLOT(onPrimaryStart()) );
     connect( mStream, SIGNAL(onStreamStarting()), this, SLOT(onPrimaryStarting()) );
     connect( mStream, SIGNAL(onStreamStop()), this, SLOT(onPrimaryStop()) );
@@ -30,7 +31,7 @@ void Channel::createStreams(int delay)
         gLog.warning(0, QString("Channel %1 missing back source.").arg(mId) );
     }
 
-    mStreamBk = new ProcessStream( makeStreamCommand(true), this, -1 );
+    mStreamBk = new ProcessStream( makeStreamCommand(true), this );
     connect( mStreamBk, SIGNAL(onStreamStart()), this, SLOT(onSecondaryStart()) );
     connect( mStreamBk, SIGNAL(onStreamStarting()), this, SLOT(onSecondaryStarting()) );
     connect( mStreamBk, SIGNAL(onStreamStop()), this, SLOT(onSecondaryStop()) );
@@ -81,8 +82,7 @@ Channel::Channel(ChannelManager *_manager, int _id, QString _name, QString _sour
     mGroup = _group;
     mIsEnabled = _isEnabled;
 
-    int delay =  mIsEnabled ? 0 : -1;
-    createStreams(delay);
+    createStreams();
 
     // save channels if created with this constructor
     int section = gChannelsConfig.Int("count");
@@ -92,7 +92,7 @@ Channel::Channel(ChannelManager *_manager, int _id, QString _name, QString _sour
     gLog.info(0, QString(" * New channel with id=%1 added and saved as last sections in %2").arg(_id).arg(CHANNELS_CONFIG_NAME) );
 }
 
-Channel::Channel(ChannelManager *_manager, int _section, int _delay) :
+Channel::Channel(ChannelManager *_manager, int _section) :
     UnitId(_section, &gChannelsConfig),
     mManager( _manager)
 {
@@ -103,8 +103,7 @@ Channel::Channel(ChannelManager *_manager, int _section, int _delay) :
     mSource = mSettings->String("src");
     mSourceBack = mSettings->String("srcBk");
 
-    int delay =  mIsEnabled ? _delay : -1;
-    createStreams(delay);
+    createStreams();
 }
 
 void Channel::set(QString _name, QString _source, QString _sourceBack, QString _cmd, int _group)
@@ -157,6 +156,16 @@ ProcessStream *Channel::activeStream()
     }
 
     return nullptr;
+}
+
+bool Channel::isAboutToStart()
+{
+    return mStream->isAboutToStart() || mStreamBk->isAboutToStart();
+}
+
+bool Channel::isStarting()
+{
+    return mStream->isStarting() || mStreamBk->isStarting();
 }
 
 Client* Channel::addClient(Client *c)
@@ -283,18 +292,13 @@ void Channel::stop()
     }
 }
 
-void Channel::setEnabled(bool is, int delay)
+void Channel::setEnabled(bool is)
 {  
-    // start with delay
-    if( delay ) {
-        QTimer::singleShot( delay, this, SLOT(onEnabledLater()) );
-        return;
-    }
-
     gLog.info( 1, QString("Channel %1 %2").arg(mId).arg(is ? "ENABLED" : "DISABLED") );
 
     if( is ) {
-        mStream->start();
+        mStream->start(mManager->calculateStartDelay());
+        mStatus = Status::AboutToStart;
     } else {
         stop();
     }
@@ -364,6 +368,7 @@ void Channel::onPrimaryStop()
     if( mIsEnabled ) {
         setStatus(Status::StartingBk);
         mStreamBk->start(mManager->calculateStartDelay());
+        mStatus = Status::AboutToStartBk;
     } else {
         setStatus( Status::NotRunning );
     }
@@ -407,11 +412,7 @@ void Channel::onSequenceRestart()
 
     gLog.info( 1, QString("Channel %1 restaring sequence.").arg(mId) );
     mStream->start( mManager->calculateStartDelay() );
-}
-
-void Channel::onEnabledLater()
-{
-    setEnabled(true);
+    mStatus = Status::AboutToStart;
 }
 
 int Channel::cpuPerc()

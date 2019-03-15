@@ -6,8 +6,8 @@
 #include "settings.h"
 #include "process_stream.h"
 
-ProcessStream::ProcessStream(const QString &terminalCmd, Channel *channel, int delay) :
-    Process(terminalCmd, 0, delay ),
+ProcessStream::ProcessStream(const QString &terminalCmd, Channel *channel) :
+    Process(terminalCmd, 0, -1 ),
     mChanel(channel)
 {
     Q_ASSERT(channel);
