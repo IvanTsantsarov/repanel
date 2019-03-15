@@ -18,6 +18,8 @@ class SystemInfo;
 class UpTime;
 class Channel;
 
+class Game;
+
 class Manager : public QObject
 {
     Q_OBJECT
@@ -36,6 +38,8 @@ class Manager : public QObject
     QString mLastCommand = "help";
 
     QString getNetworkInterface();
+
+    Game* mGame = nullptr;
 public:
     explicit Manager(QObject *parent = nullptr);
     ~Manager();

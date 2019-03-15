@@ -41,7 +41,8 @@ SOURCES += \
     manager_commands.cpp \
     system_info.cpp \
     games/game.cpp \
-    games/game_cowsbulls.cpp
+    games/game_cowsbulls.cpp \
+    games/games.cpp
 
 
 # Default rules for deployment.

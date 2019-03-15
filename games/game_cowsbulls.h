@@ -8,10 +8,13 @@ class GameCowsBulls : public Game
     QString mNumber;
     int mDigitsCount = 0;
 public:
-    GameCowsBulls();
-    void start();
-    void onPlayer(const QString& txt);
-    void finish();
+    GameCowsBulls() { }
+    GameCowsBulls( const GameCowsBulls& ) : Game (*this) { }
+
+    void onStart();
+    bool onMove(const QString& txt);
 };
+
+Q_DECLARE_METATYPE(GameCowsBulls)
 
 #endif // GAME_COWSBULLS_H

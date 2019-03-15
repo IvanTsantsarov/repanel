@@ -135,6 +135,8 @@ void Logger::print(const QString& txt, Logger::Color fg, Logger::Color bg, bool 
 
     mCuLine += txt.count('\n');
     mIsLastNewLine = isNewLine;
+
+    cuColor(Color::FG_DEFAULT, Color::BG_DEFAULT);
 }
 
 void Logger::printHeader()

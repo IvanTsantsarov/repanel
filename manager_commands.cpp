@@ -15,7 +15,7 @@
 #include "pussy.h"
 #include "tools.h"
 #include "server_panel.h"
-
+#include "games/game.h"
 
 #define TERM_ARGS_COUNT 5
 
@@ -35,6 +35,7 @@ void Manager::printHelp()
                  "   cls: Clear screen\n"
                  "   conf [1..4]: Prints config: 1-channels, 2-groups, 3-panel, 4-streams\n"
                  "   exit: Quits programs\n"
+                 "   game <id>: Start a game with specified id, or list available games\n"
                  "   import [ovr] [path to m3u]: Import m3u input channels list. if \"ovr\" is the\n"
                  "                               first argument - current channels list will be overwritten\n"
                  "   head: Show/hide header\n"
@@ -66,6 +67,17 @@ void Manager::onCommand(QString str)
     if( str.isEmpty() ) {
         return;
     }
+
+    if( mGame ) {
+        if( !mGame->update(str) ) {
+            delete mGame;
+            mGame = nullptr;
+            return;
+        }
+
+        return;
+    }
+
 
     str = str.toLower();
 
@@ -198,6 +210,27 @@ void Manager::onCommand(QString str)
 
     MANAGER_COMMAND_ELSEIF(exit)
         qApp->quit();
+    MANAGER_COMMAND_ELSEIF(game)
+        if( !mGame ) {
+
+            if( argCount ) {
+                mGame = Game::gamesRun(argInt[0]);
+            } else {
+                Game::gamesInfo();
+            }
+        } else if( mGame->isPaused() ) {
+            if( argCount ) {
+                if( "resume" == argStr[0] ) {
+                    mGame->pause(false);
+                    gLog.answer("Game resumed.");
+                    return;
+                } else {
+                    gLog.answer("Wrong argument");
+                }
+            } else {
+                Game::gamesInfo();
+            }
+        }
     MANAGER_COMMAND_ELSEIF(quit)
             qApp->quit();
     MANAGER_COMMAND_ELSEIF(import)

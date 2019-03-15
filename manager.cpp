@@ -19,6 +19,7 @@
 #include "uptime.h"
 #include "user_panel.h"
 #include "exit_codes.h"
+#include "games/game.h"
 
 
 #define UPDATE_TIMEOUT 500
@@ -141,6 +142,8 @@ void Manager::init()
     }
 
     gLog.cleanLogs();
+
+    Game::gamesInit();
 
     gLog.print("Loaded. Type \"help\" to see all commands...", Logger::Color::FG_CYAN);
 }
