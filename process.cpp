@@ -69,7 +69,7 @@ Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject
         return;
     }
 
-    QTimer::singleShot(delayStart, this, SLOT(onStart()));
+    start(delayStart);
 }
 
 Process::~Process()
@@ -137,10 +137,14 @@ void Process::kill(bool noRestart)
     QTimer::singleShot(INT(mTimeToKill), this, SLOT(onUndead()));
 }
 
-void Process::start()
+void Process::start(int delayStart)
 {
     Q_ASSERT( QThread::currentThread() == qApp->thread() );
-    mProcess->start(mCmd);
+    if( !delayStart) {
+        mProcess->start(mCmd);
+    }else {
+        QTimer::singleShot(delayStart, this, SLOT(onStart()));
+    }
 }
 
 

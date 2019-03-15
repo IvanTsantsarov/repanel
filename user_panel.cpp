@@ -221,6 +221,18 @@ QString UserPanel::userErrorString(UserPanel::Error err)
     return mErrorStrings[INT(err)];
 }
 
+QString UserPanel::userInfo()
+{
+    QByteArray all;
+    QList<QByteArray> names = mAccounts.keys();
+    foreach( QByteArray name, names ) {
+        all.append(name);
+        all.append('\n');
+    }
+
+    return QString::fromUtf8(all);
+}
+
 
 ////////////////////////////////////////////////////////////////////////////////////////////////
 /// UserPanel

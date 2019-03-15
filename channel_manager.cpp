@@ -441,6 +441,21 @@ void ChannelManager::update()
     manipulateChannelsRequest(true);
 }
 
+#include "process_stream.h"
+
+int ChannelManager::calculateStartDelay()
+{
+    int delayStart = gStreamConfig.Int("delayStart");
+    int allDelay = 0;
+
+    foreach(Channel* ch, mChannels) {
+        if( ch->activeStream()->isStarting() )
+            allDelay += delayStart;
+    }
+
+    return allDelay;
+}
+
 void ChannelManager::manipulateChannelsRequest(bool isClear, ChannelReq *req)
 {
     QMutexLocker locker(&mMutex);

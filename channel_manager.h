@@ -106,6 +106,8 @@ public:
     bool deleteChannel(int id);
 
     void update();
+
+    int calculateStartDelay();
 };
 
 

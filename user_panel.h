@@ -48,6 +48,7 @@ public:
     static bool userLogin(const QByteArray& name, const QByteArray& passHash, QString *errorMsg = nullptr);
 
     static QString userErrorString(Error err);
+    static QString userInfo();
 
     bool isLoggedIn(){ return mIsLoggedIn; }
     bool mustLogin(){ return !mIsLoggedIn && !mDisableLogin; }

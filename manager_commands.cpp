@@ -310,6 +310,9 @@ void Manager::onCommand(QString str)
             }
     MANAGER_COMMAND_ELSEIF(users)
     {
+        gLog.answer( "Accounts:" );
+        gLog.answer( UserPanel::userInfo() );
+        gLog.answer( "Current users:" );
         gLog.answer( mServerPanel->usersInfo() );
     }
     MANAGER_COMMAND_ELSE

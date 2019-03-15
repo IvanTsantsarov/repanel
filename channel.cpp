@@ -363,7 +363,7 @@ void Channel::onPrimaryStop()
 
     if( mIsEnabled ) {
         setStatus(Status::StartingBk);
-        mStreamBk->start();
+        mStreamBk->start(mManager->calculateStartDelay());
     } else {
         setStatus( Status::NotRunning );
     }
@@ -406,7 +406,7 @@ void Channel::onSequenceRestart()
     }
 
     gLog.info( 1, QString("Channel %1 restaring sequence.").arg(mId) );
-    mStream->start();
+    mStream->start( mManager->calculateStartDelay() );
 }
 
 void Channel::onEnabledLater()

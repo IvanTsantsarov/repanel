@@ -36,7 +36,7 @@ public:
     virtual void terminate(bool noRestart, uint timeoutToKill = 3000);
     bool isAlive();
     void kill(bool noRestart = true);
-    void start();
+    void start(int delayStart = 0);
     virtual QString describe();
     qint64 pid();
     QString uptime();
