@@ -11,6 +11,7 @@
 #include "channel_manager.h"
 #include "os.h"
 #include "channel.h"
+#include "uptime.h"
 
 void Channel::createStreams()
 {
@@ -19,6 +20,8 @@ void Channel::createStreams()
     }
 
     deleteStreams();
+
+    mUpTime = new UpTime(true, false);
 
     mRestartSequenceTimeout = gStreamConfig.Int("delayStart");
 
@@ -42,6 +45,11 @@ void Channel::createStreams()
 void Channel::deleteStreams()
 {
     mHasStreams = false;
+
+    if( mUpTime) {
+        delete mUpTime;
+        mUpTime = nullptr;
+    }
 
     if( mStream ) {
         disconnect( mStream, SIGNAL(onStreamStart()), this, SLOT(onPrimaryStart()) );
@@ -245,10 +253,9 @@ QJsonObject Channel::toJSon(JsonMode mode)
 
         json["cl"] = mClients.count();
         json["cpu"] = qRound(mCpuPerc);
-        json["mem"] = qRound(mMemPerc);
+        json["mem"] = Tools::ebibytesString(mMem);
 
-
-        json["ut"] = stream ? stream->uptime() : "";
+        json["ut"] = stream && stream->isStreaming() ? mUpTime->string() : "";
 
         if( mode != JsonMode::Info ) {
             break;
@@ -320,7 +327,7 @@ void Channel::updateStat(unsigned long long allMem, unsigned long long allCpu)
         OS::processStats(pid, mem, cpu);
         mCpuPerc = 100.0 * (static_cast<double>(cpu) - static_cast<double>(mCpuPrev)) / static_cast<double>(allCpu);
         mMemPerc = 100.0 * static_cast<double>(mem) / static_cast<double>(allMem);
-        mCpuPrev = cpu;
+        mMem = mem;
     } else {
         mMemPerc = 0.0;
         mCpuPerc = 0.0;
@@ -351,6 +358,7 @@ void Channel::onPrimaryStart()
         mStreamBk->terminate(true);
     }
 
+    mUpTime->reset();
     setStatus( Status::Running );
 }
 
@@ -372,12 +380,12 @@ void Channel::onPrimaryStop()
     } else {
         setStatus( Status::NotRunning );
     }
-
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
 void Channel::onSecondaryStart()
 {
+    mUpTime->reset();
     setStatus( Status::RunningBk );
     gLog.info(1, QString("Started Back source %1 for channel %2...").arg(mSourceBack).arg(mId) );
 }

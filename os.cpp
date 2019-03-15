@@ -180,6 +180,9 @@ bool OS::processStats(int pid, unsigned long long& mem, unsigned long long& cpu)
     Q_ASSERT(*ptr);
     sscanf(ptr, "%16llu ", &mem);
 
+    unsigned long long pageSize = sysconf(_SC_PAGESIZE);
+    mem *= pageSize;
+
     return true;
 }
 

@@ -6,6 +6,7 @@
 #include "client.h"
 #include "logger.h"
 #include "macros.h"
+#include "uptime.h"
 
 int Client::mGlobalId = 10;
 
@@ -17,11 +18,18 @@ Client::Client(int _channelId, const QString &_ip, const QString& _agent, QTcpSo
 
     connect( &mTimerStream, SIGNAL(timeout()), this, SLOT(onTimerStream()) );
     mTimerStream.start(100);
+
+    mUpTime = new UpTime(false);
 }
 
 
 Client::~Client()
 {
+    if( mUpTime ) {
+        delete mUpTime;
+        mUpTime = nullptr;
+    }
+
     if( mSocket && mSocket->isOpen() ) {
         mSocket->close();
         mSocket->deleteLater();
@@ -44,7 +52,7 @@ QJsonObject Client::toJSon(bool isRealtime)
     QJsonObject json;
 
     json["id"] = mId;
-    json["ut"] = QString("00:00:00");
+    json["ut"] = mUpTime->string();
 
     if( !isRealtime ) {
         json["ip"] = mIp;

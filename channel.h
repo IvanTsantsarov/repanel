@@ -13,6 +13,7 @@ class ProcessStream;
 class Client;
 class ChannelManager;
 class User;
+class UpTime;
 
 class Channel : public UnitId
 {
@@ -41,9 +42,13 @@ class Channel : public UnitId
 
     unsigned long long mCpuPrev = 0;
     double mMemPerc = 0, mCpuPerc = 0;
+    unsigned long long mMem = 0;
+
 
 
     int mRestartSequenceTimeout = 0;
+
+    UpTime* mUpTime = nullptr;
 
 public:
     enum struct Status {
