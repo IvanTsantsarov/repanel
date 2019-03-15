@@ -25,6 +25,11 @@ class ProcessStream : public Process
     qint64 mNoStreamTimeout = -1;
     uint mTimeToKill = 0;
 
+    QByteArray mOutputBufferInfo;
+    bool mIsOutputBufferInfo = false;
+
+    void analyzeOutputBufferInfo();
+
     void streamStopped();
 
 public:

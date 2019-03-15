@@ -727,3 +727,46 @@ struct ProcessInfo {
     ulong mFltMaxC = 0;
 };
 
+
+
+// Video
+if( !p.goTo("Stream #0:0", true)) {
+    return;
+}
+
+mInputInfo = p.firstLine();
+mInputInfoChanged = true;
+
+// Audio
+if( !p.goTo("Stream #0:1", true)) {
+    return;
+}
+
+mInputInfo.append("\n");
+mInputInfo.append(p.firstLine());
+
+
+// stream just started - read input params
+if( p.exists("Metadata") ) {
+
+    mIsOutputBufferInfo = true;
+    // gather here input info
+
+    // Video
+    if( !p.goTo("Stream #0:0", true)) {
+        return;
+    }
+
+    mInputInfo = p.firstLine();
+    mInputInfoChanged = true;
+
+    // Audio
+    if( !p.goTo("Stream #0:1", true)) {
+        return;
+    }
+
+    mInputInfo.append("\n");
+    mInputInfo.append(p.firstLine());
+
+    return;
+}

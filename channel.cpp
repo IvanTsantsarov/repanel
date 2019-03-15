@@ -332,6 +332,7 @@ void Channel::updateStat(unsigned long long allMem, unsigned long long allCpu)
         mMemPerc = 0.0;
         mCpuPerc = 0.0;
         mCpuPrev = 0;
+        mMem = 0;
     }
 }
 

@@ -206,7 +206,7 @@ QString Tools::ebibytesString(quint64 val)
 
     result = static_cast<qreal>(val) / div;
 
-    return QString("%1%2").arg(result, 0, 'f', 1).arg(suffix);
+    return QString("%1 %2").arg(result, 0, 'f', 1).arg(suffix);
 }
 
 QString Tools::ebibitsString(quint64 val)

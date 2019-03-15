@@ -47,31 +47,24 @@ void ProcessStream::onErrout(const QString &data)
 
     // stream just started - read input params
     if( p.exists("Metadata") ) {
+        mIsOutputBufferInfo = true;
         // gather here input info
+    }
 
-        // Video
-        if( !p.goTo("Stream #0:0:", true)) {
-            return;
-        }
-
-        mInputInfo = p.firstLine();
-        mInputInfoChanged = true;
-
-        // Audio
-        if( !p.goTo("Stream #0:1:", true)) {
-            return;
-        }
-
-        mInputInfo.append("\n");
-        mInputInfo.append(p.firstLine());
-
-        return;
+    if( mIsOutputBufferInfo ) {
+        mOutputBufferInfo.append(data);
     }
 
     // read on-thy-fly params
     if( !p.goTo("frame=", true)) {
         return;
     }
+
+    if( mIsOutputBufferInfo ) {
+        analyzeOutputBufferInfo();
+        mIsOutputBufferInfo = false;
+    }
+
 
     if( !p.goTo("bitrate=", true)) {
         return;
@@ -81,6 +74,10 @@ void ProcessStream::onErrout(const QString &data)
     mOutputBitrateSuffix = p.firstChunk();
 }
 
+void ProcessStream::analyzeOutputBufferInfo()
+{
+
+}
 
 void ProcessStream::onStdoutBin(const QByteArray &data)
 {
