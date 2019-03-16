@@ -12,6 +12,15 @@ Parser::Parser(const QString &str) :
     }
 }
 
+bool Parser::increment()
+{
+    PARSER_CHECK_INDEX(false);
+    mIndex ++;
+    PARSER_CHECK_INDEX(false);
+    return true;
+}
+
+
 bool Parser::skipEmpty()
 {
     PARSER_CHECK_INDEX(false);
@@ -22,6 +31,14 @@ bool Parser::skipEmpty()
     return true;
 }
 
+bool Parser::goTo(const QRegExp &regEx)
+{
+    PARSER_CHECK_INDEX(false);
+    mIndex = mStr.indexOf(regEx, mIndex);
+    PARSER_CHECK_INDEX(false);
+
+    return true;
+}
 
 bool Parser::goTo(const QString &str, bool isAfter)
 {

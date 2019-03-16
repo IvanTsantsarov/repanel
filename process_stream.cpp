@@ -6,6 +6,8 @@
 #include "settings.h"
 #include "process_stream.h"
 
+QRegExp ProcessStream::mInputInfoRegExp("Stream #[0-9]:[0-9]");
+
 ProcessStream::ProcessStream(const QString &terminalCmd, Channel *channel) :
     Process(terminalCmd, 0, -1 ),
     mChanel(channel)
@@ -47,12 +49,13 @@ void ProcessStream::onErrout(const QString &data)
 
     // stream just started - read input params
     if( p.exists("Metadata") ) {
-        mIsOutputBufferInfo = true;
+        mIsInputBufferInfo = true;
+        mInputBufferInfo.clear();
         // gather here input info
     }
 
-    if( mIsOutputBufferInfo ) {
-        mOutputBufferInfo.append(data);
+    if( mIsInputBufferInfo ) {
+        mInputBufferInfo.append(data);
     }
 
     // read on-thy-fly params
@@ -60,9 +63,9 @@ void ProcessStream::onErrout(const QString &data)
         return;
     }
 
-    if( mIsOutputBufferInfo ) {
+    if( mIsInputBufferInfo ) {
         analyzeOutputBufferInfo();
-        mIsOutputBufferInfo = false;
+        mIsInputBufferInfo = false;
     }
 
 
@@ -76,7 +79,24 @@ void ProcessStream::onErrout(const QString &data)
 
 void ProcessStream::analyzeOutputBufferInfo()
 {
+    mInputInfo.clear();
 
+    Parser p(mInputBufferInfo);
+
+    bool isFirstLine = true;
+    while( p.goTo(mInputInfoRegExp)) {
+        if( !isFirstLine ) {
+            mInputInfo.append("<br/>");
+        } else {
+            isFirstLine = false;
+        }
+
+        mInputInfo.append( p.firstLine() );
+
+        if( !p.increment() ) {
+            break;
+        }
+    }
 }
 
 void ProcessStream::onStdoutBin(const QByteArray &data)

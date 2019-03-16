@@ -1,6 +1,7 @@
 #ifndef PROCESS_STREAM_H
 #define PROCESS_STREAM_H
 
+#include <QRegExp>
 #include <QTimer>
 #include <QElapsedTimer>
 
@@ -25,8 +26,9 @@ class ProcessStream : public Process
     qint64 mNoStreamTimeout = -1;
     uint mTimeToKill = 0;
 
-    QByteArray mOutputBufferInfo;
-    bool mIsOutputBufferInfo = false;
+    QString mInputBufferInfo;
+    bool mIsInputBufferInfo = false;
+    static QRegExp mInputInfoRegExp;
 
     void analyzeOutputBufferInfo();
 

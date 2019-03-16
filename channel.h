@@ -44,8 +44,6 @@ class Channel : public UnitId
     double mMemPerc = 0, mCpuPerc = 0;
     unsigned long long mMem = 0;
 
-
-
     int mRestartSequenceTimeout = 0;
 
     UpTime* mUpTime = nullptr;
