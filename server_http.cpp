@@ -251,6 +251,49 @@ QString ServerHttp::usersInfo()
     return info;
 }
 
+bool ServerHttp::blPut(const QHostAddress &addr)
+{
+    QByteArray ip = QHostAddress( addr.toIPv4Address() ).toString().toUtf8();
+    if( mBlacklist.contains(ip)) {
+        return false;
+    }
+    return true;
+}
+
+bool ServerHttp::blIs(const QHostAddress &addr)
+{
+    QByteArray ip = QHostAddress( addr.toIPv4Address() ).toString().toUtf8();
+    return mBlacklist.contains(ip);
+}
+
+bool ServerHttp::blIs(const QByteArray &addr)
+{
+    return mBlacklist.contains(addr);
+}
+
+
+bool ServerHttp::blRm(const QByteArray &ip)
+{
+    if( !mBlacklist.contains(ip)) {
+        return false;
+    }
+
+    mBlacklist.remove(ip);
+    return true;
+}
+
+
+bool ServerHttp::blSave(const QString &filePath)
+{
+    return Tools::saveBaMap(mBlacklist, filePath);
+}
+
+bool ServerHttp::blLoad(const QString &filePath)
+{
+    mBlacklist.clear();
+    return Tools::loadBaMap(mBlacklist, filePath);
+}
+
 UserHttp* ServerHttp::obtainUser(const QByteArray &uuid,
                                  const QHostAddress &addr,
                                  const QByteArray &agent, int& userType)

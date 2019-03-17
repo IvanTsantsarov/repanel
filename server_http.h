@@ -232,6 +232,7 @@ class ServerHttp : public QObject
 
     QList<ConnectionHttp* > mConnections;
     QMap<QByteArray, UserHttp*> mUsers;
+    QMap<QByteArray, QByteArray> mBlacklist; // ip Black list, description of ban
 
     // returns userType: 0-new, 1-existing, 2-similar
     UserHttp* obtainUser(const QByteArray& uuid, const QHostAddress& addr, const QByteArray& agent, int &userType);
@@ -252,6 +253,14 @@ public:
     UserHttp* getUser(const QByteArray &uuid);
 
     QString usersInfo();
+
+    bool blPut(const QHostAddress& addr); // put in Blacklist
+    bool blRm(const QByteArray &ip); // remove from Blacklist
+    bool blIs(const QHostAddress& addr); // is in Blacklist
+    bool blIs(const QByteArray& addr); // is in Blacklist
+    QList<QByteArray> blacklist(){ return mBlacklist.keys(); }
+    bool blSave(const QString& filePath);
+    bool blLoad(const QString& filePath);
 
 private slots:
     void onNewConnection();

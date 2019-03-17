@@ -13,7 +13,6 @@ class ChannelManager;
 class UserPanel : public UserHttp
 {
 
-    static QByteArray userAccountRow(const QByteArray& name, const QByteArray &passHash );
 public:
     enum struct Error
     {
@@ -33,10 +32,11 @@ private:
     bool mIsLoggedIn = false;
     QByteArray mLoginName;
     UpTime mLoginTime;
+
     static bool mDisableLogin;
+    static QString mAccountsFilePath;
     static QMap<QByteArray, QByteArray> mAccounts;
     static QString mErrorStrings[static_cast<int>(Error::ErrorLast)];
-
     static Error userCheckLoginEntry(const QByteArray& str, int &index);
 
 public:
