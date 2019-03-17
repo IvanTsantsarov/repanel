@@ -74,11 +74,17 @@ public:
         }
 
         QList<QByteArray> keys = map.keys();
+        bool isFirstLine = true;
         foreach(QByteArray key, keys) {
+            if( isFirstLine ) {
+                isFirstLine = false;
+            } else {
+                f.write("\n");
+            }
+
             f.write(key);
             f.write(",");
             f.write( map.value(key) );
-            f.write("\n");
         }
 
         return true;

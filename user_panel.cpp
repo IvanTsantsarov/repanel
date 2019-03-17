@@ -61,7 +61,6 @@ int UserPanel::userInit()
     mAccounts.clear();
 
     mAccountsFilePath = gPanelConfig.Bool("centralLogin") ? USER_PANEL_PATH : USER_PANEL_FILE;
-
     return Tools::loadBaMap(mAccounts, mAccountsFilePath);
 }
 
