@@ -31,6 +31,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
 bool UserPanel::mDisableLogin = false;
+QString UserPanel::mAccountsFilePath;
 QMap<QByteArray, QByteArray> UserPanel::mAccounts;
 QString UserPanel::mErrorStrings[static_cast<int>(UserPanel::Error::ErrorLast)];
 
@@ -59,44 +60,8 @@ int UserPanel::userInit()
 
     mAccounts.clear();
 
-    QByteArray data;
-
-    if( Tools::fileExists(USER_PANEL_PATH)) {
-        bool isOk;
-        data = Tools::fileReadAll(USER_PANEL_PATH, &isOk);
-        if( !isOk || data.isEmpty() ) {
-            return 0;
-        }
-    } else {
-        return 0;
-    }
-
-    ListBA lines = data.split('\n');
-    int lineNum = 0;
-
-    foreach(QByteArray line, lines) {
-        lineNum ++;
-
-        if( line.isEmpty()) {
-            continue;
-        }
-
-        ListBA couple = line.split(',');
-        if( couple.count() < 2 ) {
-            gLog.warning(0, STR2("Invalid entry line %1 in %2", lineNum, USER_PANEL_PATH));
-            continue;
-        }
-
-        if( mAccounts.contains(couple[0]) ) {
-            gLog.error(0, STR2("Entry exists line %1 in %2", lineNum, USER_PANEL_PATH));
-            continue;
-        }
-
-        // insert user and password
-        mAccounts[couple[0]] = couple[1];
-    }
-
-    return mAccounts.count();
+    mAccountsFilePath = gPanelConfig.Bool("centralLogin") ? USER_PANEL_PATH : USER_PANEL_FILE;
+    return Tools::loadBaMap(mAccounts, mAccountsFilePath);
 }
 
 
@@ -136,37 +101,14 @@ bool UserPanel::userAdd(const QByteArray &name, const QByteArray &passHash)
         return false;
     }
 
-// do not check pasword because its hashed hexadecimal
-//    index = 0;
-//    err = userCheckLoginEntry(passHash, index);
-//    if( !userOk(err) ) {
-//        gLog.error( 0, STR2("userAdd: Password: %1 @%2", userErrorString(err), index) );
-//        return false;
-//    }
-
     if( mAccounts.contains(name)) {
         gLog.error( 0, STR1("userAdd: %1", userErrorString(Error::Exists)) );
         return false;
     }
 
-
-    if( !Tools::fileAppend(USER_PANEL_PATH, userAccountRow(name, passHash)) ) {
-        return false;
-    }
-
     mAccounts[name] = passHash;
 
-    return true;
-}
-
-QByteArray UserPanel::userAccountRow(const QByteArray &name, const QByteArray &passHash)
-{
-    QByteArray row;
-    row.append(name);
-    row.append(',');
-    row.append(passHash);
-    row.append('\n');
-    return row;
+    return Tools::saveBaMap(mAccounts, mAccountsFilePath);
 }
 
 
@@ -179,13 +121,7 @@ bool UserPanel::userDel(const QByteArray &name)
 
     mAccounts.remove(name);
 
-    QByteArray fileContent;
-    ListBA keys = mAccounts.keys();
-    foreach(QByteArray key, keys) {
-        fileContent.append( userAccountRow(key, mAccounts.value(key)) );
-    }
-
-    return Tools::fileWrite(fileContent, USER_PANEL_PATH);
+    return Tools::saveBaMap(mAccounts, mAccountsFilePath);
 }
 
 bool UserPanel::userExists(const QByteArray &name)

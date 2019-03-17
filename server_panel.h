@@ -34,8 +34,6 @@ class ServerPanel : public ServerHttp
     Manager* mManager = nullptr;
     SitePanel* mSite = nullptr;
 
-    // QMap<QString> mBlacklist;
-
 public:
     ServerPanel(QObject *parent = nullptr);
     ~ServerPanel();

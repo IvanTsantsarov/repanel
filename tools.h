@@ -4,6 +4,8 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonDocument>
+#include <QFile>
+#include <QMap>
 
 #include <QObject>
 
@@ -63,6 +65,49 @@ public:
     static QByteArray hash(const QByteArray& data);
 
     static void sleep(ulong msec);
+
+    static bool saveBaMap(const QMap<QByteArray, QByteArray>& map, const QString& filePath)
+    {
+        QFile f(filePath);
+        if( !f.open(QIODevice::WriteOnly)) {
+            return false;
+        }
+
+        QList<QByteArray> keys = map.keys();
+        bool isFirstLine = true;
+        foreach(QByteArray key, keys) {
+            if( isFirstLine ) {
+                isFirstLine = false;
+            } else {
+                f.write("\n");
+            }
+
+            f.write(key);
+            f.write(",");
+            f.write( map.value(key) );
+        }
+
+        return true;
+    }
+
+
+    static bool loadBaMap(QMap<QByteArray, QByteArray>& map, const QString& filePath)
+    {
+        bool isOk = false;
+        QByteArray fileContent = Tools::fileReadAll(filePath, &isOk);
+        if( !isOk) {
+            return false;
+        }
+
+        QList<QByteArray> rows = fileContent.split('\n');
+        foreach( QByteArray row, rows) {
+            QList<QByteArray> couple = row.split(',');
+            map.insert( couple[0], couple.count() > 1 ? couple[1] : QByteArray() );
+        }
+
+        return true;
+    }
+
 
 signals:
 

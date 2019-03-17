@@ -770,3 +770,80 @@ if( p.exists("Metadata") ) {
 
     return;
 }
+
+
+
+Input #0, hls,applehttp, from 'https://trtcanlitv-lh.akamaihd.net/i/TRTAVAZ_1@182244/index_550_av-p.m3u8?sd=10&rebase=on':
+  Duration: N/A, start: 48870.738156, bitrate: N/A
+  Program 0
+    Metadata:
+      variant_bitrate : 0
+    Stream #0:0: Video: h264 (Main) ([27][0][0][0] / 0x001B), yuv420p(tv), 640x360 [SAR 1:1 DAR 16:9], 25 fps, 25 tbr, 90k tbn, 50 tbc
+    Metadata:
+      variant_bitrate : 0
+    Stream #0:1: Audio: aac (LC) ([15][0][0][0] / 0x000F), 44100 Hz, stereo, fltp
+    Metadata:
+      variant_bitrate : 0
+    Stream #0:2: Data: timed_id3 (ID3  / 0x20334449)
+    Metadata:
+      variant_bitrate : 0
+
+
+// do not check pasword because its hashed hexadecimal
+//    index = 0;
+//    err = userCheckLoginEntry(passHash, index);
+//    if( !userOk(err) ) {
+//        gLog.error( 0, STR2("userAdd: Password: %1 @%2", userErrorString(err), index) );
+//        return false;
+//    }
+
+
+QByteArray data;
+
+if( Tools::fileExists(USER_PANEL_PATH)) {
+    bool isOk;
+    data = Tools::fileReadAll(USER_PANEL_PATH, &isOk);
+    if( !isOk || data.isEmpty() ) {
+        return 0;
+    }
+} else {
+    return 0;
+}
+
+ListBA lines = data.split('\n');
+int lineNum = 0;
+
+foreach(QByteArray line, lines) {
+    lineNum ++;
+
+    if( line.isEmpty()) {
+        continue;
+    }
+
+    ListBA couple = line.split(',');
+    if( couple.count() < 2 ) {
+        gLog.warning(0, STR2("Invalid entry line %1 in %2", lineNum, USER_PANEL_PATH));
+        continue;
+    }
+
+    if( mAccounts.contains(couple[0]) ) {
+        gLog.error(0, STR2("Entry exists line %1 in %2", lineNum, USER_PANEL_PATH));
+        continue;
+    }
+
+    // insert user and password
+    mAccounts[couple[0]] = couple[1];
+}
+
+return mAccounts.count();
+
+
+QByteArray UserPanel::userAccountRow(const QByteArray &name, const QByteArray &passHash)
+{
+    QByteArray row;
+    row.append(name);
+    row.append(',');
+    row.append(passHash);
+    row.append('\n');
+    return row;
+}

@@ -3,6 +3,7 @@
 
 #include <QTextStream>
 #include <QString>
+#include <QRegExp>
 
 class Parser
 {
@@ -18,6 +19,9 @@ public:
     int index(){ return mIndex; }
     bool isError(){ return mIndex < 0; }
 
+    bool increment();
+
+    bool goTo(const QRegExp& regEx);
     bool goTo(const QString& str, bool isAfter = false);
     bool goAfter(const QChar ch, int howManyTimes = 1); // -1: goto last
 
