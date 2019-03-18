@@ -199,7 +199,8 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
 {
     QString path = request.getPath();
 
-    bool isCmd = !request.getParameter("cmd").isEmpty();
+    const QByteArray cmd = request.getParameter("cmd");
+    bool isCmd = !cmd.isEmpty();
     bool isPath = path.length() > 1;
 
     if( !mustLogin() ) {
@@ -214,6 +215,10 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
         }
 
         if( isCmd ) {
+            if( cmd == "logout" ) {
+                mIsLoggedIn = false;
+                return false;
+            }
             respAll(request, response);
         }
 
@@ -224,10 +229,7 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
 
      if( !isCmd ) {
         if( path == "/") {
-            path = "/login/index.html";
-        }else if( path.left(7) != "/login/" ) {
-            response.setStatus(404, "Not from login dir");
-            return false;
+            path = "/login.html";
         }
 
         if( !respFile(path, request, response)){
@@ -241,9 +243,7 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
         QString errMsg;
         if( !UserPanel::userLogin(name, passHash, &errMsg) )
         {
-            // wait for some time for flood protecton
-            Tools::sleep(3000);
-            respFile("login/fail.html", request, response);
+            respFile("error.html", request, response);
             response.setStatus(401, errMsg);
             mIsLoggedIn = false;
             mLoginTime.paused();
@@ -254,7 +254,10 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
             mLoginName = name;
             mLoginTime.reset();
             respFile("index.html", request, response);
+            response.setStatus(200, "OK");
         }
+
+
     }
 
     return true;
@@ -278,7 +281,7 @@ bool UserPanel::respFile(const QString &path, RequestHttp &request, ResponseHttp
         return true;
     }
 
-    return mServer->site()->responseFile(path, response);;
+    return mServer->site()->responseFile(path, response);
 }
 
 bool UserPanel::respAll(RequestHttp &request, ResponseHttp &response)

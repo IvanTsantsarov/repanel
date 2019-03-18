@@ -206,6 +206,8 @@ class ConnectionHttp : public QObject
     QTcpSocket* socket(){ return mSocket; }
 
     bool sendToSocket(const QByteArray& data);
+public:
+    void close();
 
 protected:
     ConnectionHttp(ServerHttp* server, QTcpSocket* socket );
@@ -251,6 +253,7 @@ public:
     // inheritted user with own properties
     virtual UserHttp* createNewUser(const SessionHttp& _session) = 0;
     UserHttp* getUser(const QByteArray &uuid);
+    bool removeUser(const QByteArray& uuid);
 
     QString usersInfo();
 

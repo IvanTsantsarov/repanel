@@ -139,6 +139,10 @@ void ConnectionHttp::onSocketData()
         if( isDisconnect) {
             gLog.info(2, "ConnectionHttp closed by onRequest" );
             mSocket->close();
+
+            if( mUser ) {
+                mServer->removeUser(mUser->session().uuid());
+            }
         }
 
     } else {
@@ -170,6 +174,13 @@ bool ConnectionHttp::sendToSocket(const QByteArray& data)
     return true;
 }
 
+void ConnectionHttp::close()
+{
+    if( mSocket ) {
+        mSocket->close();
+    }
+}
+
 ConnectionHttp::~ConnectionHttp()
 {
 }
@@ -184,6 +195,7 @@ void ConnectionHttp::onSocketDisconnected()
 
     if( mUser ) {
         mUser->addRemoveConnection(this, false);
+        mUser = nullptr;
     }
 }
 
@@ -238,6 +250,18 @@ bool ServerHttp::listen(Settings *settings)
 UserHttp *ServerHttp::getUser(const QByteArray& uuid)
 {
     return mUsers.value(uuid, nullptr);
+}
+
+bool ServerHttp::removeUser(const QByteArray& uuid)
+{
+    UserHttp* u = getUser(uuid);
+    if( !u) {
+        return false;
+    }
+
+    mUsers.remove(uuid);
+    delete u; /// HERE CAN CRASH /// TODO
+    return true;
 }
 
 QString ServerHttp::usersInfo()
@@ -687,6 +711,9 @@ void UserHttp::addRemoveConnection(ConnectionHttp *con, bool isAdd)
 UserHttp::UserHttp(const SessionHttp &_session) :
     mSession(_session)
 {
+    foreach( ConnectionHttp* con, mConnections) {
+        con->close();
+    }
 }
 
 UserHttp::~UserHttp()
