@@ -182,6 +182,7 @@ void Process::onStart()
 
 void Process::onStarted()
 {
+    mIsAboutToStart = false;
     gLog.info( 2, QString("Started %1!").arg(describe()) );
     mUpTime->setPause(false);
 }

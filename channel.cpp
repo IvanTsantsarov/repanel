@@ -168,7 +168,7 @@ ProcessStream *Channel::activeStream()
 
 bool Channel::isAboutToStart()
 {
-    return mStream->isAboutToStart() || mStreamBk->isAboutToStart() || Status::AboutToStart == mStatus || Status::AboutToStartBk == mStatus;
+    return mStream->isAboutToStart() || mStreamBk->isAboutToStart();
 }
 
 bool Channel::isStarting()
@@ -304,7 +304,7 @@ void Channel::setEnabled(bool is)
     gLog.info( 1, QString("Channel %1 %2").arg(mId).arg(is ? "ENABLED" : "DISABLED") );
 
     if( is ) {
-        mStream->start(mManager->calculateStartDelay(this));
+        startDelayed(true);
         mStatus = Status::AboutToStart;
     } else {
         stop();
@@ -345,6 +345,16 @@ void Channel::setStatus(Channel::Status s)
     mStatus = s;
 }
 
+void Channel::startDelayed(bool isMainStream)
+{
+    ProcessStream* stream = isMainStream ? mStream : mStreamBk;
+    mStatus = isMainStream ? Status::AboutToStart : Status::AboutToStartBk;
+    int delay = mManager->calculateStartDelay(this);
+    stream->start(delay);
+    gLog.debug(0, STR2("%1 start delayed %2", isMainStream ? "Main stream" : "Back stream", delay) );
+
+}
+
 //////////////////////////////////////////////////////////////////////////////////////////////////
 /// Switching between primary and backup source
 ///
@@ -376,8 +386,7 @@ void Channel::onPrimaryStop()
 
     if( mIsEnabled ) {
         setStatus(Status::StartingBk);
-        mStatus = Status::AboutToStartBk;
-        mStreamBk->start(mManager->calculateStartDelay(this));
+        startDelayed(false);
     } else {
         setStatus( Status::NotRunning );
     }
@@ -420,8 +429,7 @@ void Channel::onSequenceRestart()
     }
 
     gLog.info( 1, QString("Channel %1 restaring sequence.").arg(mId) );
-    mStatus = Status::AboutToStart;
-    mStream->start( mManager->calculateStartDelay(this) );
+    startDelayed(true);
 }
 
 int Channel::cpuPerc()

@@ -430,7 +430,6 @@ bool UserPanel::respGroup(const QString &cmd, RequestHttp &request, ResponseHttp
         all["confirm"] = 1;
         all["string"] = QString("Group %1 (%2) saved!").arg(gr->name()).arg(id);
 
-        return true;
     } else if( cmd == "grDel" ) {
         cm()->deleteGroup(id);
         return true;
@@ -465,7 +464,7 @@ bool UserPanel::respGroup(const QString &cmd, RequestHttp &request, ResponseHttp
     response.writeJson(all);
     response.setStatus(200, "OK");
 
-    return false;
+    return true;
 }
 
 bool UserPanel::respChannelsBtn(const QString &cmd, int id)
