@@ -421,6 +421,20 @@ void ChannelManager::disableChannelInternal(Channel* ch)
 
 }
 
+bool ChannelManager::saveGroups()
+{
+    gGroupsConfig.clear();
+
+    gGroupsConfig.set("count", mGroups.count());
+
+    int index = 0;
+    foreach( Group* gr, mGroups) {
+        gGroupsConfig.setSection(STR(index++));
+        gGroupsConfig.set("id", gr->id());
+        gGroupsConfig.set("name", gr->name());
+    }
+}
+
 void ChannelManager::update()
 {
     foreach( Client* cl, mClients) {
@@ -437,17 +451,61 @@ void ChannelManager::update()
 
 #include "process_stream.h"
 
-int ChannelManager::calculateStartDelay()
+int ChannelManager::calculateStartDelay(const Channel* fromChannel)
 {
     int delayStart = gStreamConfig.Int("delayStart");
     int allDelay = 0;
 
     foreach(Channel* ch, mChannels) {
-        if( ch->isAboutToStart() )
+
+        if( fromChannel == ch ) {
+            continue;
+        }
+
+        if( ch->isAboutToStart() || ch->isStarting() )
             allDelay += delayStart;
     }
 
     return allDelay;
+}
+
+Group* ChannelManager::newGroup(const QString &name)
+{
+    int id = 0;
+    foreach( Group* gr, mGroups) {
+        if( gr->id() >= id ) {
+            id = gr->id() + 1;
+        }
+    }
+
+    Group* gr = new Group(id, name);
+    mGroups[id] = gr;
+    saveGroups();
+    return gr;
+}
+
+bool ChannelManager::deleteGroup(int id)
+{
+    Group* gr = group(id);
+    if( !gr) {
+        return false;
+    }
+
+    mGroups.remove(id);
+    saveGroups();
+    return true;
+}
+
+bool ChannelManager::setGroup(int id, const QString &name)
+{
+    Group* gr = group(id);
+    if( !gr) {
+        return false;
+    }
+
+    gr->setName(name);
+    saveGroups();
+    return true;
 }
 
 void ChannelManager::manipulateChannelsRequest(bool isClear, ChannelReq *req)

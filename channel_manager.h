@@ -60,6 +60,8 @@ class ChannelManager : public QObject
 
     void disableChannelInternal(Channel* ch);
 
+    bool saveGroups();
+
 public:
     ~ChannelManager();
     void init();
@@ -70,6 +72,8 @@ public:
 
     int newChannel(QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled);
     void setChannel(int id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group );
+    bool deleteChannel(int id);
+
     void enableChannel(int id, bool is);
     void enableChannels(int groupId, bool is);
 
@@ -103,11 +107,15 @@ public:
     bool importM3u(const QString& path, bool isOverwrite = false); // inputs
     QString exportM3u(int groupId, bool isOutput = true); // outputs
 
-    bool deleteChannel(int id);
+
 
     void update();
 
-    int calculateStartDelay();
+    int calculateStartDelay(const Channel *fromChannel);
+
+    Group *newGroup(const QString& name);
+    bool deleteGroup(int id);
+    bool setGroup(int id, const QString& name);
 };
 
 

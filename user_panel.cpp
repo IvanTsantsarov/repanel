@@ -296,6 +296,8 @@ bool UserPanel::respAll(RequestHttp &request, ResponseHttp &response)
         return true;
     } else if( respClients(cmd, response, i0)) {
         return true;
+    } else if( respGroup(cmd, request, response, i0)) {
+        return true;
     }
 
     return false;
@@ -405,6 +407,65 @@ bool UserPanel::respChannels(const QString& cmd, RequestHttp& request, ResponseH
     response.setStatus(200, "OK");
 
     return true;
+}
+
+bool UserPanel::respGroup(const QString &cmd, RequestHttp &request, ResponseHttp &response, int id)
+{
+    QJsonObject all;
+
+    if( cmd == "grS" ) {
+
+        Group* gr;
+        if( id < 0 ) {
+            gr = cm()->newGroup( QUrl::fromPercentEncoding(request.getParameter("name")) );
+        } else {
+            gr = cm()->group(id);
+            if( !gr ) {
+                return true;
+            }
+
+            gr->setName( request.getParameter("name") );
+        }
+
+        all["confirm"] = 1;
+        all["string"] = QString("Group %1 (%2) saved!").arg(gr->name()).arg(id);
+
+        return true;
+    } else if( cmd == "grDel" ) {
+        cm()->deleteGroup(id);
+        return true;
+    } else if( cmd == "grG" ) {
+        Group* gr = cm()->group(id);
+        if( !gr ) {
+            return true;
+        }
+
+        QJsonObject json;
+        json["name"] = gr->name();
+        json["id"] = gr->id();
+        all["group"] = json;
+    } else if( cmd == "grP" ) {
+        QJsonArray jarr;
+
+        // multiple channels
+        QList<Group*> list = cm()->groups();
+
+        foreach( Group* gr, list) {
+            jarr.append(gr->toJSon(UnitId::JsonMode::Page));
+        }
+
+        all["groups"] = jarr;
+
+    } else {
+        return false;
+    }
+
+    all["header"] = mServer->manager()->headerJSon();
+
+    response.writeJson(all);
+    response.setStatus(200, "OK");
+
+    return false;
 }
 
 bool UserPanel::respChannelsBtn(const QString &cmd, int id)

@@ -168,7 +168,7 @@ ProcessStream *Channel::activeStream()
 
 bool Channel::isAboutToStart()
 {
-    return mStream->isAboutToStart() || mStreamBk->isAboutToStart();
+    return mStream->isAboutToStart() || mStreamBk->isAboutToStart() || Status::AboutToStart == mStatus || Status::AboutToStartBk == mStatus;
 }
 
 bool Channel::isStarting()
@@ -304,7 +304,7 @@ void Channel::setEnabled(bool is)
     gLog.info( 1, QString("Channel %1 %2").arg(mId).arg(is ? "ENABLED" : "DISABLED") );
 
     if( is ) {
-        mStream->start(mManager->calculateStartDelay());
+        mStream->start(mManager->calculateStartDelay(this));
         mStatus = Status::AboutToStart;
     } else {
         stop();
@@ -376,8 +376,8 @@ void Channel::onPrimaryStop()
 
     if( mIsEnabled ) {
         setStatus(Status::StartingBk);
-        mStreamBk->start(mManager->calculateStartDelay());
         mStatus = Status::AboutToStartBk;
+        mStreamBk->start(mManager->calculateStartDelay(this));
     } else {
         setStatus( Status::NotRunning );
     }
@@ -420,8 +420,8 @@ void Channel::onSequenceRestart()
     }
 
     gLog.info( 1, QString("Channel %1 restaring sequence.").arg(mId) );
-    mStream->start( mManager->calculateStartDelay() );
     mStatus = Status::AboutToStart;
+    mStream->start( mManager->calculateStartDelay(this) );
 }
 
 int Channel::cpuPerc()

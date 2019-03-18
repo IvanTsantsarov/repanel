@@ -58,16 +58,15 @@ void ProcessStream::onErrout(const QString &data)
         mInputBufferInfo.append(data);
     }
 
+    if( p.exists("Output #") ) {
+        mIsInputBufferInfo = false;
+        analyzeOutputBufferInfo();
+    }
+
     // read on-thy-fly params
     if( !p.goTo("frame=", true)) {
         return;
     }
-
-    if( mIsInputBufferInfo ) {
-        analyzeOutputBufferInfo();
-        mIsInputBufferInfo = false;
-    }
-
 
     if( !p.goTo("bitrate=", true)) {
         return;

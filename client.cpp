@@ -57,6 +57,7 @@ QJsonObject Client::toJSon(bool isRealtime)
     if( !isRealtime ) {
         json["ip"] = mIp;
         json["cid"] = mChannelId;
+        json["cn"] = QString("<ch. name>");
         json["ua"] = mAgent;
     }
 

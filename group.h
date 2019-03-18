@@ -15,6 +15,7 @@ public:
     bool isInside(int channelId);
     void save(int _section);
     QList<int> channels(){ return mChannels; }
+    void setName(const QString& newName){ mName = newName; }
 
     inline int channelsCount() { return mChannels.count(); }
 };
