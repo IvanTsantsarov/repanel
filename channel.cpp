@@ -305,7 +305,6 @@ void Channel::setEnabled(bool is)
 
     if( is ) {
         startDelayed(true);
-        mStatus = Status::AboutToStart;
     } else {
         stop();
     }
@@ -358,8 +357,6 @@ void Channel::startDelayed(bool isMainStream)
 //////////////////////////////////////////////////////////////////////////////////////////////////
 /// Switching between primary and backup source
 ///
-
-
 void Channel::onPrimaryStart()
 {
     gLog.info(1, QString("Started source %1 for channel %2...").arg(mSource).arg(mId) );
@@ -385,7 +382,6 @@ void Channel::onPrimaryStop()
     gLog.warning(1, QString("Source %1 for channel %2 stopped.").arg(mSource).arg(mId) );
 
     if( mIsEnabled ) {
-        setStatus(Status::StartingBk);
         startDelayed(false);
     } else {
         setStatus( Status::NotRunning );
