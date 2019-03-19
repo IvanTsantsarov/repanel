@@ -123,9 +123,7 @@ void ConnectionHttp::onSocketData()
         // copy conection request
         if( mRequest.isSameHeader("Connection", "close")) {
             response.setHeader("Connection", "close");
-        }else {
-            response.setHeader("Connection:", "keep-alive");
-        }
+        };
 
         // if onRequest returns false
         // close the connection after response
@@ -652,8 +650,8 @@ QByteArray ResponseHttp::head()
     QString result = STR3("%1 %2 %3\n", QString::fromUtf8(mHttpVersionString) + "1.1", mStatus.code, mStatus.txt );
 
     // Fill some headers necessary
-    if( !mHeaders.contains("Content-Length") ) {
-        setHeader("Content-length", mContent.size() );
+    if( !hasHeader("Content-Length") ) {
+        setHeader("Content-Length", mContent.size() );
     }
 
     // setHeader("Server", "Repanel" );

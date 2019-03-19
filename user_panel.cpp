@@ -228,7 +228,7 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
     ////////// Login
 
      if( !isCmd ) {
-        if( path == "/") {
+        if( path == "/" || path == "/:") {
             path = "/login.html";
         }
 
@@ -237,30 +237,38 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
         }
     } else
     {
-        QByteArray name = request.getParameter("user");
-        QByteArray passHash = request.getParameter("pass");
+         if( cmd != "login") {
+             //respFile("/login.html", request, response);
+             response.setStatus(301, "Moved Permanently");
+             response.setHeader("Location:", "");
+             response.setHeader("Clear-Site-Data:", "*" );
+             return false;
+         }
 
-        QString errMsg;
-        if( !UserPanel::userLogin(name, passHash, &errMsg) )
-        {
-            respFile("error.html", request, response);
-            response.setStatus(401, errMsg);
-            mIsLoggedIn = false;
-            mLoginTime.paused();
-            return false;
-        } else {
-            // Logged in successful
-            mIsLoggedIn = true;
-            mLoginName = name;
-            mLoginTime.reset();
-            respFile("index.html", request, response);
-            response.setStatus(200, "OK");
-        }
+         QByteArray name = request.getParameter("user");
+         QByteArray passHash = request.getParameter("pass");
+
+         QString errMsg;
+         if( !UserPanel::userLogin(name, passHash, &errMsg) )
+         {
+             respFile("error.html", request, response);
+             response.setStatus(401, errMsg);
+             mIsLoggedIn = false;
+             mLoginTime.paused();
+             return false;
+         } else {
+             // Logged in successful
+             mIsLoggedIn = true;
+             mLoginName = name;
+             mLoginTime.reset();
+             respFile("index.html", request, response);
+             response.setStatus(200, "OK");
+         }
 
 
-    }
+     }
 
-    return true;
+     return true;
 }
 
 
@@ -427,7 +435,7 @@ bool UserPanel::respGroup(const QString &cmd, RequestHttp &request, ResponseHttp
                 return true;
             }
 
-            gr->setName( request.getParameter("name") );
+            cm()->setGroup( gr->id(), QUrl::fromPercentEncoding(request.getParameter("name")) );
         }
 
         all["confirm"] = 1;
