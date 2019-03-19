@@ -65,6 +65,8 @@ public:
     double firstDouble(){ return firstValue<double>(); }
 
     bool exists(const QString& str);
+    bool exists(const QRegExp& regExp);
+
     QString tillChar(const QChar ch);
 
     QString remains(){ return mStr.right(mLength - mIndex); }

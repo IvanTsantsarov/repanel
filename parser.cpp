@@ -122,8 +122,11 @@ QString Parser::String(const QString &strStart, const QString &strEnd)
 {
     PARSER_CHECK_INDEX(QString());
 
-    if( !goTo(strStart, true))
-        return QString();
+    if( !strStart.isEmpty() ){
+        if( !goTo(strStart, true) ) {
+            return QString();
+        }
+    }
     int start = mIndex;
 
     if( !goTo(strEnd, false))
@@ -191,6 +194,12 @@ bool Parser::exists(const QString &str)
 {
     return mStr.indexOf(str) >= 0;
 }
+
+bool Parser::exists(const QRegExp &regExp)
+{
+    return mStr.indexOf(regExp) >= 0;
+}
+
 
 QString Parser::tillChar(const QChar ch)
 {

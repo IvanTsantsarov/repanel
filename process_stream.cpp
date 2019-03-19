@@ -23,6 +23,7 @@ ProcessStream::ProcessStream(const QString &terminalCmd, Channel *channel) :
     connect( &mCheckStreamingTimer, SIGNAL(timeout()), this, SLOT(onCheckStream()) );
 
     mStatus = Status::NotStreaming;
+
 }
 
 ProcessStream::~ProcessStream()
@@ -48,19 +49,21 @@ void ProcessStream::onErrout(const QString &data)
     Parser p(data);
 
     // stream just started - read input params
-    if( p.exists("Metadata") ) {
+    if( p.exists("Input #") ) {
         mIsInputBufferInfo = true;
         mInputBufferInfo.clear();
+        mInputInfo.clear();
         // gather here input info
     }
 
     if( mIsInputBufferInfo ) {
-        mInputBufferInfo.append(data);
-    }
-
-    if( p.exists("Output #") ) {
-        mIsInputBufferInfo = false;
-        analyzeOutputBufferInfo();
+        if( p.exists("Output #") ) {
+            mIsInputBufferInfo = false;
+            mInputBufferInfo.append(p.String("", "Output #"));
+            analyzeOutputBufferInfo();
+        } else {
+            mInputBufferInfo.append(data);
+        }
     }
 
     // read on-thy-fly params
