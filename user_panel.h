@@ -26,6 +26,7 @@ public:
         EntrySymbol,
         EntryNoChar,
         NoAdmin,
+        AdminDel,
         ErrorLast
     };
 

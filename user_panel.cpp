@@ -58,6 +58,7 @@ int UserPanel::userInit()
     mErrorStrings[INT(Error::EntrySymbol)] = "Entry wrong symbol";
     mErrorStrings[INT(Error::EntryNoChar)] = "Entry symbol not a number or a character";
     mErrorStrings[INT(Error::NoAdmin)] = "Anly admin can do this";
+    mErrorStrings[INT(Error::AdminDel)] = "You cannot delete admin";
 
     mAccounts.clear();
 
@@ -666,6 +667,8 @@ bool UserPanel::respUsers(const QString &cmd,RequestHttp &request, ResponseHttp 
             if( !userChangePass(name, passHashNew, &passHash, &errStr)) {
                 response.redirect("/user_error.html");
                 response.setParam("msg", errStr);
+            } else {
+                mServer->removeUser(name);
             }
             return true;
         } else {
@@ -684,7 +687,10 @@ bool UserPanel::respUsers(const QString &cmd,RequestHttp &request, ResponseHttp 
         }
         return true;
     } else if( "usDel" == cmd ) {
-        if( !userDel(name, &passHash, &errStr)) {
+        if( "admin" == name ) {
+            response.redirect("/user_error.html");
+            response.setParam("msg", userErrorString(Error::AdminDel) );
+        } else if( !userDel(name, &passHash, &errStr)) {
             response.redirect("/user_error.html");
             response.setParam("msg", errStr);
         }
