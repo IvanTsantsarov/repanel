@@ -535,9 +535,22 @@ bool UserPanel::respClients(const QString &cmd, ResponseHttp &response, int id)
         ChannelManager::ClientList list = cm()->clients(id);
 
         QJsonArray jarr;
+        bool isLoadPage = "clP" == cmd;
+
         foreach( Client* cl, list) {
             // jarr.append(cl->toJSon("clR" == cmd));
-            jarr.append(cl->toJSon(false));
+            QString channelName;
+
+            if( isLoadPage ) {
+                Channel* ch = cm()->channel(cl->channelId());
+                if( ch ) {
+                    channelName = ch->name();
+                } else {
+                    channelName = "<invalid ch>";
+                }
+            }
+
+            jarr.append(cl->toJSon(isLoadPage, channelName));
         }
 
         all["clients"] = jarr;

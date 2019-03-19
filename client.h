@@ -34,7 +34,7 @@ class Client : public QObject
     UpTime* mUpTime = nullptr;
 
 public:
-    Client(int _channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket);
+    Client(int _channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket );
     ~Client();
 
     int id(){ return mId; }
@@ -43,7 +43,7 @@ public:
     void sendStream(const QByteArray *data = nullptr);
     void clearStream();
 
-    QJsonObject toJSon(bool isRealtime = false);
+    QJsonObject toJSon(bool isLoadPage = false, const QString& channelName = QString() );
     QString info();
 
     void kick(){ mIsKick = true; }

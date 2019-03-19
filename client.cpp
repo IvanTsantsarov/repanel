@@ -47,17 +47,17 @@ QString Client::ip()
     return QString();
 }
 
-QJsonObject Client::toJSon(bool isRealtime)
+QJsonObject Client::toJSon(bool isLoadPage, const QString& channelName)
 {
     QJsonObject json;
 
     json["id"] = mId;
     json["ut"] = mUpTime->string();
 
-    if( !isRealtime ) {
+    if( isLoadPage ) {
         json["ip"] = mIp;
         json["cid"] = mChannelId;
-        json["cn"] = QString("<ch. name>");
+        json["cn"] = channelName;
         json["ua"] = mAgent;
     }
 
