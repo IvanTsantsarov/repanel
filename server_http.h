@@ -266,6 +266,8 @@ public:
     bool blSave(const QString& filePath);
     bool blLoad(const QString& filePath);
 
+    QList<QByteArray> users(){ return mUsers.keys(); }
+
 private slots:
     void onNewConnection();
 

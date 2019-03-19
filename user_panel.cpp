@@ -57,6 +57,7 @@ int UserPanel::userInit()
     mErrorStrings[INT(Error::EntrySimple)] = "Entry too simple";
     mErrorStrings[INT(Error::EntrySymbol)] = "Entry wrong symbol";
     mErrorStrings[INT(Error::EntryNoChar)] = "Entry symbol not a number or a character";
+    mErrorStrings[INT(Error::NoAdmin)] = "Anly admin can do this";
 
     mAccounts.clear();
 
@@ -624,11 +625,59 @@ bool UserPanel::respUsers(const QString &cmd,RequestHttp &request, ResponseHttp 
         return false;
     }
 
+    if( "usP" == cmd  || "usR" == cmd ) {
+        QJsonObject all;
+        QJsonArray jarr;
+
+        if( "usP" == cmd  ) {
+            QList<QByteArray> users = mServer->users();
+            foreach( QByteArray name, users) {
+                QJsonObject json;
+                json["name"] = QString::fromUtf8(name);
+                jarr.append(json);
+            }
+            all["users"] = jarr;
+            return true;
+        };
+
+        all["header"] = m()->headerJSon();
+
+        response.writeJson( all);
+        response.setStatus(200, "OK");
+
+        return true;
+    }
+
     QString errStr;
-    QByteArray name = request.getParameter("name");
+    QByteArray name;
+    bool isAdmin = "admin" == mLoginName;
     QByteArray passHash = request.getParameter("pass");
 
-    if( "usNew" == cmd ) {
+    if( isAdmin ) {
+        // change all other users params
+        name = request.getParameter("name");
+    }else {
+        // change only self parameters (normal user)
+        name = mLoginName;
+
+        if( "usPass" == cmd ) {
+            QByteArray passHashNew = request.getParameter("passNew");
+
+            if( !userChangePass(name, passHashNew, &passHash, &errStr)) {
+                response.redirect("/user_error.html");
+                response.setParam("msg", errStr);
+            }
+            return true;
+        } else {
+            response.redirect("/user_error.html");
+            response.setParam("msg", userErrorString(Error::NoAdmin) );
+        }
+    }
+
+
+    // Only admin proceedes
+
+    if( "usAdd" == cmd ) {
         if( !userAdd(name, passHash, &errStr)) {
             response.redirect("/user_error.html");
             response.setParam("msg", errStr);
@@ -642,8 +691,7 @@ bool UserPanel::respUsers(const QString &cmd,RequestHttp &request, ResponseHttp 
         return true;
     } else if( "usPass" == cmd ) {
         QByteArray passHashNew = request.getParameter("passNew");
-
-        if( !userChangePass(name, passHashNew, &passHash, &errStr)) {
+        if( !userChangePass(name, passHashNew, nullptr, &errStr)) {
             response.redirect("/user_error.html");
             response.setParam("msg", errStr);
         }
