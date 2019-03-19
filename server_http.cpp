@@ -426,6 +426,15 @@ bool ResponseHttp::writeFile(const QString &path, const QByteArray& fileContent)
     return true;
 }
 
+void ResponseHttp::redirect(const QByteArray &location)
+{
+    setStatus(301, "Moved Permanently");
+    setHeader("Location:", location);
+    setHeader("Clear-Site-Data:", "*" );
+    setHeader("Cache-Control","no-store, no-cache, must-revalidate" );
+    setHeader("Expires", "Thu, 01 Jan 1970 00:00:00 GMT" );
+}
+
 
 //////////////////////////////////////////////////////////////////////////////////
 /// Request

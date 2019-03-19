@@ -92,16 +92,24 @@ UserPanel::Error UserPanel::userCheckLoginEntry(const QByteArray &str, int& inde
 }
 
 
-bool UserPanel::userAdd(const QByteArray &name, const QByteArray &passHash)
+bool UserPanel::userAdd(const QByteArray &name, const QByteArray &passHash, QString* errStr)
 {
     int index = 0;
     Error err = userCheckLoginEntry(name, index);
     if( !userOk(err) ) {
+        if( errStr ) {
+            *errStr = userErrorString(err);
+        }
         gLog.error( 0, STR2("userAdd: Name: %1 @%2", userErrorString(err), index) );
         return false;
     }
 
     if( mAccounts.contains(name)) {
+
+        if( errStr ) {
+            *errStr = userErrorString(err);
+        }
+
         gLog.error( 0, STR1("userAdd: %1", userErrorString(Error::Exists)) );
         return false;
     }
@@ -112,16 +120,55 @@ bool UserPanel::userAdd(const QByteArray &name, const QByteArray &passHash)
 }
 
 
-bool UserPanel::userDel(const QByteArray &name)
+bool UserPanel::userDel(const QByteArray &name, QByteArray* passHash, QString* errStr)
 {
     if( !mAccounts.contains(name)) {
+        if( errStr ) {
+            *errStr = userErrorString(Error::NotFound);
+        }
         gLog.error(0, userErrorString(Error::NotFound));
         return false;
+    }
+
+    if( passHash ) {
+
+        if( mAccounts.value(name) != *passHash) {
+            if( errStr ) {
+                *errStr = userErrorString(Error::LoginPass);
+            }
+            gLog.error(0, userErrorString(Error::LoginPass));
+            return false;
+        }
     }
 
     mAccounts.remove(name);
 
     return Tools::saveBaMap(mAccounts, mAccountsFilePath);
+}
+
+bool UserPanel::userChangePass(const QByteArray &name, const QByteArray &passHashNew, QByteArray *passHash, QString *errStr)
+{
+    if( !mAccounts.contains(name)) {
+        if( errStr ) {
+            *errStr = userErrorString(Error::NotFound);
+        }
+        gLog.error(0, userErrorString(Error::NotFound));
+        return false;
+    }
+
+    if( passHash ) {
+        if( mAccounts.value(name) != *passHash) {
+            if( errStr ) {
+                *errStr = userErrorString(Error::LoginPass);
+            }
+            gLog.error(0, userErrorString(Error::LoginPass));
+            return false;
+        }
+    }
+
+    mAccounts[name] = passHashNew;
+
+    return true;
 }
 
 bool UserPanel::userExists(const QByteArray &name)
@@ -244,12 +291,7 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
     } else
     {
          if( cmd != "login") {
-             //respFile("/login.html", request, response);
-             response.setStatus(301, "Moved Permanently");
-             response.setHeader("Location:", "");
-             response.setHeader("Clear-Site-Data:", "*" );
-             response.setHeader("Cache-Control","no-store, no-cache, must-revalidate" );
-             response.setHeader("Expires", "Thu, 01 Jan 1970 00:00:00 GMT" );
+             response.redirect("");
              return false;
          }
 
@@ -570,6 +612,38 @@ bool UserPanel::respClients(const QString &cmd, ResponseHttp &response, int id)
         return true;
     }
 
+    return false;
+}
+
+bool UserPanel::respUsers(const QString &cmd,RequestHttp &request, ResponseHttp &response)
+{
+    if( cmd.left(2) != "us") {
+        return false;
+    }
+
+    QString errStr;
+    QByteArray name = request.getParameter("name");
+    QByteArray passHash = request.getParameter("pass");
+
+    if( "usNew" == cmd ) {
+        if( !userAdd(name, passHash, &errStr)) {
+            response.redirect("/user_error.html");
+            response.setParam("msg", errStr);
+        }
+        return true;
+    } else if( "usDel" == cmd ) {
+        if( !userDel(name, &passHash, &errStr)) {
+            response.redirect("/user_error.html");
+            response.setParam("msg", errStr);
+        }
+    } else if( "usPass" == cmd ) {
+        QByteArray passHashNew = request.getParameter("passNew");
+
+        if( !userChangePass(name, passHashNew, &passHash, &errStr)) {
+            response.redirect("/user_error.html");
+            response.setParam("msg", errStr);
+        }
+    }
     return false;
 }
 

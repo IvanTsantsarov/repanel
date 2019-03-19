@@ -135,6 +135,7 @@ public:
     void writeJson(const QJsonObject &json);
     void writeData(const QByteArray &data);
     bool writeFile(const QString &path, const QByteArray& fileContent);
+    void redirect(const QByteArray& location);
 };
 
 //////////////////////////////////////////////////////////////////////////////////

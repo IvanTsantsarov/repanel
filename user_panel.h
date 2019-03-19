@@ -42,8 +42,10 @@ private:
 public:
     static bool userOk(Error err){ return Error::Ok == err; }
     static int userInit();
-    static bool userAdd(const QByteArray& name, const QByteArray& passHash);
-    static bool userDel(const QByteArray& name);
+    static bool userAdd(const QByteArray& name, const QByteArray& passHash, QString *errStr = nullptr);
+    static bool userDel(const QByteArray& name, QByteArray *passHash = nullptr, QString *errStr = nullptr);
+    static bool userChangePass(const QByteArray& name, const QByteArray& passHashNew, QByteArray *passHash = nullptr, QString *errStr = nullptr);
+
     static bool userExists(const QByteArray& name);
     static bool userLogin(const QByteArray& name, const QByteArray& passHash, QString *errorMsg = nullptr);
 
@@ -63,6 +65,7 @@ private:
     bool respChannelsBtn(const QString &cmd, int channelId);
     bool respHeader(const QString &cmd, ResponseHttp &response );
     bool respClients(const QString& cmd,  ResponseHttp &response, int id );
+    bool respUsers(const QString& cmd, RequestHttp &request,  ResponseHttp &response);
 
     ServerPanel* mServer = nullptr;
     Manager* m();
