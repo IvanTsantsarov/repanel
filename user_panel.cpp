@@ -359,7 +359,10 @@ bool UserPanel::respAll(RequestHttp &request, ResponseHttp &response)
         return true;
     } else if( respGroup(cmd, request, response, i0)) {
         return true;
+    } else if( respUsers(cmd, request, response)) {
+        return true;
     }
+
 
     return false;
 }
@@ -636,6 +639,7 @@ bool UserPanel::respUsers(const QString &cmd,RequestHttp &request, ResponseHttp 
             response.redirect("/user_error.html");
             response.setParam("msg", errStr);
         }
+        return true;
     } else if( "usPass" == cmd ) {
         QByteArray passHashNew = request.getParameter("passNew");
 
@@ -643,7 +647,9 @@ bool UserPanel::respUsers(const QString &cmd,RequestHttp &request, ResponseHttp 
             response.redirect("/user_error.html");
             response.setParam("msg", errStr);
         }
+        return true;
     }
+
     return false;
 }
 
