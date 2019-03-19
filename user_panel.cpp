@@ -230,6 +230,12 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
      if( !isCmd ) {
         if( path == "/" || path == "/:") {
             path = "/login.html";
+        } else {
+            QFileInfo fi(path);
+            const QString ext = fi.suffix().toLower();
+
+            if( (ext == "html") && ("/login.html" != path) )
+                path = "/login.html";
         }
 
         if( !respFile(path, request, response)){
@@ -242,6 +248,8 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
              response.setStatus(301, "Moved Permanently");
              response.setHeader("Location:", "");
              response.setHeader("Clear-Site-Data:", "*" );
+             response.setHeader("Cache-Control","no-store, no-cache, must-revalidate" );
+             response.setHeader("Expires", "Thu, 01 Jan 1970 00:00:00 GMT" );
              return false;
          }
 
