@@ -56,6 +56,9 @@ public:
 
     bool isLoggedIn(){ return mIsLoggedIn; }
     bool mustLogin(){ return !mIsLoggedIn && !mDisableLogin; }
+    QByteArray name(){ return mLoginName; }
+
+    QJsonObject toJson();
 
 private:
     bool onRequest( RequestHttp &request, ResponseHttp &response );
@@ -66,6 +69,8 @@ private:
     bool respGroup(const QString& prefix, const QString &cmd, RequestHttp &request, ResponseHttp &response, int id);
     bool respChannelsBtn(const QString& prefix, const QString &cmd, int channelId);
     bool respHeader(const QString &cmd, ResponseHttp &response );
+    bool respFooter(const QString &cmd, ResponseHttp &response );
+
     bool respClients(const QString& prefix, const QString& cmd,  ResponseHttp &response, int id );
     bool respUsers(const QString& prefix, const QString& cmd, RequestHttp &request,  ResponseHttp &response);
     bool respTools(const QString& prefix, const QString& cmd, ResponseHttp &response);

@@ -5,6 +5,7 @@
 #include <QAbstractSocket>
 #include <QHostAddress>
 #include  <QUuid>
+#include  <QJsonObject>
 
 
 class QTcpSocket;
@@ -191,6 +192,8 @@ public:
     virtual QString info();
 
     int connectionsCount(){ return mConnections.count(); }
+
+    virtual QJsonObject toJson();
 };
 
 class ConnectionHttp : public QObject
@@ -266,7 +269,7 @@ public:
     bool blSave(const QString& filePath);
     bool blLoad(const QString& filePath);
 
-    QList<QByteArray> users(){ return mUsers.keys(); }
+    QList<UserHttp*> users(){ return mUsers.values(); }
 
 private slots:
     void onNewConnection();
@@ -275,6 +278,8 @@ signals:
 
 public slots:
 };
+
+
 
 class SiteHttp : public QObject
 {

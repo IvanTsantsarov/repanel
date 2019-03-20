@@ -219,6 +219,13 @@ QString UserPanel::userInfo()
     return QString::fromUtf8(all);
 }
 
+QJsonObject UserPanel::toJson()
+{
+    QJsonObject json = UserHttp::toJson();
+    json["name"] = QString::fromUtf8(mLoginName);
+    return json;
+}
+
 
 ////////////////////////////////////////////////////////////////////////////////////////////////
 /// UserPanel
@@ -278,7 +285,7 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
     ////////// Login
 
      if( !isCmd ) {
-        if( path == "/" || path == "/:") {
+        if( path == "/") {
             path = "/login.html";
         } else {
             QFileInfo fi(path);
@@ -306,7 +313,7 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
          QString errMsg;
          if( !UserPanel::userLogin(name, passHash, &errMsg) )
          {
-             respFile("error.html", request, response);
+             respFile("/error.html", request, response);
              response.setStatus(401, errMsg);
              mIsLoggedIn = false;
              mLoginTime.paused();
@@ -316,7 +323,7 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
              mIsLoggedIn = true;
              mLoginName = name;
              mLoginTime.reset();
-             respFile("index.html", request, response);
+             respFile("/index.html", request, response);
              response.setStatus(200, "OK");
          }
 
@@ -329,8 +336,6 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
 
 bool UserPanel::respFile(const QString &path, RequestHttp &request, ResponseHttp &response )
 {
-    QString endPath = path.mid(1);//QString(SITE_PATH "%1").arg(path);
-
     if( !request.getParameter("chExp").isEmpty() ) {
         int id = request.getParameter("chExp").toInt();
         response.setHeader("Content-Disposition", "attachment; filename=channels.m3u" );
@@ -368,6 +373,8 @@ bool UserPanel::respAll(RequestHttp &request, ResponseHttp &response)
     } else if( respUsers(prefix, cmd, request, response)) {
         return true;
     } else if( respTools(prefix, cmd, response)) {
+        return true;
+    } else if( respFooter(cmd, response)) {
         return true;
     }
 
@@ -590,6 +597,18 @@ bool UserPanel::respHeader(const QString &cmd, ResponseHttp &response)
     return true;
 }
 
+bool UserPanel::respFooter(const QString &cmd, ResponseHttp &response)
+{
+    if( cmd == "getF" ) {
+        QJsonObject json;
+        json["version"] = QString(VERSION);
+        response.writeJson(json);
+        return true;
+    }
+
+    return false;
+}
+
 bool UserPanel::respClients(const QString &prefix, const QString &cmd, ResponseHttp &response, int id)
 {
     if( prefix != "cl") {
@@ -653,14 +672,13 @@ bool UserPanel::respUsers(const QString &prefix, const QString &cmd, RequestHttp
         QJsonArray jarr;
 
         if( "usP" == cmd  ) {
-            QList<QByteArray> users = mServer->users();
-            foreach( QByteArray name, users) {
+            QList<QByteArray> names = mAccounts.keys();
+            foreach( QByteArray name, names) {
                 QJsonObject json;
                 json["name"] = QString::fromUtf8(name);
                 jarr.append(json);
             }
             all["users"] = jarr;
-            return true;
         };
 
         all["header"] = m()->headerJSon();
@@ -696,6 +714,7 @@ bool UserPanel::respUsers(const QString &prefix, const QString &cmd, RequestHttp
         } else {
             response.redirect("/user_error.html");
             response.setParam("msg", userErrorString(Error::NoAdmin) );
+            return true;
         }
     }
 

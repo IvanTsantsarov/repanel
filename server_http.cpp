@@ -504,6 +504,16 @@ bool RequestHttp::parsePath(const QByteArray &data)
     ListBA path = data.split('?');
     mPath = path.first();
 
+    // ugly fix because of redirection
+    if( mPath.length() >= 2) {
+        if( mPath.left(2) == "/:" ) {
+            mPath = mPath.mid(2);
+            if( mPath.isEmpty()) {
+                mPath = "/";
+            }
+        }
+    }
+
     if( path.size() == 1 ) {
         return true;
     }
@@ -737,6 +747,14 @@ QString UserHttp::info()
     return infoStr;
 }
 
+QJsonObject UserHttp::toJson()
+{
+    QJsonObject json;
+    json["uuid"] = QString::fromUtf8(session().uuid());
+    json["agent"] = QString::fromUtf8(session().agent());
+    return json;
+}
+
 
 //////////////////////////////////////////////////////////////////////////////////
 /// Site
@@ -797,7 +815,7 @@ bool SiteHttp::includeFile(QByteArray& text, const QString& srcPath , int &level
             return false;
         }
 
-        QString path = QString::fromUtf8(name);
+        QString path = QString("/%1").arg(QString::fromUtf8(name));
         QByteArray content = readFile(path);
         if( !content.isEmpty() ) {
             includeFile(content, path, level);

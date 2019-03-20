@@ -19,7 +19,7 @@
 #include "settings.h"
 
 
-#define SITE_DIR "../repanel/res/site/"
+#define SITE_DIR "../repanel/res/site"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////
 /// ServerPanel
@@ -58,8 +58,6 @@ UserHttp *ServerPanel::createNewUser(const SessionHttp& _session)
 {
     return new UserPanel(this, _session);
 }
-
-
 
 ////////////////////////////////////////////////////////////////////////////////////////////////
 /// SitePanel

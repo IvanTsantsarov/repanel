@@ -963,3 +963,28 @@ QStringList Logger::getNames(const QString& format)
 
     return names;
 }
+
+
+QList<QByteArray> ServerPanel::usersNames()
+{
+    QList<QByteArray> names;
+    QList<UserHttp*> usersList = users();
+    foreach(UserHttp* user, usersList) {
+        QByteArray name = reinterpret_cast<UserPanel*>(user)->name();
+        if( name.isEmpty()) {
+            name = user->session().uuid();
+        }
+        names.append(name);
+    }
+
+    return names;
+}
+
+
+if( "usP" == cmd  ) {
+    QList<UserHttp*> users = mServer->users();
+    foreach( UserHttp* usr, users) {
+        jarr.append(usr->toJson());
+    }
+    all["users"] = jarr;
+};
