@@ -6,6 +6,7 @@
 #include <iostream>
 
 #include "logger.h"
+#include "tools.h"
 #include "macros.h"
 #include "settings.h"
 
@@ -18,24 +19,17 @@
 
 Logger gLog;
 
-void Logger::appendToFile(const QString &str, Type type )
+void Logger::appendToFile(const QString &str, Type type, int verbose )
 {
     if( !mFile || !mFile->isOpen() )
         return;
 
-    QString typeStr;
-    switch(type)
-    {
-    case NONE: typeStr = "N:"; break;
-    case INFO: typeStr = "I:"; break;
-    case WARN: typeStr = "W:"; break;
-    case ERRO: typeStr = "E:"; break;
-    case ASSE: typeStr = "A:"; break;
-    case DEBG: typeStr = "D:"; break;
-    case COMD: typeStr = ">:"; break;
-    }
+    QString typeStr = QString("%1:").arg(QChar::fromLatin1(type));
 
-    QString head = QString("[%1]").arg(QDateTime::currentDateTime().toString("HH:mm:ss"));
+    QString head = QString("%1[%2,%3]")
+            .arg(LOG_ENTRY_BEGIN)
+            .arg(QDateTime::currentDateTime().toString(LOG_ENTRY_DT_FORMAT))
+            .arg(verbose);
 
     QString all = QString("%1%2%3").arg(head).arg(typeStr).arg(str);
 
@@ -89,32 +83,145 @@ void Logger::init()
     mTimerUpdate.start(LOG_UPDATE_TIMEOUT);
 }
 
-void Logger::cleanLogs()
+QList<QFileInfo> Logger::getFiles(const QDateTime& after, const QDateTime& before)
 {
+    QList<QFileInfo> list;
+
     QString logPath = STR2("%1/%2", QDir::current().absolutePath(), LOG_DIR);
     QDir dir( logPath );
 
+    QStringList filters;
+    filters << "*." LOG_EXT;
+    QStringList files = dir.entryList(filters, QDir::Files | QDir::NoDotAndDotDot, QDir::Time);
+
+    foreach(QString fileName, files) {
+        QString path = STR2("%1/%2", LOG_DIR, fileName);
+        QFileInfo fi(path);
+        QDateTime dtc = fi.created();
+        QDateTime dtm = fi.lastRead();
+
+        bool isAppend = true;
+
+        if( !before.isNull() ) {
+            if( dtc > before ) {
+                isAppend = false;
+            }
+        }
+
+        if( !after.isNull() ) {
+            if( dtm < after ) {
+                isAppend = false;
+            }
+        }
+
+        if( isAppend ) {
+            list.append(fi);
+        }
+    }
+
+    return list;
+}
+
+QDateTime Logger::getStart()
+{
+    QList<QFileInfo> list = getFiles();
+    QDateTime dt = QDateTime::currentDateTime();
+    foreach(QFileInfo fi, list) {
+        if( dt < fi.created() ) {
+            dt = fi.created();
+        }
+    }
+
+    return dt;
+}
+
+Logger::Entries Logger::get(const QDateTime &after, const QDateTime &before)
+{
+    QString chunk;
+    QList<QFileInfo> list = getFiles(before, after);
+    foreach(QFileInfo fi, list) {
+        chunk += Tools::fileReadAll(fi.filePath());
+    }
+
+    QString entries;
+    int start = 0;
+    int end = chunk.indexOf(LOG_ENTRY_BEGIN);
+    while( end >= 0 ) {
+        entries.append( chunk.mid(start, end));
+        start = end + 1;
+        end = chunk.indexOf(LOG_ENTRY_BEGIN, start);
+    }
+    entries.append(chunk.mid(start, end));
+
+
+    Entries result;
+    foreach( QString str, entries ) {
+
+        Entry e;
+
+        // parse date&time
+        start = str.indexOf('[');
+        if( start < 0 ) continue;
+
+        end = str.indexOf(',', start);
+        if( end < 0 ) continue;
+
+        QString dtStr = str.mid(start, end - start);
+        if( dtStr.isEmpty())  continue;
+
+        e.mDt = QDateTime::fromString(LOG_ENTRY_DT_FORMAT);
+
+        if( e.mDt < after && e.mDt > before ) {
+            continue;
+        }
+
+        // parse verbose
+        start = end + 1;
+        end = str.indexOf(']', start);
+        QString verbStr = str.mid(start, end - start);
+        e.mVerb = verbStr.toInt();
+
+        // parse type
+        start = end + 1;
+        end = str.indexOf(':', start);
+        if( end < 0 ) continue;
+
+        QString typeStr = str.mid(start, end - start);
+        if( typeStr.length() != 1) continue;
+        *(reinterpret_cast<char*>(&e.mType)) = typeStr[0].toUpper().toLatin1();
+
+        start = end + 1;
+        e.mMsg = str.mid(start);
+
+        result.append(e);
+    }
+
+    return result;
+}
+
+QJsonArray Logger::getJson(const QDateTime &after, const QDateTime &before)
+{
+    Entries entries = get(after, before);
+    QJsonArray arr;
+    foreach( Entry entry, entries) {
+        arr.append(entry.toJson());
+    }
+
+    return arr;
+}
+
+void Logger::cleanLogs()
+{
     // delete old logs
     QDateTime dt = QDateTime::currentDateTime();
     qint64 days = gPanelConfig.Int("logFilesLifeTime");
     dt = dt.addDays(-days);
 
-    QStringList filters;
-    filters << "*." LOG_EXT;
-    QStringList files = dir.entryList(filters);
+    QList<QFileInfo> list = getFiles(QDateTime(), dt);
 
-    foreach(QString fileName, files) {
-        QString path = STR2("%1/%2", LOG_DIR, fileName);
-        QFileInfo fi(path);
-
-#if QT_OLD_VERSION
-        if( fi.created() < dt ) {
-#else
-        if( fi.birthTime() < dt ){
-#endif
-            QFile f(path);
-            f.remove();
-        }
+    foreach(QFileInfo fi, list) {
+        QFile f(fi.filePath());
+        f.remove();
     }
 }
 
@@ -168,20 +275,20 @@ void Logger::printVerbosed(int verbose, int registrantId, int msgId,
 
 bool Logger::error(int verbose, const QString& txt, int registrantId, int msgId)
 {
-    appendToFile(txt, Type::ERRO);
+    appendToFile(txt, Type::ERRO, verbose);
     printVerbosed(verbose, registrantId, msgId, txt, Color::FG_RED_BR, Color::BG_DEFAULT );
     return false;
 }
 
 void Logger::warning(int verbose, const QString& txt, int registrantId, int msgId)
 {
-    appendToFile(txt, Type::WARN);
+    appendToFile(txt, Type::WARN, verbose);
     printVerbosed(verbose, registrantId, msgId, txt, Color::FG_YELLOW, Color::BG_DEFAULT );
 }
 
 void Logger::info(int verbose, const QString& txt, int registrantId, int msgId)
 {
-    appendToFile(txt, Type::INFO);
+    appendToFile(txt, Type::INFO, verbose);
     printVerbosed(verbose, registrantId, msgId, txt, Color::FG_GREEN, Color::BG_DEFAULT );
 }
 
@@ -199,7 +306,7 @@ void Logger::answer(const QString &txt)
 
 void Logger::cmd(const QString &txt)
 {
-    appendToFile(txt, Type::COMD);
+    appendToFile(txt, Type::COMD, 0);
     print( QString(">%1").arg(txt), Color::FG_CYAN);
 }
 
@@ -288,6 +395,7 @@ void Logger::flush()
 {
     onUpdate();
 }
+
 
 
 void Logger::setVerbose(int verbose)
@@ -404,6 +512,5 @@ void Logger::onUpdate()
     if( !mIsModern ) return;
     cuInternal( "", true );
 }
-
 
 

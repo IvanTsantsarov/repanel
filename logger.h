@@ -5,9 +5,15 @@
 #include <QMap>
 #include <QMutex>
 #include <QTimer>
-
+#include <QFileInfo>
+#include <QDateTime>
+#include <QJsonObject>
+#include <QJsonArray>
 
 #define COUNTER_CLIENT_SOCKET 1
+
+#define LOG_ENTRY_DT_FORMAT "dd.MM.yy-HH:mm:ss"
+#define LOG_ENTRY_BEGIN "#$!"
 
 
 class QFile;
@@ -71,16 +77,33 @@ public:
 
     enum Type
     {
-        NONE = 0,
-        DEBG = 1,
-        INFO = 2,
-        WARN = 3,
-        ERRO = 4,
-        ASSE = 5,
-        COMD = 6
+        NONE = 'N',
+        DEBG = 'D',
+        INFO = 'I',
+        WARN = 'W',
+        ERRO = 'E',
+        ASSE = 'A',
+        COMD = '>'
     };
 
-    void appendToFile(const QString &str, Type type );
+    struct Entry{
+        QDateTime mDt;
+        QString mMsg;
+        Type mType = Type::NONE;
+
+        QJsonObject toJson() {
+            QJsonObject json;
+            json["dt"] = mDt.toString(LOG_ENTRY_DT_FORMAT);
+            json["msg"] = mMsg;
+            json["type"] = mType;
+            return json;
+        }
+        int mVerb = -1;
+    };
+
+    typedef QList<Entry> Entries;
+
+    void appendToFile(const QString &str, Type type , int verbose);
 
     bool mIsModern = true;
 
@@ -112,6 +135,7 @@ public:
     QMutex mMutex;
 
     QTimer mTimerUpdate;
+
 public:
 
     // Fucked up VT102 standart
@@ -173,6 +197,13 @@ public:
     bool isModern(){ return mIsModern; }
 
     void flush();
+
+    QList<QFileInfo> getFiles(const QDateTime &after = QDateTime(), const QDateTime &before = QDateTime());
+    QDateTime getStart();
+
+
+    Entries get(const QDateTime &after, const QDateTime &before);
+    QJsonArray getJson(const QDateTime &after, const QDateTime &before);
 
 private slots:
     void onUpdate();

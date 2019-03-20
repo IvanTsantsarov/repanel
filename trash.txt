@@ -938,3 +938,28 @@ QByteArray testData =
 
 onErrout(testData);
 // trash end
+
+
+QDateTime Logger::getEnd()
+{
+    QList<QFileInfo> list = getFiles();
+    QDateTime dt = QDateTime::fromMSecsSinceEpoch(0);
+    foreach(QFileInfo fi, list) {
+        if( dt > fi.created() ) {
+            dt = fi.created();
+        }
+    }
+
+    return dt;
+}
+
+QStringList Logger::getNames(const QString& format)
+{
+    QList<QFileInfo> list = getFiles();
+    QStringList names;
+    foreach(QFileInfo fi, list) {
+        names.append(fi.created().toString(format));
+    }
+
+    return names;
+}
