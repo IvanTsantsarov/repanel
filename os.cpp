@@ -13,14 +13,13 @@
 #include <QCoreApplication>
 #include <QProcess>
 
-
 #include "os.h"
 #include "logger.h"
 #include "settings.h"
 #include "exit_codes.h"
 
 #define SCRIPT_UPDATE "update.sh"
-#define SCRIPT_START "start.sh"
+#define SCRIPT_START "repanel.sh"
 
 #define UPDATE_SOUNDS_INTERVAL 1000
 
@@ -45,23 +44,22 @@ void OS::init()
     // copy update script in current directory
     QFile fileUpdate(SCRIPT_UPDATE);
     QFile fileResource(":/res/scripts/" SCRIPT_UPDATE);
-    if( !fileUpdate.remove() ) {
-        printf("Error: cannot remove " SCRIPT_UPDATE);
-    }
 
-    if( !fileResource.copy(SCRIPT_UPDATE) ) {
-        printf("Error: cannot copy " SCRIPT_UPDATE);
+    if( !fileUpdate.exists() ) {
+        if( !fileResource.copy(SCRIPT_UPDATE) ) {
+            printf("Error: cannot copy " SCRIPT_UPDATE);
+        }
     }
 
     QFile fileStart(SCRIPT_START);
     QFile fileResourceStart(":/res/scripts/" SCRIPT_START);
-    if( !fileStart.remove() ) {
-        printf("Error: cannot remove " SCRIPT_START);
+
+    if( !fileStart.exists() ) {
+        if( !fileResourceStart.copy(SCRIPT_START) ) {
+            printf("Error: cannot remove " SCRIPT_START);
+        }
     }
 
-    if( !fileResourceStart.copy(SCRIPT_START) ) {
-        printf("Error: cannot remove " SCRIPT_START);
-    }
 
 #ifdef Q_OS_LINUX
     runShellCmd("chmod a+x " SCRIPT_UPDATE);

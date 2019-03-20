@@ -14,6 +14,7 @@
 #include "channel_manager.h"
 #include "server_panel.h"
 #include "macros.h"
+#include "os.h"
 
 
 
@@ -288,7 +289,9 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
         }
 
         if( !respFile(path, request, response)){
-            return false;
+            if( !respFile("/login.html", request, response)){
+                return false;
+            }
         }
     } else
     {
@@ -350,20 +353,24 @@ bool UserPanel::respAll(RequestHttp &request, ResponseHttp &response)
 
     const QString cmd = QString::fromUtf8(request.getParameter("cmd"));
     int i0 = request.getParameter("p0").toInt();
+    QString prefix = cmd.left(2);
 
     if( respHeader( cmd, response)) {
         return true;
-    } else   if( respChannels(cmd, request, response, i0 )) {
+    } else   if( respChannels(prefix, cmd, request, response, i0 )) {
         return true;
-    } else if( respChannelsBtn(cmd, i0)) {
+    } else if( respChannelsBtn(prefix, cmd, i0)) {
         return true;
-    } else if( respClients(cmd, response, i0)) {
+    } else if( respClients(prefix, cmd, response, i0)) {
         return true;
-    } else if( respGroup(cmd, request, response, i0)) {
+    } else if( respGroup(prefix, cmd, request, response, i0)) {
         return true;
-    } else if( respUsers(cmd, request, response)) {
+    } else if( respUsers(prefix, cmd, request, response)) {
+        return true;
+    } else if( respTools(prefix, cmd, response)) {
         return true;
     }
+
 
 
     return false;
@@ -371,8 +378,12 @@ bool UserPanel::respAll(RequestHttp &request, ResponseHttp &response)
 
 
 
-bool UserPanel::respChannels(const QString& cmd, RequestHttp& request, ResponseHttp &response, int id)
+bool UserPanel::respChannels(const QString &prefix, const QString& cmd, RequestHttp& request, ResponseHttp &response, int id)
 {
+    if( prefix != "ch") {
+        return false;
+    }
+
     UnitId::JsonMode mode;
 
     bool isSave = false;
@@ -475,8 +486,12 @@ bool UserPanel::respChannels(const QString& cmd, RequestHttp& request, ResponseH
     return true;
 }
 
-bool UserPanel::respGroup(const QString &cmd, RequestHttp &request, ResponseHttp &response, int id)
+bool UserPanel::respGroup(const QString &prefix, const QString &cmd, RequestHttp &request, ResponseHttp &response, int id)
 {
+    if( prefix != "gr") {
+        return false;
+    }
+
     QJsonObject all;
 
     if( cmd == "grS" ) {
@@ -533,8 +548,11 @@ bool UserPanel::respGroup(const QString &cmd, RequestHttp &request, ResponseHttp
     return true;
 }
 
-bool UserPanel::respChannelsBtn(const QString &cmd, int id)
+bool UserPanel::respChannelsBtn(const QString &prefix, const QString &cmd, int id)
 {
+    if( prefix != "ch") {
+        return false;
+    }
 
     if( cmd == "chOn") {
 //        gLog.debug(0, "======== PLAY ==========");
@@ -572,8 +590,12 @@ bool UserPanel::respHeader(const QString &cmd, ResponseHttp &response)
     return true;
 }
 
-bool UserPanel::respClients(const QString &cmd, ResponseHttp &response, int id)
+bool UserPanel::respClients(const QString &prefix, const QString &cmd, ResponseHttp &response, int id)
 {
+    if( prefix != "cl") {
+        return false;
+    }
+
     if( "clDel" == cmd ) {
 
         bool result = cm()->kickClient(id);
@@ -620,9 +642,9 @@ bool UserPanel::respClients(const QString &cmd, ResponseHttp &response, int id)
     return false;
 }
 
-bool UserPanel::respUsers(const QString &cmd,RequestHttp &request, ResponseHttp &response)
+bool UserPanel::respUsers(const QString &prefix, const QString &cmd, RequestHttp &request, ResponseHttp &response)
 {
-    if( cmd.left(2) != "us") {
+    if( prefix != "us") {
         return false;
     }
 
@@ -701,6 +723,30 @@ bool UserPanel::respUsers(const QString &cmd,RequestHttp &request, ResponseHttp 
             response.redirect("/user_error.html");
             response.setParam("msg", errStr);
         }
+        return true;
+    }
+
+    return false;
+}
+
+bool UserPanel::respTools(const QString &prefix, const QString &cmd, ResponseHttp &response)
+{
+    if( prefix != "ts") {
+        return false;
+    }
+
+    if( cmd == "tsRestartApp") {
+        gOS.restartApp();
+        return true;
+    } else if( cmd == "tsConfig") {
+        return true;
+    } else if( cmd == "tsRestart") {
+        gLog.debug(0, "Restart remotely.");
+        gOS.runShellCmd("bash repanel.sh restart");
+        return true;
+    } else if( cmd == "tsUpdate") {
+        gLog.debug(0, "Update remotely.");
+        gOS.runShellCmd("bash update.sh start");
         return true;
     }
 

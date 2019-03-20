@@ -14,6 +14,7 @@
 #include "manager.h"
 #include "exit_codes.h"
 
+#define VERSION_FILE "version"
 
 void gQtMessageOutput(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
@@ -72,7 +73,18 @@ int main(int argc, char *argv[])
         do {
             qInstallMessageHandler(gQtMessageOutput);
 
+            // overwrite version file
+            QFile fileVersion(VERSION_FILE);
+            if( !fileVersion.open(QIODevice::WriteOnly) ) {
+                printf("*** Error! Cannot overwrite version file!");
+            } else {
+                fileVersion.write(VERSION);
+                fileVersion.close();
+            }
+
             QCoreApplication app(argc, argv);
+            app.setApplicationName(NAME_LOW);
+            app.setApplicationVersion(VERSION);
 
             QCommandLineParser parser;
 

@@ -62,12 +62,13 @@ private:
 
     bool respAll( RequestHttp& request, ResponseHttp& response );
     bool respFile(const QString &path, RequestHttp &request, ResponseHttp &response);
-    bool respChannels(const QString &cmd, RequestHttp &request, ResponseHttp &response, int id);
-    bool respGroup(const QString &cmd, RequestHttp &request, ResponseHttp &response, int id);
-    bool respChannelsBtn(const QString &cmd, int channelId);
+    bool respChannels(const QString& prefix, const QString &cmd, RequestHttp &request, ResponseHttp &response, int id);
+    bool respGroup(const QString& prefix, const QString &cmd, RequestHttp &request, ResponseHttp &response, int id);
+    bool respChannelsBtn(const QString& prefix, const QString &cmd, int channelId);
     bool respHeader(const QString &cmd, ResponseHttp &response );
-    bool respClients(const QString& cmd,  ResponseHttp &response, int id );
-    bool respUsers(const QString& cmd, RequestHttp &request,  ResponseHttp &response);
+    bool respClients(const QString& prefix, const QString& cmd,  ResponseHttp &response, int id );
+    bool respUsers(const QString& prefix, const QString& cmd, RequestHttp &request,  ResponseHttp &response);
+    bool respTools(const QString& prefix, const QString& cmd, ResponseHttp &response);
 
     ServerPanel* mServer = nullptr;
     Manager* m();
