@@ -602,6 +602,7 @@ bool UserPanel::respFooter(const QString &cmd, ResponseHttp &response)
     if( cmd == "getF" ) {
         QJsonObject json;
         json["version"] = QString(VERSION);
+        json["user"] = QString::fromUtf8(mLoginName);
         response.writeJson(json);
         return true;
     }
@@ -731,7 +732,7 @@ bool UserPanel::respUsers(const QString &prefix, const QString &cmd, RequestHttp
         if( "admin" == name ) {
             response.redirect("/user_error.html");
             response.setParam("msg", userErrorString(Error::AdminDel) );
-        } else if( !userDel(name, &passHash, &errStr)) {
+        } else if( !userDel(name, nullptr, &errStr)) {
             response.redirect("/user_error.html");
             response.setParam("msg", errStr);
         }
