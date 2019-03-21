@@ -434,10 +434,10 @@ bool UserPanel::respChannels(const QString &prefix, const QString& cmd, RequestH
             // channel set/new (save)
             // TODO! Here parameters MUST not be percentage encoded, but
             // the browser encoded them twice !! Fix must be applied in java script
-            QString name = QUrl::fromPercentEncoding( request.getParameter("name") );
-            QString src = QUrl::fromPercentEncoding( request.getParameter("src") );
-            QString srcBk = QUrl::fromPercentEncoding( request.getParameter("srcBk") );
-            QString cmd = QUrl::fromPercentEncoding( request.getParameter("args") );
+            QString name = request.getParameter("name");
+            QString src = request.getParameter("src");
+            QString srcBk = request.getParameter("srcBk");
+            QString cmd = request.getParameter("args");
             int group = request.getParameter("gr").toInt();
 
             if( id >= 0 ) {
@@ -505,14 +505,14 @@ bool UserPanel::respGroup(const QString &prefix, const QString &cmd, RequestHttp
 
         Group* gr;
         if( id < 0 ) {
-            gr = cm()->newGroup( QUrl::fromPercentEncoding(request.getParameter("name")) );
+            gr = cm()->newGroup( request.getParameter("name") );
         } else {
             gr = cm()->group(id);
             if( !gr ) {
                 return true;
             }
 
-            cm()->setGroup( gr->id(), QUrl::fromPercentEncoding(request.getParameter("name")) );
+            cm()->setGroup( gr->id(), request.getParameter("name") );
         }
 
         all["confirm"] = 1;

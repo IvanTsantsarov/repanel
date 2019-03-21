@@ -436,15 +436,17 @@ void Logger::cuAttr(Logger::CuAttr attr)
 
 }
 
+QString Logger::makeColorString(Logger::Color fg, Logger::Color bg)
+{
+    return QString(CU_CMD "%1;%2m")
+            .arg(static_cast<int>(fg))
+            .arg(static_cast<int>(bg));
+}
 
 void Logger::cuColor(Logger::Color fg, Logger::Color bg )
 {
     if( !mIsModern ) return;
-
-        cuInternal( QString(CU_CMD "%1;%2m")
-                       .arg(static_cast<int>(fg))
-                       .arg(static_cast<int>(bg)) );
-
+    cuInternal( makeColorString(fg, bg ) );
 }
 
 void Logger::cuPos(int line, int column)

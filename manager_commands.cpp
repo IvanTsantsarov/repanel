@@ -21,38 +21,62 @@
 
 void Manager::printHelp()
 {
-    gLog.answer( "Usage:repanel [command]\n"
+    QString helpStr( "Usage:repanel [command]\n"
                  "Commands:\n"
                  "~~~~~~~~~\n"
-                 "   groups: Print all groups\n"
-                 "   channel [id] [on/off/del]: Prints channel info with specified id.\n"
+                 "   {$}groups{@}: Print all groups\n"
+                 "   {$}channel [id] [on/off/del]{@}: Prints channel info with specified id.\n"
                  "                              if switch it ON or OFF or DELETES it and\n"
                  "                              save the channels config file\n"
-                 "   channels [groupId]/[save]: Prints channels from specified group id or\n"
+                 "   {$}channels [groupId]/[save]{@}: Prints channels from specified group id or\n"
                  "                              saves all channels\n"
-                 "   client [id]: Prints client info for specified id\n"
-                 "   clients [channelId]: Prints all clients from specified channel with an id\n"
-                 "   cls: Clear screen\n"
-                 "   conf [1..4]: Prints config: 1-channels, 2-groups, 3-panel, 4-streams\n"
-                 "   exit: Quits programs\n"
-                 "   game <id>: Start a game with specified id, or list available games\n"
-                 "   import [ovr] [path to m3u]: Import m3u input channels list. if \"ovr\" is the\n"
-                 "                               first argument - current channels list will be overwritten\n"
-                 "   head: Show/hide header\n"
-                 "   help: Print this help\n"
-                 "   kick [clientId]: Disconnect client with specified id \n"
-                 "   pwd: Print current directory.\n"
-                 "   r: Repeat last command\n"
-                 "   pussy: Yet another sweety\n"
-                 "   restart: Restart Repanel. You can use also command \"brexit\"\n"
-                 "   stream [id]: Print stream info\n"
-                 "   user add [name] [pass]: Add user with specified name and password\n"
-                 "   user del [name]: Delete user with specified name\n"
-                 "   user login [name] [pass]: Test user login with specified name and password\n"
-                 "   users: Print web users info\n"
-                 "   verb [0..3]: Set verbose level\n"
+                 "   {$}client [id]{@}: Prints client info for specified id\n"
+                 "   {$}clients [channelId]{@}: Prints all clients from specified channel with an id\n"
+                 "   {$}cls{@}: Clear screen\n"
+                 "   {$}conf [1..4]{@}: Prints config: 1-channels, 2-groups, 3-panel, 4-streams\n"
+                 "   {$}exit{@}: Quits programs\n"
+                 "   {$}game <id>{@}: Start a game with specified id, or list available games\n"
+                 "   {$}import [ovr] [path to m3u]{@}: Import m3u input channels list. if \"ovr\" is the\n"
+                 "                               first argument - current channels list will \n"
+                 "                               be overwritten\n"
+                 "   {$}head{@}: Show/hide header\n"
+                 "   {$}help{@}: Print this help\n"
+                 "   {$}kick [clientId]{@}: Disconnect client with specified id \n"
+                 "   {$}pwd{@}: Print current directory.\n"
+                 "   {$}r{@}: Repeat last command\n"
+                 "   {$}pussy{@}: Yet another sweety\n"
+                 "   {$}restart{@}: Restart Repanel. You can use also command \"brexit\"\n"
+                 "   {$}stream [id]{@}: Print stream info\n"
+                 "   {$}user add [name] [pass]{@}: Add user with specified name and password\n"
+                 "   {$}user del [name]{@}: Delete user with specified name\n"
+                 "   {$}user login [name] [pass]{@}: Test user login with specified name and password\n"
+                 "   {$}users{@}: Print web users info\n"
+                 "   {$}verb [0..3]{@}: Set verbose level\n"
                  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
                  " * - To be announced" );
+
+    if( !gLog.isModern() ) {
+        helpStr.replace("{$}", "");
+        helpStr.replace("{@}", "");
+    } else {
+        bool isOdd = false;
+        int index = 0;
+        for( index = helpStr.indexOf("{$}", index); index > 0;) {
+            QString col;
+
+            col = gLog.makeColorString(isOdd ? Logger::Color::FG_YELLOW_BR : Logger::Color::FG_YELLOW);
+            helpStr = helpStr.replace(index, 3, col);
+
+            index = helpStr.indexOf("{@}", index);
+
+            col = gLog.makeColorString(isOdd ? Logger::Color::FG_CYAN_BR : Logger::Color::FG_CYAN);
+            helpStr = helpStr.replace(index, 3, col);
+
+            isOdd = !isOdd;
+        }
+    }
+
+    gLog.answer(helpStr);
 }
 
 

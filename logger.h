@@ -205,6 +205,8 @@ public:
     Entries get(const QDateTime &after, const QDateTime &before);
     QJsonArray getJson(const QDateTime &after, const QDateTime &before);
 
+    QString makeColorString(Logger::Color fg, Color bg = Color::BG_DEFAULT);
+
 private slots:
     void onUpdate();
 };
