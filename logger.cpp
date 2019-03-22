@@ -5,6 +5,8 @@
 #include <QSettings>
 #include <iostream>
 
+// #include <ncurses.h> // some day...
+
 #include "logger.h"
 #include "tools.h"
 #include "macros.h"

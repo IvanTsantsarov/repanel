@@ -283,6 +283,7 @@ void OS::startAppBackground()
 
 void OS::restartApp()
 {
+    gLog.flush();
     QCoreApplication::exit(EXIT_CODE_RESTART);
 }
 

@@ -1,5 +1,6 @@
 #include <QCoreApplication>
 #include <QDir>
+#include <QScriptEngine>
 
 #include "manager.h"
 #include "macros.h"
@@ -52,6 +53,7 @@ void Manager::printHelp()
                  "   {$}user login [name] [pass]{@}: Test user login with specified name and password\n"
                  "   {$}users{@}: Print web users info\n"
                  "   {$}verb [0..3]{@}: Set verbose level\n"
+                 "   {$}?[expression]{@}: Evaluate java expression\n"
                  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
                  " * - To be announced" );
 
@@ -123,21 +125,34 @@ void Manager::onCommand(QString str)
         mLastCommand = str;
     }
 
-    QStringList ls = str.split(" ");
-    QString cmd = ls.first();
-    gLog.cmd( str );
-
-    int argCount = ls.count() - 1;
-    if( argCount > TERM_ARGS_COUNT ) {
-        argCount = TERM_ARGS_COUNT;
-    }
+    QStringList ls;
+    QString cmd;
 
     QString argStr[TERM_ARGS_COUNT];
     int argInt[TERM_ARGS_COUNT] = { 0 };
+    int argCount = 0;
 
-    for( int i = 0; i < argCount; i ++ ) {
-            argStr[i] = ls[i+1];
-            argInt[i] = argStr[i].toInt();
+    if( str[0] == '?' ) {
+        // evaluate script
+        cmd = "?";
+        argStr[0] = str.mid(1);
+        argCount = 1;
+    } else {
+        // ordinary command
+        ls = str.split(" ");
+        cmd = ls.first();
+
+        gLog.cmd( str );
+
+        argCount = ls.count() - 1;
+        if( argCount > TERM_ARGS_COUNT ) {
+            argCount = TERM_ARGS_COUNT;
+        }
+
+        for( int i = 0; i < argCount; i ++ ) {
+                argStr[i] = ls[i+1];
+                argInt[i] = argStr[i].toInt();
+        }
     }
 
 
@@ -350,6 +365,11 @@ void Manager::onCommand(QString str)
         gLog.answer( UserPanel::userInfo() );
         gLog.answer( "Current users:" );
         gLog.answer( mServerPanel->usersInfo() );
+    }
+    MANAGER_COMMAND_ELSEIF(?)
+    {
+        QScriptEngine engine;
+        gLog.answer(engine.evaluate(argStr[0]).toString());
     }
     MANAGER_COMMAND_ELSE
         gLog.answer( QString("Unknown command: %1").arg(cmd) );

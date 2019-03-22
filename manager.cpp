@@ -111,6 +111,7 @@ void Manager::init()
 
     if( !mServerPanel->init() ) {
         gLog.error(0, "Initializing ServerPanel. Aborting...");
+        gLog.flush();
         exit(EXIT_CODE_PANEL_INIT);
     }
 
@@ -122,6 +123,7 @@ void Manager::init()
         if( !mServerStream->listen() )
         {
             gLog.error(0, "Error listening for users and aboring. Is it port free?");
+            gLog.flush();
             exit(EXIT_CODE_STREAMS_LISTENING);
         }
 
@@ -135,6 +137,7 @@ void Manager::init()
         if( !mServerPanel->listen(this) )
         {
             gLog.error(0, "Error listening for users and aboring. Is it port free?");
+            gLog.flush();
             exit(EXIT_CODE_PANEL_LISTENING);
         }
     } else {
