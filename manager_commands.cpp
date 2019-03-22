@@ -59,21 +59,33 @@ void Manager::printHelp()
         helpStr.replace("{$}", "");
         helpStr.replace("{@}", "");
     } else {
-        bool isOdd = false;
-        int index = 0;
-        for( index = helpStr.indexOf("{$}", index); index > 0;) {
+
+        bool isOdd = true;
+        int index = index = helpStr.indexOf("{$}");
+        QString colCmd0 = gLog.makeColorString(Logger::Color::FG_YELLOW);
+        QString colInf0 = gLog.makeColorString(Logger::Color::FG_CYAN);
+
+        QString colCmd1 = gLog.makeColorString(Logger::Color::FG_YELLOW_BR);
+        QString colInf1 = gLog.makeColorString(Logger::Color::FG_CYAN_BR);
+
+
+        for( ; index > 0; index = helpStr.indexOf("{$}", index)) {
             QString col;
 
-            col = gLog.makeColorString(isOdd ? Logger::Color::FG_YELLOW_BR : Logger::Color::FG_YELLOW);
+            col = isOdd ? colCmd1 : colCmd0;
             helpStr = helpStr.replace(index, 3, col);
 
             index = helpStr.indexOf("{@}", index);
 
-            col = gLog.makeColorString(isOdd ? Logger::Color::FG_CYAN_BR : Logger::Color::FG_CYAN);
+            col = isOdd ? colInf1 : colInf0;
             helpStr = helpStr.replace(index, 3, col);
 
             isOdd = !isOdd;
         }
+
+
+        // helpStr.replace("{$}", gLog.makeColorString(Logger::Color::FG_YELLOW_BR));
+        // helpStr.replace("{@}", gLog.makeColorString(Logger::Color::FG_YELLOW));
     }
 
     gLog.answer(helpStr);
