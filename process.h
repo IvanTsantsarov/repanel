@@ -22,6 +22,10 @@ class Process : public QObject
 
     static bool mFastKill;
 
+    unsigned long long mCpuLast = 0;
+    int mCpuPerc = -1;
+
+
 protected:
 
 public:
@@ -47,6 +51,9 @@ public:
     bool isAboutToStart(){ return mIsAboutToStart; }
     bool isRunning();
     static void setFastKill(bool fastKill);
+
+
+    bool stats(int& cpuPerc, unsigned long long &mem);
 
 protected:
     virtual void onStdout(const QString& ) { }

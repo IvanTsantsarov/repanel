@@ -41,7 +41,7 @@ class Channel : public UnitId
     QString makeStreamCommand(bool isBackStream = false);
 
     unsigned long long mCpuPrev = 0;
-    double mMemPerc = 0, mCpuPerc = 0;
+    int mMemPerc = 0, mCpuPerc = 0;
     unsigned long long mMem = 0;
 
     int mRestartSequenceTimeout = 0;

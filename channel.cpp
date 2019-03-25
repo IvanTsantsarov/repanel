@@ -252,7 +252,7 @@ QJsonObject Channel::toJSon(JsonMode mode)
         json["st"] = static_cast<int>(mStatus);
 
         json["cl"] = mClients.count();
-        json["cpu"] = qRound(mCpuPerc);
+        json["cpu"] = mCpuPerc;
         json["mem"] = Tools::ebibytesString(mMem);
 
         json["ut"] = stream && stream->isStreaming() ? mUpTime->string() : "";
@@ -319,13 +319,13 @@ bool Channel::isStreaming()
 
 void Channel::updateStat(unsigned long long allMem, unsigned long long allCpu)
 {
-    int pid = mStream->isStreaming() ? mStream->pid() : (mStreamBk->isStreaming() ? mStreamBk->pid() : -1);
+    ProcessStream * stream = activeStream();
 
-    if( pid > 0 ) {
-        unsigned long long mem, cpu;
-        OS::processStats(pid, mem, cpu);
-        mCpuPerc = 100.0 * (static_cast<double>(cpu) - static_cast<double>(mCpuPrev)) / static_cast<double>(allCpu);
-        mMemPerc = 100.0 * static_cast<double>(mem) / static_cast<double>(allMem);
+    if( stream ) {
+        unsigned long long mem;
+
+        stream->stats(mCpuPerc, mem);
+        mMemPerc = static_cast<int>( 100ULL * mem / allMem );
         mMem = mem;
     } else {
         mMemPerc = 0.0;
@@ -430,11 +430,11 @@ void Channel::onSequenceRestart()
 
 int Channel::cpuPerc()
 {
-    return qRound(mCpuPerc);
+    return mCpuPerc;
 }
 
 
 int Channel::memPerc()
 {
-    return qRound(mMemPerc);
+    return mMemPerc;
 }

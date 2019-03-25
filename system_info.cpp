@@ -101,6 +101,7 @@ void SystemInfo::updateCpuMem()
     mMemFree = OS::memFree();
     mMemUsed = mMemAll - mMemFree;
     mMemUsedPerc = OS::memUsedPerc();
+
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////

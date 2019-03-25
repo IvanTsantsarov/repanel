@@ -6,12 +6,22 @@
 #include "process.h"
 #include "macros.h"
 #include "uptime.h"
+#include "os.h"
 
 bool Process::mFastKill;
 
 void Process::setFastKill(bool fastKill)
 {
     mFastKill = fastKill;
+}
+
+bool Process::stats(int &cpuPerc, unsigned long long &mem)
+{
+    if( !OS::processStats(pid(), mem, mCpuLast, mCpuPerc)) {
+        return false;
+    }
+    cpuPerc = mCpuPerc;
+    return true;
 }
 
 Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject *parent ):

@@ -23,6 +23,7 @@
 
 #define UPDATE_SOUNDS_INTERVAL 1000
 
+
 OS gOS;
 
 
@@ -156,7 +157,7 @@ double OS::cpuUsage(qint64* busy)
     return qBound( 0.0, static_cast<double>(infoDelta.mBusy) / static_cast<double>(infoDelta.mTotal) * 100.0, 100.0 );
 }
 
-bool OS::processStats(int pid, unsigned long long& mem, unsigned long long& cpu)
+bool OS::processStats(qint64 pid, unsigned long long& mem, unsigned long long& cpu, int &cpu_perc)
 {
     QFile file( QString("/proc/%1/stat").arg(pid) );
     if( !file.open(QIODevice::ReadOnly)) {
@@ -168,18 +169,20 @@ bool OS::processStats(int pid, unsigned long long& mem, unsigned long long& cpu)
 
     const char* ptr = line.data();
 
-    ptr = skipParamsSpaces(ptr, 14);
+    ptr = skipParamsSpaces(ptr, 13);
     Q_ASSERT(*ptr);
     unsigned long long utime, stime, cutime, cstime;
     sscanf(ptr, "%16llu %16llu %16llu %16llu", &utime, &stime, &cutime, &cstime);
-    cpu = utime + stime + cutime + cstime;
+    unsigned long long newCpu = utime + stime + cutime + cstime;
 
-    ptr = skipParamsSpaces(ptr, 9);
+    cpu_perc = qRound( static_cast<double>(newCpu - cpu) * 100.0
+                       / static_cast<double>(sysconf(_SC_CLK_TCK)) );
+    cpu = newCpu;
+
+    ptr = skipParamsSpaces(ptr, 10);
     Q_ASSERT(*ptr);
     sscanf(ptr, "%16llu ", &mem);
-
-    unsigned long long pageSize = sysconf(_SC_PAGESIZE);
-    mem *= pageSize;
+    mem *= static_cast<unsigned long long>(sysconf(_SC_PAGESIZE));
 
     return true;
 }

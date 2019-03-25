@@ -14,6 +14,10 @@ class OS : public QObject
     QString mSuPass;
     QTimer mTimer;
 
+    // for cpu
+    static double mJiffy;
+    static double mJiffyTime;
+
     struct CpuInfo
     {
         unsigned long long mIdle = 0;
@@ -60,7 +64,7 @@ public:
 
     double cpuUsage(qint64 *busy = nullptr);
 
-    static bool processStats(int pid, unsigned long long &mem, unsigned long long &cpu);
+    static bool processStats(qint64 pid, unsigned long long &mem, unsigned long long &cpu, int &cpu_perc);
 };
 
 extern OS gOS;
