@@ -262,13 +262,18 @@ bool ChannelManager::importM3u(const QString &listStr, int group, bool isOverwri
     gChannelsConfig.resetSection();
     if( isOverwrite ) {
         gChannelsConfig.clear();
-        count = 0;
-    } else {
-        count = gChannelsConfig.Int("count");
+
         foreach (Channel* ch, mChannels) {
-            if( ch->id() > id ) {
+            delete ch;
+        }
+        mChannels.clear();
+
+    } else {
+        foreach (Channel* ch, mChannels) {
+            if( ch->id() >= id ) {
                 id = ch->id() + 1;
             }
+            count ++;
         }
     }
 
@@ -281,16 +286,21 @@ bool ChannelManager::importM3u(const QString &listStr, int group, bool isOverwri
         QString name = p.String(",", "\n");
         QString path = p.firstLine();
 
-        gChannelsConfig.setSection(STR(count++));
-        gChannelsConfig.set("id", id++);
-        gChannelsConfig.set("enabled", 0);
-        gChannelsConfig.set("name", name);
-        gChannelsConfig.set("src", path);
-        if( isCopyBk ) {
-            gChannelsConfig.set("srcBk", path);
-        }
-        gChannelsConfig.set("group", group);
+        Channel* ch = new Channel(this, id, name, path, isCopyBk ? path : "", defaultCmd, group, false);
+        mChannels[id] = ch;
+
+        gChannelsConfig.setSection(STR(count));
+        gChannelsConfig.set("id", ch->id());
+        gChannelsConfig.set("enabled", ch->isEnabled() );
+        gChannelsConfig.set("name", ch->name());
+        gChannelsConfig.set("src", ch->source());
+        gChannelsConfig.set("srcBk", ch->sourceBk());
+
+        gChannelsConfig.set("group", ch->group());
         gChannelsConfig.set("cmd", defaultCmd);
+
+        id ++;
+        count++;
     }
 
     gChannelsConfig.resetSection();
