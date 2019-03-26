@@ -372,7 +372,7 @@ bool UserPanel::respAll(RequestHttp &request, ResponseHttp &response)
         return true;
     } else if( respUsers(prefix, cmd, request, response)) {
         return true;
-    } else if( respTools(prefix, cmd, response)) {
+    } else if( respTools(prefix, cmd, request, response)) {
         return true;
     } else if( respFooter(cmd, response)) {
         return true;
@@ -523,14 +523,12 @@ bool UserPanel::respGroup(const QString &prefix, const QString &cmd, RequestHttp
         return true;
     } else if( cmd == "grG" ) {
         Group* gr = cm()->group(id);
-        if( !gr ) {
-            return true;
+        if( gr ) {
+            QJsonObject json;
+            json["name"] = gr->name();
+            json["id"] = gr->id();
+            all["group"] = json;
         }
-
-        QJsonObject json;
-        json["name"] = gr->name();
-        json["id"] = gr->id();
-        all["group"] = json;
     } else if( cmd == "grP" ) {
         QJsonArray jarr;
 
@@ -749,7 +747,7 @@ bool UserPanel::respUsers(const QString &prefix, const QString &cmd, RequestHttp
     return false;
 }
 
-bool UserPanel::respTools(const QString &prefix, const QString &cmd, ResponseHttp &response)
+bool UserPanel::respTools(const QString &prefix, const QString &cmd, RequestHttp &request, ResponseHttp &response)
 {
     if( prefix != "ts") {
         return false;
@@ -767,6 +765,19 @@ bool UserPanel::respTools(const QString &prefix, const QString &cmd, ResponseHtt
     } else if( cmd == "tsUpdate") {
         gLog.debug(0, "Update remotely.");
         gOS.runShellCmd("bash update.sh start");
+        return true;
+    } else if( cmd == "tsBackup") {
+        gLog.debug(0, "Backup remotely.");
+        gOS.runShellCmd("bash backup.sh start");
+        return true;
+    } else if( cmd == "tsRestore") {
+        gLog.debug(0, "Restore remotely.");
+        gOS.runShellCmd("bash backup.sh restore");
+        return true;
+    } else if( cmd == "tsImport") {
+        QByteArray listTxt = request.getParameter("list");
+        int group = request.getParameter("gr").toInt();
+        cm()->importM3u(listTxt, group);
         return true;
     }
 

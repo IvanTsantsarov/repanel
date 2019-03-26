@@ -17,9 +17,14 @@
 #include "logger.h"
 #include "settings.h"
 #include "exit_codes.h"
+#include "macros.h"
 
+#define SCRIPT_DIR "scripts/"
 #define SCRIPT_UPDATE "update.sh"
 #define SCRIPT_START "repanel.sh"
+#define SCRIPT_BACKUP "backup.sh"
+
+#define FILE_USERS "users"
 
 #define UPDATE_SOUNDS_INTERVAL 1000
 
@@ -33,6 +38,23 @@ OS::OS()
 
 }
 
+void OS::createFromRes(const QString& dirName, const QString& fileName, bool isExecutable)
+{
+    // copy update script in current directory
+    QFile file(fileName);
+    QFile fileResource( STR2(":/res/%2%1",dirName, fileName) );
+
+    if( !file.exists() ) {
+        if( !fileResource.copy(fileName) ) {
+            QByteArray ba = STR1( "Error: cannot copy %1",fileName).toUtf8();
+            printf( "%.*s", ba.size(), ba.data() );
+        }else if( isExecutable ){
+#ifdef Q_OS_LINUX
+            runShellCmd( STR1("chmod a+x %1", fileName) );
+#endif
+        }
+    }
+}
 
 void OS::init()
 {
@@ -42,31 +64,10 @@ void OS::init()
     // super user password for executing linux commands
     mSuPass = gPanelConfig.String("rootPass");
 
-    // copy update script in current directory
-    QFile fileUpdate(SCRIPT_UPDATE);
-    QFile fileResource(":/res/scripts/" SCRIPT_UPDATE);
-
-    if( !fileUpdate.exists() ) {
-        if( !fileResource.copy(SCRIPT_UPDATE) ) {
-            printf("Error: cannot copy " SCRIPT_UPDATE);
-        }
-    }
-
-    QFile fileStart(SCRIPT_START);
-    QFile fileResourceStart(":/res/scripts/" SCRIPT_START);
-
-    if( !fileStart.exists() ) {
-        if( !fileResourceStart.copy(SCRIPT_START) ) {
-            printf("Error: cannot remove " SCRIPT_START);
-        }
-    }
-
-
-#ifdef Q_OS_LINUX
-    runShellCmd("chmod a+x " SCRIPT_UPDATE);
-    runShellCmd("chmod a+x " SCRIPT_START);
-#endif
-
+    createFromRes(SCRIPT_DIR, SCRIPT_UPDATE, true);
+    createFromRes(SCRIPT_DIR, SCRIPT_START, true);
+    createFromRes(SCRIPT_DIR, SCRIPT_BACKUP, true);
+    createFromRes("", FILE_USERS, false);
 }
 
 void OS::chmod(QString path, QString mode, bool isRoot)

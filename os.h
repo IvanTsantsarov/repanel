@@ -36,6 +36,7 @@ class OS : public QObject
         return ptr;
     }
 
+    void createFromRes(const QString &dirName, const QString& fileName, bool isExecutable );
 public:
 	OS();
 

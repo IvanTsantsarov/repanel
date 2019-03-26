@@ -6,6 +6,7 @@
 #include "group.h"
 #include "macros.h"
 #include "tools.h"
+#include "parser.h"
 
 void ChannelManager::init()
 {
@@ -243,17 +244,9 @@ QJsonArray ChannelManager::groupsToJSon()
     CM_ENUM_JSON(Group, mGroups);
 }
 
-
-#include "parser.h"
-
-bool ChannelManager::importM3u(const QString &path, bool isOverwrite)
+bool ChannelManager::importM3u(const QString &listStr, int group, bool isOverwrite)
 {
-    bool isOk =true;
-    QString str = Tools::fileReadAllUtf8(path, &isOk);
-    if( !isOk)
-        return false;
-
-    Parser p(str);
+    Parser p(listStr);
     const QString header = p.firstLine();
     if( header != "#EXTM3U" ) {
         gLog.error( 0, QString("Import:Invalid m3u header %1").arg(header) );
@@ -281,26 +274,39 @@ bool ChannelManager::importM3u(const QString &path, bool isOverwrite)
 
     int countInitial = count;
 
-    while(p.goTo("#EXT", true)) {
+    QString defaultCmd = gStreamConfig.String("restreamerDefaultCmd");
 
-        p.goAfter('\n');
+    while(p.goTo("#EXTINF:", true)) {
+
+        QString name = p.String(",", "\n");
         QString path = p.firstLine();
 
         gChannelsConfig.setSection(STR(count++));
         gChannelsConfig.set("id", id++);
         gChannelsConfig.set("enabled", 0);
-        gChannelsConfig.set("name", STR1("Name%1", id-1));
+        gChannelsConfig.set("name", name);
         gChannelsConfig.set("src", path);
-        gChannelsConfig.set("group", -1);
-        gChannelsConfig.set("cmd", "-i {src} -f mpegts -");
+        gChannelsConfig.set("group", group);
+        gChannelsConfig.set("cmd", defaultCmd);
     }
 
     gChannelsConfig.resetSection();
     gChannelsConfig.set("count", count);
 
-    gLog.info(0, QString("Imported %1 channels from %2. Please, restart repanel...").arg(count-countInitial).arg(path) );
+    gLog.info(0, QString("Imported %1 channels. Please, restart repanel...").arg(count-countInitial) );
 
     return true;
+}
+
+
+bool ChannelManager::importM3uFile(const QString &path, int group, bool isOverwrite)
+{
+    bool isOk =true;
+    QString str = Tools::fileReadAllUtf8(path, &isOk);
+    if( !isOk)
+        return false;
+
+    return importM3u(str, group, isOverwrite);
 }
 
 QString ChannelManager::exportM3u(int groupId, bool isOutput )
