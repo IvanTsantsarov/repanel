@@ -777,7 +777,9 @@ bool UserPanel::respTools(const QString &prefix, const QString &cmd, RequestHttp
     } else if( cmd == "tsImport") {
         QByteArray listTxt = request.getParameter("list");
         int group = request.getParameter("gr").toInt();
-        cm()->importM3u(listTxt, group);
+        bool isOverwrite = request.getParameter("ov").toInt();
+        bool isCopyBk = request.getParameter("bk").toInt();
+        cm()->importM3u(listTxt, group , isOverwrite, isCopyBk );
         return true;
     }
 

@@ -244,7 +244,7 @@ QJsonArray ChannelManager::groupsToJSon()
     CM_ENUM_JSON(Group, mGroups);
 }
 
-bool ChannelManager::importM3u(const QString &listStr, int group, bool isOverwrite)
+bool ChannelManager::importM3u(const QString &listStr, int group, bool isOverwrite, bool isCopyBk)
 {
     Parser p(listStr);
     const QString header = p.firstLine();
@@ -286,6 +286,9 @@ bool ChannelManager::importM3u(const QString &listStr, int group, bool isOverwri
         gChannelsConfig.set("enabled", 0);
         gChannelsConfig.set("name", name);
         gChannelsConfig.set("src", path);
+        if( isCopyBk ) {
+            gChannelsConfig.set("srcBk", path);
+        }
         gChannelsConfig.set("group", group);
         gChannelsConfig.set("cmd", defaultCmd);
     }
@@ -299,14 +302,14 @@ bool ChannelManager::importM3u(const QString &listStr, int group, bool isOverwri
 }
 
 
-bool ChannelManager::importM3uFile(const QString &path, int group, bool isOverwrite)
+bool ChannelManager::importM3uFile(const QString &path, int group, bool isOverwrite, bool isCopyBk)
 {
     bool isOk =true;
     QString str = Tools::fileReadAllUtf8(path, &isOk);
     if( !isOk)
         return false;
 
-    return importM3u(str, group, isOverwrite);
+    return importM3u(str, group, isOverwrite, isCopyBk);
 }
 
 QString ChannelManager::exportM3u(int groupId, bool isOutput )
