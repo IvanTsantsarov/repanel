@@ -1,19 +1,19 @@
 #!/bin/bash
 
 dir=`dirname $0`
-	
+
 case "$1" in
     start)
         echo "Start backup please wait"
-		cd /repanel/
+        cd /repanel
         zip Backup.zip *.ini
         echo "Update Done!"
         ;;
     restore)
         echo "Start restore backup please wait"
-		cd /repanel/
+        cd /repanel
         unzip -o Backup.zip
-		/$dir/repanel.sh restart
+        ./repanel.sh restart
         echo "Restore Done!"
         ;;
     *)

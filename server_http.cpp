@@ -429,8 +429,8 @@ bool ResponseHttp::writeFile(const QString &path, const QByteArray& fileContent)
 void ResponseHttp::redirect(const QByteArray &location)
 {
     setStatus(301, "Moved Permanently");
-    setHeader("Location:", location);
-    setHeader("Clear-Site-Data:", "*" );
+    setHeader("Location", location);
+    setHeader("Clear-Site-Data", "*" );
     setHeader("Cache-Control","no-store, no-cache, must-revalidate" );
     setHeader("Expires", "Thu, 01 Jan 1970 00:00:00 GMT" );
 }
@@ -504,14 +504,8 @@ bool RequestHttp::parsePath(const QByteArray &data)
     ListBA path = data.split('?');
     mPath = path.first();
 
-    // ugly fix because of redirection
-    if( mPath.length() >= 2) {
-        if( mPath.left(2) == "/:" ) {
-            mPath = mPath.mid(2);
-            if( mPath.isEmpty()) {
-                mPath = "/";
-            }
-        }
+    if( mPath.isEmpty()) {
+        mPath = "/";
     }
 
     if( path.size() == 1 ) {

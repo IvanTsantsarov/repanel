@@ -42,7 +42,7 @@ void OS::createFromRes(const QString& dirName, const QString& fileName, bool isE
 {
     // copy update script in current directory
     QFile file(fileName);
-    QFile fileResource( STR2(":/res/%2%1",dirName, fileName) );
+    QFile fileResource( STR2(":/res/%1%2",dirName, fileName) );
 
     if( !file.exists() ) {
         if( !fileResource.copy(fileName) ) {

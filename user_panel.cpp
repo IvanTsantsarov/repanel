@@ -303,7 +303,7 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
     } else
     {
          if( cmd != "login") {
-             response.redirect("");
+             response.redirect("/");
              return false;
          }
 
@@ -666,6 +666,8 @@ bool UserPanel::respUsers(const QString &prefix, const QString &cmd, RequestHttp
         return false;
     }
 
+    QByteArray user_error = "/manage_users.html?error";
+
     if( "usP" == cmd  || "usR" == cmd ) {
         QJsonObject all;
         QJsonArray jarr;
@@ -704,14 +706,14 @@ bool UserPanel::respUsers(const QString &prefix, const QString &cmd, RequestHttp
             QByteArray passHashNew = request.getParameter("passNew");
 
             if( !userChangePass(name, passHashNew, &passHash, &errStr)) {
-                response.redirect("/user_error.html");
+                response.redirect(user_error);
                 response.setParam("msg", errStr);
             } else {
                 mServer->removeUser(name);
             }
             return true;
         } else {
-            response.redirect("/user_error.html");
+            response.redirect(user_error);
             response.setParam("msg", userErrorString(Error::NoAdmin) );
             return true;
         }
@@ -722,23 +724,23 @@ bool UserPanel::respUsers(const QString &prefix, const QString &cmd, RequestHttp
 
     if( "usAdd" == cmd ) {
         if( !userAdd(name, passHash, &errStr)) {
-            response.redirect("/user_error.html");
+            response.redirect(user_error);
             response.setParam("msg", errStr);
         }
         return true;
     } else if( "usDel" == cmd ) {
         if( "admin" == name ) {
-            response.redirect("/user_error.html");
+            response.redirect(user_error);
             response.setParam("msg", userErrorString(Error::AdminDel) );
         } else if( !userDel(name, nullptr, &errStr)) {
-            response.redirect("/user_error.html");
+            response.redirect(user_error);
             response.setParam("msg", errStr);
         }
         return true;
     } else if( "usPass" == cmd ) {
         QByteArray passHashNew = request.getParameter("passNew");
         if( !userChangePass(name, passHashNew, nullptr, &errStr)) {
-            response.redirect("/user_error.html");
+            response.redirect(user_error);
             response.setParam("msg", errStr);
         }
         return true;

@@ -36,10 +36,10 @@ void RequestHandlerStream::service(HttpRequest &request, HttpResponse &response)
 
         response.setStream(true);
 
-        response.setHeader("Connection:", "keep-alive");
-        response.setHeader("Pragma:", "no-cache");
+        response.setHeader("Connection", "keep-alive");
+        response.setHeader("Pragma", "no-cache");
         response.setHeader("Content-Type", "application/octet-stream");
-        response.setHeader("Accept-Ranges:", "bytes");
+        response.setHeader("Accept-Ranges", "bytes");
         response.setHeader("Transfer-Encoding", "chunked" );
 
         int channelId = request.getPath().replace("/", "").toInt();
