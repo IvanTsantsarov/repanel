@@ -111,7 +111,7 @@ bool UserPanel::userAdd(const QByteArray &name, const QByteArray &passHash, QStr
     if( mAccounts.contains(name)) {
 
         if( errStr ) {
-            *errStr = userErrorString(err);
+            *errStr = userErrorString(Error::Exists);
         }
 
         gLog.error( 0, STR1("userAdd: %1", userErrorString(Error::Exists)) );
@@ -138,9 +138,9 @@ bool UserPanel::userDel(const QByteArray &name, QByteArray* passHash, QString* e
 
         if( mAccounts.value(name) != *passHash) {
             if( errStr ) {
-                *errStr = userErrorString(Error::LoginPassOld);
+                *errStr = userErrorString(Error::LoginPass);
             }
-            gLog.error(0, userErrorString(Error::LoginPassOld));
+            gLog.error(0, userErrorString(Error::LoginPass));
             return false;
         }
     }
@@ -163,16 +163,16 @@ bool UserPanel::userChangePass(const QByteArray &name, const QByteArray &passHas
     if( passHash ) {
         if( mAccounts.value(name) != *passHash) {
             if( errStr ) {
-                *errStr = userErrorString(Error::LoginPass);
+                *errStr = userErrorString(Error::LoginPassOld);
             }
-            gLog.error(0, userErrorString(Error::LoginPass));
+            gLog.error(0, userErrorString(Error::LoginPassOld));
             return false;
         }
     }
 
     mAccounts[name] = passHashNew;
 
-    return true;
+    return Tools::saveBaMap(mAccounts, mAccountsFilePath);
 }
 
 bool UserPanel::userExists(const QByteArray &name)
