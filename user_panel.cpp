@@ -780,10 +780,12 @@ bool UserPanel::respUsers(const QString &prefix, const QString &cmd, RequestHttp
             response.setParam("msg", errStr);
             response.redirect(users_page);
         }else {
-            mServer->removeUser("admin");
-            mIsLoggedIn = false;
+            if( isChangeAdmin ) {
+                mServer->removeUser("admin");
+                mIsLoggedIn = false;
+            }
             response.setParam("done");
-            response.setParam("msg", "Password changed." );
+            response.setParam("msg", STR1( "Password of user \"%1\" changed.", QString::fromUtf8(name)) );
             response.redirect(users_page);
         }
         return true;

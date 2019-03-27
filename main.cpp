@@ -73,15 +73,6 @@ int main(int argc, char *argv[])
         do {
             qInstallMessageHandler(gQtMessageOutput);
 
-            // overwrite version file
-            QFile fileVersion(VERSION_FILE);
-            if( !fileVersion.open(QIODevice::WriteOnly) ) {
-                printf("*** Error! Cannot overwrite version file!");
-            } else {
-                fileVersion.write(VERSION);
-                fileVersion.close();
-            }
-
             QCoreApplication app(argc, argv);
             app.setApplicationName(NAME_LOW);
             app.setApplicationVersion(VERSION);
@@ -93,10 +84,13 @@ int main(int argc, char *argv[])
 
             QCommandLineOption runBackgroundOption("q", "quiet", "Run quiet (on background).");
             parser.addOption(runBackgroundOption);
+
+            parser.addVersionOption();
+            parser.addHelpOption();
+
             parser.process(app);
 
             gLog.init();
-
 
             if( parser.isSet(setDirOption)) {
                 QString dirName = parser.value(setDirOption);
@@ -125,6 +119,14 @@ int main(int argc, char *argv[])
                 OS::startAppBackground();
             }
 
+            // overwrite version file
+            QFile fileVersion(VERSION_FILE);
+            if( !fileVersion.open(QIODevice::WriteOnly) ) {
+                printf("*** Error! Cannot overwrite version file!");
+            } else {
+                fileVersion.write(VERSION);
+                fileVersion.close();
+            }
 
             gLog.setVerbose( gPanelConfig.Int("verbose") );
 
