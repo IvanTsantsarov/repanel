@@ -717,7 +717,7 @@ bool UserPanel::respUsers(const QString &prefix, const QString &cmd, RequestHttp
             } else {
                 mServer->removeUser(name);
                 mIsLoggedIn = false;
-                response.redirect("");
+                response.redirect("/login.html");
                 return true;
             }
             return true;
@@ -766,6 +766,8 @@ bool UserPanel::respUsers(const QString &prefix, const QString &cmd, RequestHttp
             response.setParam("msg", errStr);
             response.redirect(users_page);
         }else {
+            mServer->removeUser("admin");
+            mIsLoggedIn = false;
             response.setParam("done");
             response.setParam("msg", "Password changed." );
             response.redirect(users_page);
