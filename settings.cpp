@@ -30,7 +30,7 @@ void Settings::init(const QString& name, bool restoreFromResouces)
         }
 
 
-    #ifdef QT_DEBUG
+    #ifdef OVERWRITE_SETTINGS
         fileIni.remove();
         fileResourceIni.copy(name);
     #else
