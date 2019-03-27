@@ -306,7 +306,7 @@ bool ChannelManager::importM3u(const QString &listStr, int group, bool isOverwri
     gChannelsConfig.resetSection();
     gChannelsConfig.set("count", count);
 
-    gLog.info(0, QString("Imported %1 channels. Please, restart repanel...").arg(count-countInitial) );
+    gLog.info(0, QString("Imported %1 channels.").arg(count-countInitial) );
 
     return true;
 }
