@@ -13,7 +13,16 @@ Group::Group(int _section) :
 
 void Group::add(int channelId)
 {
-    mChannels.append(channelId);
+    if( !mChannels.contains(channelId)) {
+        mChannels.append(channelId);
+    }
+}
+
+void Group::remove(int channelId)
+{
+    if( mChannels.contains(channelId)) {
+        mChannels.removeOne(channelId);
+    }
 }
 
 bool Group::isInside(int channelId)

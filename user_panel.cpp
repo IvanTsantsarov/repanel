@@ -446,9 +446,23 @@ bool UserPanel::respChannels(const QString &prefix, const QString& cmd, RequestH
             int group = request.getParameter("gr").toInt();
 
             if( id >= 0 ) {
-                mServer->manager()->cm()->setChannel(id, name,  src, srcBk, cmd, group);
+                Q_ASSERT(ch);
+
+                if( ch->group() != group ) {
+                    Group* oldGroup = cm()->group(ch->group());
+                    Group* newGroup = cm()->group(group);
+                    if( oldGroup ) {
+                        oldGroup->remove(ch->id());
+                    }
+
+                    if( newGroup ) {
+                        newGroup->add(ch->id());
+                    }
+                }
+
+                cm()->setChannel(id, name,  src, srcBk, cmd, group);
             } else {
-                mServer->manager()->cm()->newChannel(name, src, srcBk, cmd, group, false );
+                cm()->newChannel(name, src, srcBk, cmd, group, false );
             }
 
             all["confirm"] = 1;

@@ -12,6 +12,7 @@ public:
     virtual ~Group(){}
 
     void add(int channelId);
+    void remove(int channelId);
     bool isInside(int channelId);
     void save(int _section);
     QList<int> channels(){ return mChannels; }
