@@ -760,7 +760,8 @@ bool UserPanel::respUsers(const QString &prefix, const QString &cmd, RequestHttp
         return true;
     } else if( "usPass" == cmd ) {
         QByteArray passHashNew = request.getParameter("passNew");
-        if( !userChangePass(name, passHashNew, &passHash, &errStr)) {
+        bool isChangeAdmin = name == "admin";
+        if( !userChangePass(name, passHashNew, isChangeAdmin ? &passHash : nullptr, &errStr)) {
             response.setParam("error");
             response.setParam("msg", errStr);
             response.redirect(users_page);
