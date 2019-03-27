@@ -50,7 +50,7 @@ int UserPanel::userInit()
     mDisableLogin = s.value("disableLogin").toBool();
 
     mErrorStrings[INT(Error::Ok)] = "Ok";
-    mErrorStrings[INT(Error::Exists)] = "User already exsists";
+    mErrorStrings[INT(Error::Exists)] = "User already exists";
     mErrorStrings[INT(Error::NotFound)] = "User not found";
     mErrorStrings[INT(Error::LoginPass)] = "Invalid password";
     mErrorStrings[INT(Error::LoginPassOld)] = "Invalid old password";
@@ -760,7 +760,7 @@ bool UserPanel::respUsers(const QString &prefix, const QString &cmd, RequestHttp
         return true;
     } else if( "usPass" == cmd ) {
         QByteArray passHashNew = request.getParameter("passNew");
-        if( !userChangePass(name, passHashNew, nullptr, &errStr)) {
+        if( !userChangePass(name, passHashNew, &passHash, &errStr)) {
             response.setParam("error");
             response.setParam("msg", errStr);
             response.redirect(users_page);
