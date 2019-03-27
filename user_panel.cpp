@@ -255,6 +255,10 @@ QString UserPanel::info()
 bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
 {
     QString path = request.getPath();
+    QString login_page = "/login.html";
+    QString index_page = "/index.html";
+    QString error_page = "/login.html?error";
+
 
     const QByteArray cmd = request.getParameter("cmd");
     bool isCmd = !cmd.isEmpty();
@@ -263,7 +267,7 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
     if( !mustLogin() ) {
         if( !isCmd || isPath ) {
             if( path == "/") {
-                path = "/index.html";
+                path = index_page;
             }
 
             if( !respFile(path, request, response)){
@@ -286,17 +290,17 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
 
      if( !isCmd ) {
         if( path == "/") {
-            path = "/login.html";
+            path = login_page;
         } else {
             QFileInfo fi(path);
             const QString ext = fi.suffix().toLower();
 
-            if( (ext == "html") && ("/login.html" != path) )
-                path = "/login.html";
+            if( (ext == "html") && (login_page != path) )
+                path = login_page;
         }
 
         if( !respFile(path, request, response)){
-            if( !respFile("/login.html", request, response)){
+            if( !respFile(login_page, request, response)){
                 return false;
             }
         }
@@ -313,7 +317,7 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
          QString errMsg;
          if( !UserPanel::userLogin(name, passHash, &errMsg) )
          {
-             respFile("/error.html", request, response);
+             respFile(error_page, request, response);
              response.setStatus(401, errMsg);
              mIsLoggedIn = false;
              mLoginTime.paused();
@@ -323,7 +327,7 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
              mIsLoggedIn = true;
              mLoginName = name;
              mLoginTime.reset();
-             respFile("/index.html", request, response);
+             respFile(index_page, request, response);
              response.setStatus(200, "OK");
          }
 
@@ -666,7 +670,7 @@ bool UserPanel::respUsers(const QString &prefix, const QString &cmd, RequestHttp
         return false;
     }
 
-    QByteArray user_error = "/manage_users.html?error";
+    QByteArray users_page = "/manage-users.html";
 
     if( "usP" == cmd  || "usR" == cmd ) {
         QJsonObject all;
@@ -706,15 +710,18 @@ bool UserPanel::respUsers(const QString &prefix, const QString &cmd, RequestHttp
             QByteArray passHashNew = request.getParameter("passNew");
 
             if( !userChangePass(name, passHashNew, &passHash, &errStr)) {
-                response.redirect(user_error);
+                response.setParam("error");
                 response.setParam("msg", errStr);
+                response.redirect(users_page);
             } else {
                 mServer->removeUser(name);
+                return true;
             }
             return true;
         } else {
-            response.redirect(user_error);
+            response.setParam("error");
             response.setParam("msg", userErrorString(Error::NoAdmin) );
+            response.redirect(users_page);
             return true;
         }
     }
@@ -724,24 +731,40 @@ bool UserPanel::respUsers(const QString &prefix, const QString &cmd, RequestHttp
 
     if( "usAdd" == cmd ) {
         if( !userAdd(name, passHash, &errStr)) {
-            response.redirect(user_error);
+            response.setParam("error");
             response.setParam("msg", errStr);
+            response.redirect(users_page);
+        }else {
+            response.setParam("done");
+            response.setParam("msg", STR1( "User \"%1\" added", QString::fromUtf8(name)) );
+            response.redirect(users_page);
         }
         return true;
     } else if( "usDel" == cmd ) {
         if( "admin" == name ) {
-            response.redirect(user_error);
+            response.setParam("error");
             response.setParam("msg", userErrorString(Error::AdminDel) );
+            response.redirect(users_page);
         } else if( !userDel(name, nullptr, &errStr)) {
-            response.redirect(user_error);
+            response.setParam("error");
             response.setParam("msg", errStr);
+            response.redirect(users_page);
+        } else {
+            response.setParam("error");
+            response.setParam("msg", STR1( "User \"%1\" removed", QString::fromUtf8(name))  );
+            response.redirect(users_page);
         }
         return true;
     } else if( "usPass" == cmd ) {
         QByteArray passHashNew = request.getParameter("passNew");
         if( !userChangePass(name, passHashNew, nullptr, &errStr)) {
-            response.redirect(user_error);
+            response.setParam("error");
             response.setParam("msg", errStr);
+            response.redirect(users_page);
+        }else {
+            response.setParam("done");
+            response.setParam("msg", "Password changed." );
+            response.redirect(users_page);
         }
         return true;
     }

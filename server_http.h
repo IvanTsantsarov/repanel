@@ -45,6 +45,7 @@ protected:
 
     static QByteArray mHttpVersionString;
 
+    typedef QList<QByteArray> BArrayList;
     typedef QMap<QByteArray, QByteArray> BArrayMap;
     BArrayMap mCookies;
     BArrayMap mHeaders;
@@ -69,6 +70,7 @@ public:
 
     bool hasCookie(const QByteArray& name);
     QByteArray getCookie(const QByteArray& name);
+    QByteArray params();
 };
 
 //////////////////////////////////////////////////////////////////////////////////
@@ -129,7 +131,7 @@ public:
 
     void setCookie(const QByteArray& name, const QVariant& value);
     void setHeader(const QByteArray& name, const QVariant& value){ mHeaders[name] = value.toString().toUtf8(); }
-    void setParam(const QByteArray& name, QVariant value){ mParams[name] = value.toString().toUtf8(); }
+    void setParam(const QByteArray& name, QVariant value = QByteArray()){ mParams[name] = value.toString().toUtf8(); }
     void setStatus(int code, const QString& txt = QString() ){ mStatus.code = code; mStatus.txt = txt;}
     void write(const QByteArray& data){ mContent.append(data); }
 
