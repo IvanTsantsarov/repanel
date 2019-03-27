@@ -20,6 +20,7 @@ public:
         Exists,
         NotFound,
         LoginPass,
+        LoginPassOld,
         EntryShort,
         EntryLong,
         EntrySimple,

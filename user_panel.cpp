@@ -53,6 +53,7 @@ int UserPanel::userInit()
     mErrorStrings[INT(Error::Exists)] = "User already exsists";
     mErrorStrings[INT(Error::NotFound)] = "User not found";
     mErrorStrings[INT(Error::LoginPass)] = "Invalid password";
+    mErrorStrings[INT(Error::LoginPassOld)] = "Invalid old password";
     mErrorStrings[INT(Error::EntryShort)] = "Entry too short";
     mErrorStrings[INT(Error::EntryLong)] = "Entry too long";
     mErrorStrings[INT(Error::EntrySimple)] = "Entry too simple";
@@ -137,9 +138,9 @@ bool UserPanel::userDel(const QByteArray &name, QByteArray* passHash, QString* e
 
         if( mAccounts.value(name) != *passHash) {
             if( errStr ) {
-                *errStr = userErrorString(Error::LoginPass);
+                *errStr = userErrorString(Error::LoginPassOld);
             }
-            gLog.error(0, userErrorString(Error::LoginPass));
+            gLog.error(0, userErrorString(Error::LoginPassOld));
             return false;
         }
     }
@@ -255,9 +256,8 @@ QString UserPanel::info()
 bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
 {
     QString path = request.getPath();
-    QString login_page = "/login.html";
-    QString index_page = "/index.html";
-    QString error_page = "/login.html?error";
+    QByteArray login_page = "/login.html";
+    QByteArray index_page = "/index.html";
 
 
     const QByteArray cmd = request.getParameter("cmd");
@@ -317,11 +317,12 @@ bool UserPanel::onRequest( RequestHttp &request, ResponseHttp &response )
          QString errMsg;
          if( !UserPanel::userLogin(name, passHash, &errMsg) )
          {
-             respFile(error_page, request, response);
-             response.setStatus(401, errMsg);
+             response.setParam("error");
+             response.setParam("msg", errMsg);
+             response.redirect(login_page);
              mIsLoggedIn = false;
              mLoginTime.paused();
-             return false;
+             return true;
          } else {
              // Logged in successful
              mIsLoggedIn = true;
@@ -715,6 +716,8 @@ bool UserPanel::respUsers(const QString &prefix, const QString &cmd, RequestHttp
                 response.redirect(users_page);
             } else {
                 mServer->removeUser(name);
+                mIsLoggedIn = false;
+                response.redirect("");
                 return true;
             }
             return true;
