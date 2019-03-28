@@ -1,6 +1,5 @@
 #include <QCoreApplication>
 #include <QDir>
-#include <QScriptEngine>
 
 #include "manager.h"
 #include "macros.h"
@@ -53,7 +52,7 @@ void Manager::printHelp()
                  "   {$}user login [name] [pass]{@}: Test user login with specified name and password\n"
                  "   {$}users{@}: Print web users info\n"
                  "   {$}verb [0..3]{@}: Set verbose level\n"
-                 "   {$}?[expression]{@}: Evaluate java expression\n"
+                 "   {$}?[expression]{@}: Evaluate java expression <not working>\n"
                  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
                  " * - To be announced" );
 
@@ -368,8 +367,8 @@ void Manager::onCommand(QString str)
     }
     MANAGER_COMMAND_ELSEIF(?)
     {
-        QScriptEngine engine;
-        gLog.answer(engine.evaluate(argStr[0]).toString());
+//        QScriptEngine engine;
+//        gLog.answer(engine.evaluate(argStr[0]).toString());
     }
     MANAGER_COMMAND_ELSE
         gLog.answer( QString("Unknown command: %1").arg(cmd) );
