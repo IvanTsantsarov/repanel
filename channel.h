@@ -63,9 +63,6 @@ private:
     Status mStatus = Status::NotRunning;
     ChannelManager* mManager = nullptr;
 
-    void setEnabled(bool is);
-    void stop();
-
     void startDelayed(bool isMainStream);
 public:
     Channel(ChannelManager* _manager, int _id, QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled);
@@ -108,6 +105,9 @@ public:
     void updateStat(unsigned long long allMem, unsigned long long allCpu);
 
     void setStatus(Status s);
+
+    void setEnabled(bool is);
+    void stop();
 
 private slots:
     void onSet();

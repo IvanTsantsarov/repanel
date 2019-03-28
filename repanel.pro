@@ -4,7 +4,7 @@ QT += network
 CONFIG += c++11 console
 CONFIG -= app_bundle
 
-#DEFINES += OVERWRITE_SETTINGS
+DEFINES += OVERWRITE_SETTINGS
 
 # The following define makes your compiler emit warnings if you use
 # any Qt feature that has been marked deprecated (the exact warnings

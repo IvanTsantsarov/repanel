@@ -39,6 +39,7 @@ void ChannelManager::reloadChanels()
         foreach (Channel* ch, mChannels) {
             delete ch;
         }
+        mChannels.clear();
     }
 
     // Load channels
@@ -269,7 +270,7 @@ bool ChannelManager::importM3u(const QString &listStr, int group, bool isOverwri
     p.goAfter('\n');
 
     int id = 1;
-    gChannelsConfig.resetSection();
+
     if( isOverwrite ) {
         gChannelsConfig.clear();
     } else {
@@ -280,7 +281,9 @@ bool ChannelManager::importM3u(const QString &listStr, int group, bool isOverwri
         }
     }
 
-    int count = mChannels.count();
+    gChannelsConfig.resetSection();
+
+    int count = isOverwrite ? 0 : mChannels.count();
     int countInitial = count;
 
     QString defaultCmd = gStreamConfig.String("restreamerDefaultCmd");
@@ -318,9 +321,17 @@ bool ChannelManager::importM3u(const QString &listStr, int group, bool isOverwri
 
     if( isOverwrite ) {
 
+        gLog.debug(0, "Kicking all clients");
         // if channels are overwritten - kick all the clients
         foreach( Client* c, mClients) {
             c->kick();
+        }
+
+        gLog.debug(0, "Stopping all channels");
+
+        // stop all the channels
+        foreach( Channel* ch, mChannels) {
+            ch->stop();
         }
 
         // and set flag to reload channels
@@ -472,6 +483,8 @@ bool ChannelManager::saveGroups()
         gGroupsConfig.set("id", gr->id());
         gGroupsConfig.set("name", gr->name());
     }
+
+    return true;
 }
 
 void ChannelManager::update()
@@ -485,11 +498,21 @@ void ChannelManager::update()
         removeClient(cl);
     }
 
-    if( mIsReloadChannels && !mClients.count()) {
-        // it's time to reload channels
-        reloadChanels();
+    bool isChannelStreaming = false;
+
+    foreach( Channel* ch, mChannels) {
+        if( ch->isStreaming() ) {
+            isChannelStreaming = true;
+            break;
+        }
+    }
+
+    if( mIsReloadChannels && !mClients.count() && !isChannelStreaming ) {
         // clear channels requests
         mChannelsRequest.clear();
+
+        // it's time to reload channels
+        reloadChanels();
     } else {
         manipulateChannelsRequest(true);
     }
