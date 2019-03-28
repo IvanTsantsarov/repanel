@@ -8,9 +8,30 @@
 #include "macros.h"
 #include "tools.h"
 #include "parser.h"
+#include "exit_codes.h"
 
 void ChannelManager::init()
 {
+    QString restreamerName = gStreamConfig.String("restreamerName");
+
+    if( restreamerName.isEmpty() ) {
+        restreamerName = "ffmpeg";
+    }
+
+    QString restreamerPath = STR1("./%1",restreamerName);
+
+    if( Tools::fileExists(restreamerPath) ) {
+        mRestreamerPath = restreamerPath;
+    }else {
+        mRestreamerPath = restreamerName;
+        restreamerPath = STR1("/usr/bin/%1", restreamerName);
+        if( !Tools::fileExists(restreamerPath) ) {
+            gLog.error(0, STR1("*** Restreamer \"%1\" not exist! Aborting...", mRestreamerPath) );
+            exit(EXIT_CODE_RESTREAMER_TOOL);
+        }
+    }
+
+
     // Load groups
     int groupsCount = gGroupsConfig.Int("count");
     gLog.info(0, QString("Loading %1 groups from %2").arg(groupsCount).arg(gGroupsConfig.name()) );

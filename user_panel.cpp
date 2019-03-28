@@ -863,7 +863,7 @@ bool UserPanel::respConfig(const QString &prefix, const QString &cmd, RequestHtt
                 continue;
             }
 
-            s->set( paramName, paramsMap.value(paramName) );
+            s->set( paramName, QString::fromUtf8(paramsMap.value(paramName)) );
         }
 
     } else {
@@ -881,6 +881,7 @@ bool UserPanel::respConfig(const QString &prefix, const QString &cmd, RequestHtt
         }
 
         QJsonObject all;
+
         all["config"] = json;
         all["header"] = mServer->manager()->headerJSon();
         response.writeJson(all);

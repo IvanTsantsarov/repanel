@@ -23,7 +23,7 @@ bool ServerStream::listen()
     connect( mServer, SIGNAL(newConnection()), this, SLOT(onNewConnection()) );
 
     QString ip = gStreamConfig.String("host");
-    int port = gStreamConfig.Int("port");
+    int port = gStreamConfig.Int("sport");
     mMaxRequestSize = gStreamConfig.Int("maxRequestSize");
     if( !mMaxRequestSize ) {
         mMaxRequestSize = 16000;

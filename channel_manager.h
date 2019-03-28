@@ -65,6 +65,8 @@ class ChannelManager : public QObject
     bool mIsReloadChannels = false;
     void reloadChanels();
 
+    QString mRestreamerPath;
+
 public:
     ~ChannelManager();
     void init();
@@ -120,6 +122,8 @@ public:
     Group *newGroup(const QString& name);
     bool deleteGroup(int id);
     bool setGroup(int id, const QString& name);
+
+    QString restreamePath(){ return mRestreamerPath; }
 };
 
 
