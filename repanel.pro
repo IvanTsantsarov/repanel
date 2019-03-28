@@ -44,7 +44,8 @@ SOURCES += \
     system_info.cpp \
     games/game.cpp \
     games/game_cowsbulls.cpp \
-    games/games.cpp
+    games/games.cpp \
+    tester.cpp
 
 
 # Default rules for deployment.
@@ -82,7 +83,8 @@ HEADERS += \
     exit_codes.h \
     system_info.h \
     games/game.h \
-    games/game_cowsbulls.h
+    games/game_cowsbulls.h \
+    tester.h
 
 
 RESOURCES += \

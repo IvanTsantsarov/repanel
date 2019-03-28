@@ -1,4 +1,5 @@
 #include "channel_manager.h"
+#include "process_stream.h"
 #include "settings.h"
 #include "logger.h"
 #include "channel.h"
@@ -10,6 +11,36 @@
 
 void ChannelManager::init()
 {
+    // Load groups
+    int groupsCount = gGroupsConfig.Int("count");
+    gLog.info(0, QString("Loading %1 groups from %2").arg(groupsCount).arg(gGroupsConfig.name()) );
+    for( int i = 0; i < groupsCount; i ++) {
+        Group* group = new Group(i);
+
+        if( mGroups.contains( group->id() ) ){
+            gLog.error(0, STR3("Group with ID=%1 already exists in %2! Skipping group from section %3", group->id(), gGroupsConfig.name(), i) );
+            delete group;
+            continue;
+        }
+
+        mGroups[group->id()] = group;
+    }
+
+    mIsReloadChannels = true;
+    reloadChanels();
+}
+
+void ChannelManager::reloadChanels()
+{
+    Q_ASSERT(mIsReloadChannels);
+
+    // clear old channels
+    if( mChannels.count()) {
+        foreach (Channel* ch, mChannels) {
+            delete ch;
+        }
+    }
+
     // Load channels
     int channelsCount = gChannelsConfig.Int("count");
     gLog.info(0, STR2( "Loading %1 channels from %2", channelsCount, gChannelsConfig.name()) );
@@ -41,43 +72,25 @@ void ChannelManager::init()
                 continue;
             }
 
+            // apply group
+            if( ch->group() != -1 ) {
+                Group* gr = mGroups.value(ch->group());
+                if( gr ) {
+                    gr->add(ch->id());
+                } else {
+                    gLog.error(0, QString("Invalid group id (%1) for channel %2").arg(ch->group()).arg(ch->id()) );
+                }
+            }
+
+
             mChannels[id] = ch;
             ch->overwriteId( id );
-
             enableChannel(id, gChannelsConfig.Bool("enabled"));
         }
     }
 
+    mIsReloadChannels = false;
     gLog.info(0, QString("Loaded %1 channes.").arg(mChannels.count()) );
-
-
-    // Load groups
-    int groupsCount = gGroupsConfig.Int("count");
-    gLog.info(0, QString("Loading %1 groups from %2").arg(groupsCount).arg(gGroupsConfig.name()) );
-    for( int i = 0; i < groupsCount; i ++) {
-        Group* group = new Group(i);
-
-        if( mGroups.contains( group->id() ) ){
-            gLog.error(0, STR3("Group with ID=%1 already exists in %2! Skipping group from section %3", group->id(), gGroupsConfig.name(), i) );
-            delete group;
-            continue;
-        }
-
-        mGroups[group->id()] = group;
-    }
-
-
-    // Assign all channels to groups
-    foreach( Channel* ch, mChannels) {
-        if( ch->group() != -1 ) {
-            Group* gr = mGroups.value(ch->group());
-            if( gr ) {
-                gr->add(ch->id());
-            } else {
-                gLog.error(0, QString("Invalid group id (%1) for channel %2").arg(ch->group()).arg(ch->id()) );
-            }
-        }
-    }
 }
 
 
@@ -255,49 +268,43 @@ bool ChannelManager::importM3u(const QString &listStr, int group, bool isOverwri
 
     p.goAfter('\n');
 
-    int count = 0;
     int id = 1;
-
-
     gChannelsConfig.resetSection();
     if( isOverwrite ) {
         gChannelsConfig.clear();
-
-        foreach (Channel* ch, mChannels) {
-            delete ch;
-        }
-        mChannels.clear();
-
     } else {
         foreach (Channel* ch, mChannels) {
             if( ch->id() >= id ) {
                 id = ch->id() + 1;
             }
-            count ++;
         }
     }
 
+    int count = mChannels.count();
     int countInitial = count;
 
     QString defaultCmd = gStreamConfig.String("restreamerDefaultCmd");
 
+    gLog.debug(0, "Importing channels...");
     while(p.goTo("#EXTINF:", true)) {
 
         QString name = p.String(",", "\n");
-        QString path = p.firstLine();
-
-        Channel* ch = new Channel(this, id, name, path, isCopyBk ? path : "", defaultCmd, group, false);
-        mChannels[id] = ch;
+        QString src = p.firstLine();
+        QString srcBk = isCopyBk ? src : "";
 
         gChannelsConfig.setSection(STR(count));
-        gChannelsConfig.set("id", ch->id());
-        gChannelsConfig.set("enabled", ch->isEnabled() );
-        gChannelsConfig.set("name", ch->name());
-        gChannelsConfig.set("src", ch->source());
-        gChannelsConfig.set("srcBk", ch->sourceBk());
-
-        gChannelsConfig.set("group", ch->group());
+        gChannelsConfig.set("id", id);
+        gChannelsConfig.set("enabled", false );
+        gChannelsConfig.set("name", name);
+        gChannelsConfig.set("src", src );
+        gChannelsConfig.set("srcBk", srcBk);
+        gChannelsConfig.set("group", group);
         gChannelsConfig.set("cmd", defaultCmd);
+
+        if( !isOverwrite) {
+            Channel* ch = new Channel(this, id, name, src, srcBk, defaultCmd, group, false);
+            mChannels[id] = ch;
+        }
 
         id ++;
         count++;
@@ -307,6 +314,19 @@ bool ChannelManager::importM3u(const QString &listStr, int group, bool isOverwri
     gChannelsConfig.set("count", count);
 
     gLog.info(0, QString("Imported %1 channels.").arg(count-countInitial) );
+
+
+    if( isOverwrite ) {
+
+        // if channels are overwritten - kick all the clients
+        foreach( Client* c, mClients) {
+            c->kick();
+        }
+
+        // and set flag to reload channels
+        mIsReloadChannels = true;
+    }
+
 
     return true;
 }
@@ -465,10 +485,16 @@ void ChannelManager::update()
         removeClient(cl);
     }
 
-    manipulateChannelsRequest(true);
+    if( mIsReloadChannels && !mClients.count()) {
+        // it's time to reload channels
+        reloadChanels();
+        // clear channels requests
+        mChannelsRequest.clear();
+    } else {
+        manipulateChannelsRequest(true);
+    }
 }
 
-#include "process_stream.h"
 
 int ChannelManager::calculateStartDelay(const Channel* fromChannel)
 {

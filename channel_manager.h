@@ -62,6 +62,9 @@ class ChannelManager : public QObject
 
     bool saveGroups();
 
+    bool mIsReloadChannels = false;
+    void reloadChanels();
+
 public:
     ~ChannelManager();
     void init();
