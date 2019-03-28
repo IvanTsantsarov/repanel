@@ -564,6 +564,8 @@ bool RequestHttp::parseParams(const QByteArray &data)
              // Parameters should be never encoded twice like this!!
              // Fix it!! TODO
              mParams[couple[0]] = QUrl::fromPercentEncoding(  QUrl::fromPercentEncoding(couple[1]).toUtf8() ).toUtf8();
+         } else {
+             mParams[couple[0]] = "";
          }
     }
 

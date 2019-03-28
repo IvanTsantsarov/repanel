@@ -83,13 +83,6 @@ void Manager::init()
                 );
     gLog.print( logo, Logger::Color::FG_YELLOW );
 
-    QString restreamerPath = gStreamConfig.String("restreamerPath");
-    if( !gOS.runShellCmd(restreamerPath)) {
-        gLog.error(0, STR2("*** Critical error! Restreamer tool \"%1\" specified in \"%2\" as \"restreamerPath\" value NOT EXISTS! Aborting...", restreamerPath, gStreamConfig.name()) );
-        gLog.flush();
-        exit(EXIT_CODE_RESTREAMER_TOOL);
-    }
-
     gLog.answer(printNetworkInterfaces());
 
     int usersCount = UserPanel::userInit();

@@ -1090,3 +1090,21 @@ bool ChannelManager::importM3u(const QString &listStr, int group, bool isOverwri
 
     return true;
 }
+
+
+QString Channel::makeStreamCommand(bool isBackStream)
+{
+    QString cmd = mCmd;
+    cmd.replace( "{src}", isBackStream ? mSourceBack : mSource);
+    QString restreamerName = gStreamConfig.String("restreamerName");
+    QString restreamerPath = STR1("./",restreamerName);
+
+    if( Tools::fileExists(restreamerPath) ) {
+        restreamerName = restreamerPath;
+    }
+
+    if( restreamerName.isEmpty() ) {
+        restreamerName = "ffmpeg";
+    }
+    return QString("%1 %2").arg(restreamerName).arg(cmd);
+}
