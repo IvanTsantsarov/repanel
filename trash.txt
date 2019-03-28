@@ -1017,3 +1017,76 @@ if( !fileStart.exists() ) {
         printf("Error: cannot remove " SCRIPT_BACKUP);
     }
 }
+
+
+bool ChannelManager::importM3u(const QString &listStr, int group, bool isOverwrite, bool isCopyBk)
+{
+    Parser p(listStr);
+    const QString header = p.firstLine();
+    if( header != "#EXTM3U" ) {
+        gLog.error( 0, QString("Import:Invalid m3u header %1").arg(header) );
+        return false;
+    }
+
+    p.goAfter('\n');
+
+    int count = 0;
+    int id = 1;
+
+
+
+    gChannelsConfig.resetSection();
+    if( isOverwrite ) {
+
+        gChannelsConfig.clear();
+        gLog.debug(0, "Deleting all channels...");
+        foreach (Channel* ch, mChannels) {
+            delete ch;
+        }
+
+        mChannels.clear();
+        gLog.debug(0, "Channels deleted");
+
+    } else {
+        foreach (Channel* ch, mChannels) {
+            if( ch->id() >= id ) {
+                id = ch->id() + 1;
+            }
+            count ++;
+        }
+    }
+
+    int countInitial = count;
+
+    QString defaultCmd = gStreamConfig.String("restreamerDefaultCmd");
+
+    gLog.debug(0, "Importing channels...");
+    while(p.goTo("#EXTINF:", true)) {
+
+        QString name = p.String(",", "\n");
+        QString path = p.firstLine();
+
+        Channel* ch = new Channel(this, id, name, path, isCopyBk ? path : "", defaultCmd, group, false);
+        mChannels[id] = ch;
+
+        gChannelsConfig.setSection(STR(count));
+        gChannelsConfig.set("id", ch->id());
+        gChannelsConfig.set("enabled", ch->isEnabled() );
+        gChannelsConfig.set("name", ch->name());
+        gChannelsConfig.set("src", ch->source());
+        gChannelsConfig.set("srcBk", ch->sourceBk());
+
+        gChannelsConfig.set("group", ch->group());
+        gChannelsConfig.set("cmd", defaultCmd);
+
+        id ++;
+        count++;
+    }
+
+    gChannelsConfig.resetSection();
+    gChannelsConfig.set("count", count);
+
+    gLog.info(0, QString("Imported %1 channels.").arg(count-countInitial) );
+
+    return true;
+}

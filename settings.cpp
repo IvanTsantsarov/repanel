@@ -31,14 +31,15 @@ void Settings::init(const QString& name, bool restoreFromResouces)
 
 
     #ifdef OVERWRITE_SETTINGS
+        gLog.info(0, QString("Deleting Settings (config): %1").arg(fileIni.fileName()));
         fileIni.remove();
-        fileResourceIni.copy(name);
-    #else
+    #endif
+
         if( !fileIni.exists() ) {
             gLog.info(0, QString("Settings (config) file not exists: %1. Copying from resources...").arg(fileIni.fileName()));
             fileResourceIni.copy(name);
         }
-    #endif
+
         fileResourceIni.flush();
 
         QFile file(name);

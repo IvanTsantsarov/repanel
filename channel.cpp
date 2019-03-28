@@ -140,6 +140,7 @@ void Channel::onSet()
 
 Channel::~Channel()
 {
+    mClients.clear();
     deleteStreams();
 }
 

@@ -72,7 +72,6 @@ public:
     Channel(ChannelManager* _manager, int _section );
     void set(QString _name, QString _source, QString _sourceBack, QString _cmd, int _group);
 
-
     ~Channel();
 
     void overwriteId(int newId){ mId = newId; }
@@ -90,7 +89,6 @@ public:
 
     bool isAboutToStart();
     bool isStarting();
-
 
     Client* addClient(Client* c);
     void removeClient(Client* c);
