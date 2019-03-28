@@ -379,15 +379,14 @@ bool UserPanel::respAll(RequestHttp &request, ResponseHttp &response)
         return true;
     } else if( respTools(prefix, cmd, request, response)) {
         return true;
+    } else if( respConfig(prefix, cmd, request, response)) {
+        return true;
     } else if( respFooter(cmd, response)) {
         return true;
     }
 
-
-
     return false;
 }
-
 
 
 bool UserPanel::respChannels(const QString &prefix, const QString& cmd, RequestHttp& request, ResponseHttp &response, int id)
@@ -831,6 +830,64 @@ bool UserPanel::respTools(const QString &prefix, const QString &cmd, RequestHttp
     }
 
     return false;
+}
+
+bool UserPanel::respConfig(const QString &prefix, const QString &cmd, RequestHttp &request, ResponseHttp &response)
+{
+    if( prefix != "cf") {
+        return false;
+    }
+
+    Settings* s = nullptr;
+    bool isSet = false;
+
+    if( cmd == "cfPanelG" || cmd == "cfPanelS") {
+        isSet = cmd == "cfPanelS";
+        s = &gPanelConfig;
+    } else if( cmd == "cfStreamG" || cmd == "cfStreamS") {
+        isSet = cmd == "cfStreamS";
+        s = &gStreamConfig;
+    } else {
+        gLog.error(0, STR1("Unknown config request %1", cmd));
+        return true;
+    }
+
+
+    if( isSet ) {
+        // set given params into config file
+        ListBA params = request.paramsNames();
+        MapBA paramsMap = request.paramsMap();
+
+        foreach( const QByteArray& paramName, params) {
+            if( paramName == "cmd") {
+                continue;
+            }
+
+            s->set( paramName, paramsMap.value(paramName) );
+        }
+
+    } else {
+        // return given params
+
+        QJsonObject json;
+
+        ListBA params = request.paramsNames();
+        foreach( const QByteArray& paramName, params) {
+            if( paramName == "cmd") {
+                continue;
+            }
+
+            json[paramName] = s->String(paramName);
+        }
+
+        QJsonObject all;
+        all["config"] = json;
+        all["header"] = mServer->manager()->headerJSon();
+        response.writeJson(all);
+        response.setStatus(200, "OK");
+    }
+
+    return true;
 }
 
 Manager *UserPanel::m()

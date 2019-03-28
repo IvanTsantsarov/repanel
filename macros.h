@@ -11,6 +11,8 @@
 #define STR2(__txt__, __arg1__, __arg2__) QString(__txt__ ).arg(__arg1__).arg(__arg2__)
 #define STR3(__txt__, __arg1__, __arg2__, __arg3__) QString(__txt__ ).arg(__arg1__).arg(__arg2__).arg(__arg3__)
 
+#define MapBA QMap<QByteArray, QByteArray>
 #define ListBA QList<QByteArray>
+
 
 #endif // MACROS_H

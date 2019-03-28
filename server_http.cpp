@@ -81,7 +81,7 @@ QByteArray ProtocolHttp::params()
     }
 
     bool isFirst = true;
-    BArrayList keys = mParams.keys();
+    ListBA keys = mParams.keys();
     foreach( QByteArray key, keys ) {
 
         if( isFirst ) {

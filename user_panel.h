@@ -75,6 +75,8 @@ private:
     bool respClients(const QString& prefix, const QString& cmd,  ResponseHttp &response, int id );
     bool respUsers(const QString& prefix, const QString& cmd, RequestHttp &request,  ResponseHttp &response);
     bool respTools(const QString& prefix, const QString& cmd, RequestHttp &request, ResponseHttp &response);
+    bool respConfig(const QString& prefix, const QString& cmd, RequestHttp &request, ResponseHttp &response);
+
 
     ServerPanel* mServer = nullptr;
     Manager* m();

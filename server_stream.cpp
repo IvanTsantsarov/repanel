@@ -25,6 +25,9 @@ bool ServerStream::listen()
     QString ip = gStreamConfig.String("host");
     int port = gStreamConfig.Int("port");
     mMaxRequestSize = gStreamConfig.Int("maxRequestSize");
+    if( !mMaxRequestSize ) {
+        mMaxRequestSize = 16000;
+    }
 
     QHostAddress address;
     if( ip.isEmpty() ) {

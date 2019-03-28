@@ -4,9 +4,10 @@
 #include <QObject>
 #include <QAbstractSocket>
 #include <QHostAddress>
-#include  <QUuid>
-#include  <QJsonObject>
+#include <QUuid>
+#include <QJsonObject>
 
+#include "macros.h"
 
 class QTcpSocket;
 class QTcpServer;
@@ -45,11 +46,9 @@ protected:
 
     static QByteArray mHttpVersionString;
 
-    typedef QList<QByteArray> BArrayList;
-    typedef QMap<QByteArray, QByteArray> BArrayMap;
-    BArrayMap mCookies;
-    BArrayMap mHeaders;
-    BArrayMap mParams;
+    MapBA mCookies;
+    MapBA mHeaders;
+    MapBA mParams;
     QByteArray mContent;
     int mContentLength = -1;
 
@@ -71,6 +70,8 @@ public:
     bool hasCookie(const QByteArray& name);
     QByteArray getCookie(const QByteArray& name);
     QByteArray params();
+    MapBA paramsMap(){ return mParams; }
+    ListBA paramsNames(){ return mParams.keys(); }
 };
 
 //////////////////////////////////////////////////////////////////////////////////

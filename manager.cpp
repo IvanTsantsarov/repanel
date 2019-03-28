@@ -118,7 +118,7 @@ void Manager::init()
 
     mSystemInfo->init( getNetworkInterface(), refreshTimeout);
 
-    if( gStreamConfig.Bool("enabled") ) {
+    if( !gStreamConfig.Bool("disable") ) {
         mChannelManager->init();
         if( !mServerStream->listen() )
         {
@@ -133,7 +133,7 @@ void Manager::init()
     }
 
 
-    if( gPanelConfig.Bool("enabled") ) {
+    if( !gPanelConfig.Bool("disabled") ) {
         if( !mServerPanel->listen(this) )
         {
             gLog.error(0, "Error listening for users and aboring. Is it port free?");
