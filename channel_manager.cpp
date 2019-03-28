@@ -1,4 +1,5 @@
 #include "channel_manager.h"
+#include "process_stream.h"
 #include "settings.h"
 #include "logger.h"
 #include "channel.h"
@@ -484,10 +485,16 @@ void ChannelManager::update()
         removeClient(cl);
     }
 
-    manipulateChannelsRequest(true);
+    if( mIsReloadChannels && !mClients.count()) {
+        // it's time to reload channels
+        reloadChanels();
+        // clear channels requests
+        mChannelsRequest.clear();
+    } else {
+        manipulateChannelsRequest(true);
+    }
 }
 
-#include "process_stream.h"
 
 int ChannelManager::calculateStartDelay(const Channel* fromChannel)
 {
