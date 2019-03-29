@@ -404,6 +404,21 @@ QString ChannelManager::exportM3u(int groupId, bool isOutput )
     return result;
 }
 
+QStringList ChannelManager::exportOutputs(int groupId)
+{
+    QStringList outputs;
+    QString ip = gStreamConfig.String("ipM3u");
+    QString port = gStreamConfig.String("port");
+    QString path = STR2("http://%1:%2/", ip, port );
+
+    ChannelList list = channelsFromGroup(groupId);
+    foreach( Channel* ch, list ) {
+        outputs.append( STR2("%1/%2", path, ch->id()) );
+    }
+
+    return outputs;
+}
+
 bool ChannelManager::deleteChannel(int id)
 {
     Channel* ch = channel(id);
