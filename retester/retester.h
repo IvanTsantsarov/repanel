@@ -41,6 +41,7 @@ private slots:
     void onData();
     void onConnected();
     void onDisconnected();
+    void onError(QAbstractSocket::SocketError);
 };
 
 

@@ -87,8 +87,14 @@ void RetesterStream::onStarted()
     connect(mSocket, SIGNAL(connected()), this, SLOT(onConnected()));
     connect(mSocket, SIGNAL(readyRead()), this, SLOT(onData()) );
     connect(mSocket, SIGNAL(disconnected()), this, SLOT(onDisconnected()));
-    // connect(mSocket, SLOT(error(QAbstractSocket::SocketError)), this, SLOT(onError(QAbstractSocket::SocketError)) );
+    connect(mSocket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(onError(QAbstractSocket::SocketError)) );
 }
+
+void RetesterStream::onError(QAbstractSocket::SocketError)
+{
+    qCritical() << "Error connecting " << info() << " " << mSocket->errorString();
+}
+
 
 void RetesterStream::onFinished()
 {
@@ -102,7 +108,7 @@ void RetesterStream::onFinished()
     if( mSocket ) {
         disconnect(mSocket, SIGNAL(readyRead()), this, SLOT(onData()) );
         disconnect(mSocket, SIGNAL(disconnected()), this, SLOT(onDisconnected()));
-        // disconnect(mSocket, SLOT(error(QAbstractSocket::SocketError)), this, SLOT(onError(QAbstractSocket::SocketError)) );
+        disconnect(mSocket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(onError(QAbstractSocket::SocketError)) );
         mSocket->close();
         mSocket->deleteLater();
         mSocket = nullptr;
@@ -240,7 +246,9 @@ void Retester::stopStreams()
 void Retester::onUpdate()
 {
     foreach( RetesterStream* stream, mStreams ) {
-        qInfo() << stream->info() << "=>" << stream->bitrate();
+        if( stream->isConnected()) {
+            qInfo() << stream->info() << "=>" << stream->bitrate();
+        }
     }
 }
 
