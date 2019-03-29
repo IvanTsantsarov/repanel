@@ -189,7 +189,7 @@ void Tester::stopStreams()
 void Tester::onUpdate()
 {
     foreach( TesterStream* stream, mStreams ) {
-        qInfo() << stream->bitrate() << "\n";
+        qInfo() << stream->info() << "=>" << stream->bitrate() << "\n";
     }
 }
 
