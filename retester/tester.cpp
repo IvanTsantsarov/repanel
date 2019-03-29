@@ -7,8 +7,7 @@
 
 #define TESTER_CONNECTED_TIMEOUT 2000
 #define TESTER_UPDATE_INTERVAL 1000
-
-#define STREAMS_FILE "streams"
+#define TESTER_STREAMS_FILE "streams"
 
 #define KiB 1024ULL
 #define MiB (KiB*KiB)
@@ -82,7 +81,8 @@ void TesterStream::onStarted()
         return;
     }
 
-    mTimer.start();
+    mTimer = new QElapsedTimer;
+    mTimer->start();
 
     connect(mSocket, SIGNAL(readyRead()), this, SLOT(onData()) );
     connect(mSocket, SIGNAL(disconnected()), this, SLOT(onDisconnected()));
@@ -92,6 +92,11 @@ void TesterStream::onStarted()
 void TesterStream::onFinished()
 {
     qDebug()<< "Thread finsihed:" << info();
+
+    if( mTimer ) {
+        delete mTimer;
+        mTimer = nullptr;
+    }
 
     if( mSocket ) {
         disconnect(mSocket, SIGNAL(readyRead()), this, SLOT(onData()) );
@@ -118,8 +123,8 @@ TesterStream::~TesterStream()
 void TesterStream::onData()
 {
     QByteArray data = mSocket->readAll();
-    mBitrate = 8000LL * data.size() / mTimer.elapsed();
-    mTimer.restart();
+    mBitrate = 8000LL * data.size() / mTimer->elapsed();
+    mTimer->restart();
 }
 
 void TesterStream::onDisconnected()
@@ -130,8 +135,8 @@ void TesterStream::onDisconnected()
 
 Tester::Tester()
 {
-    connect(&mTimer, SIGNAL(timeout), this, SLOT(onUpdate));
-    mTimer.start(TESTER_UPDATE_INTERVAL);
+    connect(&mTimer, SIGNAL(timeout()), this, SLOT(onUpdate()));
+    mTimer.start(TESTER_UPDATE_INTERVAL); // TODO: QObject::startTimer: Timers can only be used with threads started with QThread
 }
 
 Tester::~Tester()
@@ -141,14 +146,14 @@ Tester::~Tester()
 
 bool Tester::startStreams()
 {
-    QFile f(STREAMS_FILE);
+    QFile f(TESTER_STREAMS_FILE);
     if(!f.exists()) {
-        qCritical() << "Streams file not exists:" << STREAMS_FILE;
+        qCritical() << "Streams file not exists:" << TESTER_STREAMS_FILE;
         return false;
     }
 
     if( !f.open(QIODevice::ReadOnly)) {
-        qCritical() << "Streams file error opening:" << STREAMS_FILE;
+        qCritical() << "Streams file error opening:" << TESTER_STREAMS_FILE;
         return false;
     }
 
@@ -159,7 +164,7 @@ bool Tester::startStreams()
         line = f.readLine();
     }
 
-    qInfo() << "Read" << outputs.count() << "lines from " << STREAMS_FILE;
+    qInfo() << "Read" << outputs.count() << "lines from " << TESTER_STREAMS_FILE;
 
     foreach( QString path, outputs) {
         QString host = path.left(path.indexOf(':'));

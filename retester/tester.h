@@ -12,7 +12,7 @@ class ChannelManager;
 class TesterStream : public QObject {
     Q_OBJECT
 
-    QElapsedTimer mTimer;
+    QElapsedTimer* mTimer = nullptr;
     quint64 mBitrate = 0;
 
     QThread* mThread = nullptr;
