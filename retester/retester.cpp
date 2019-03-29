@@ -1,13 +1,14 @@
 #include <QFile>
 #include <QThread>
 #include <QHostAddress>
+#include <QCoreApplication>
 
 #include "../macros.h"
-#include "tester.h"
+#include "retester.h"
+#include "common_defs.h"
 
 #define TESTER_CONNECTED_TIMEOUT 2000
 #define TESTER_UPDATE_INTERVAL 1000
-#define TESTER_STREAMS_FILE "streams"
 
 #define KiB 1024ULL
 #define MiB (KiB*KiB)
@@ -44,10 +45,11 @@ QString ebibitsString(quint64 val)
 }
 
 
-TesterStream::TesterStream(const QString &host, int port)
+RetesterStream::RetesterStream(const QString &host, int port, const QString &path)
 {
     mHost = host;
     mPort = port;
+    mPath = path;
 
     mThread = new QThread;
     connect(mThread, SIGNAL(started()), this, SLOT(onStarted()));
@@ -55,23 +57,23 @@ TesterStream::TesterStream(const QString &host, int port)
     mThread->start();
 }
 
-QString TesterStream::info()
+QString RetesterStream::info()
 {
     return STR2("%1:%2", mHost, mPort);
 }
 
-bool TesterStream::error(const QString &msg)
+bool RetesterStream::error(const QString &msg)
 {
     qCritical() << STR2("Stream:%1:%2", msg, info());
     return false;
 }
 
-QString TesterStream::bitrate()
+QString RetesterStream::bitrate()
 {
     return ebibitsString(mBitrate);
 }
 
-void TesterStream::onStarted()
+void RetesterStream::onStarted()
 {
     mSocket = new QTcpSocket;
     connect(mSocket, SIGNAL(), this, SLOT() );
@@ -89,7 +91,7 @@ void TesterStream::onStarted()
     connect(mSocket, SLOT(error(QAbstractSocket::SocketError)), this, SLOT(onError(QAbstractSocket::SocketError)) );
 }
 
-void TesterStream::onFinished()
+void RetesterStream::onFinished()
 {
     qDebug()<< "Thread finsihed:" << info();
 
@@ -108,7 +110,7 @@ void TesterStream::onFinished()
     }
 }
 
-TesterStream::~TesterStream()
+RetesterStream::~RetesterStream()
 {
     if( mThread ) {
         mThread->exit();
@@ -120,40 +122,42 @@ TesterStream::~TesterStream()
 }
 
 
-void TesterStream::onData()
+void RetesterStream::onData()
 {
     QByteArray data = mSocket->readAll();
-    mBitrate = 8000LL * data.size() / mTimer->elapsed();
+    mBitrate = 8000ULL * static_cast<quint64>(data.size()) / static_cast<quint64>(mTimer->elapsed());
     mTimer->restart();
 }
 
-void TesterStream::onDisconnected()
+void RetesterStream::onDisconnected()
 {
     qInfo()<< "Stream disconnected:" << info();
 }
 
 
-Tester::Tester()
+Retester::Retester()
 {
+    mTimer.moveToThread(qApp->instance()->thread());
+
     connect(&mTimer, SIGNAL(timeout()), this, SLOT(onUpdate()));
     mTimer.start(TESTER_UPDATE_INTERVAL); // TODO: QObject::startTimer: Timers can only be used with threads started with QThread
 }
 
-Tester::~Tester()
+Retester::~Retester()
 {
     stopStreams();
 }
 
-bool Tester::startStreams()
+bool Retester::startStreams()
 {
-    QFile f(TESTER_STREAMS_FILE);
+    QFile f(RETESTER_STREAMS_FILE);
     if(!f.exists()) {
-        qCritical() << "Streams file not exists:" << TESTER_STREAMS_FILE;
+        qCritical() << "Streams file not exists:" << RETESTER_STREAMS_FILE;
         return false;
     }
 
     if( !f.open(QIODevice::ReadOnly)) {
-        qCritical() << "Streams file error opening:" << TESTER_STREAMS_FILE;
+        qCritical() << "Streams file error opening:" << RETESTER_STREAMS_FILE;
         return false;
     }
 
@@ -164,32 +168,57 @@ bool Tester::startStreams()
         line = f.readLine();
     }
 
-    qInfo() << "Read" << outputs.count() << "lines from " << TESTER_STREAMS_FILE;
+    qInfo() << "Read" << outputs.count() << "lines from " << RETESTER_STREAMS_FILE;
 
+    int lineNum = 0;
     foreach( QString path, outputs) {
-        QString host = path.left(path.indexOf(':'));
-        int port = path.right(path.length() - host.length()).toInt();
+        lineNum ++;
+        int index = path.indexOf(':');
+        if( index < 0 ) {
+            qCritical() << "Error parsing " << RETESTER_STREAMS_FILE <<" - symbol \":\" not found in line " << lineNum;
+            continue;
+        }
 
-        mStreams.append(new TesterStream(host, port));
+        index = path.indexOf(':', index + 1);
+        if( index < 0 ) {
+            qCritical() << "Error parsing " << RETESTER_STREAMS_FILE <<" - second symbol \":\" not found in line " << lineNum;
+            continue;
+        }
+
+        QString host = path.left(index);
+        index ++;
+        int end = path.indexOf('/', index);
+        if( index < 0 ) {
+            qCritical() << "Error parsing " << RETESTER_STREAMS_FILE <<" - symbol \"/\" not found in line " << lineNum;
+            continue;
+        }
+
+        QString portStr = path.mid(index, end - index);
+        int port = portStr.toInt();
+
+        QString subPath = path.mid(end).trimmed();
+        mStreams.append(new RetesterStream(host, port, subPath));
     }
+
+    qInfo() << " Started " << mStreams.count() << " streams";
 
     return true;
 }
 
 
-void Tester::stopStreams()
+void Retester::stopStreams()
 {
-    foreach( TesterStream* stream, mStreams ) {
+    foreach( RetesterStream* stream, mStreams ) {
         delete stream;
     }
 
     mStreams.clear();
 }
 
-void Tester::onUpdate()
+void Retester::onUpdate()
 {
-    foreach( TesterStream* stream, mStreams ) {
-        qInfo() << stream->info() << "=>" << stream->bitrate() << "\n";
+    foreach( RetesterStream* stream, mStreams ) {
+        qInfo() << stream->info() << "=>" << stream->bitrate();
     }
 }
 

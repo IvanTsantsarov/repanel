@@ -9,7 +9,7 @@
 class QTcpSocket;
 class ChannelManager;
 
-class TesterStream : public QObject {
+class RetesterStream : public QObject {
     Q_OBJECT
 
     QElapsedTimer* mTimer = nullptr;
@@ -18,11 +18,11 @@ class TesterStream : public QObject {
     QThread* mThread = nullptr;
     QTcpSocket* mSocket = nullptr;
 
-    QString mHost;
+    QString mHost, mPath;
     int mPort = 0;
 public:
-    TesterStream(const QString& host, int port);
-    ~TesterStream();
+    RetesterStream(const QString& host, int port, const QString& path);
+    ~RetesterStream();
 
     QString info();
     bool error(const QString& msg);
@@ -36,17 +36,17 @@ private slots:
 };
 
 
-class Tester : public QObject
+class Retester : public QObject
 {
     Q_OBJECT
 
-    QList<TesterStream*> mStreams;
+    QList<RetesterStream*> mStreams;
 
     QTimer mTimer;
 
 public:
-    Tester();
-    ~Tester();
+    Retester();
+    ~Retester();
     bool startStreams();
     void stopStreams();
 private slots:

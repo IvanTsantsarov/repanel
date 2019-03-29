@@ -409,7 +409,7 @@ QStringList ChannelManager::exportOutputs(int groupId)
     QStringList outputs;
     QString ip = gStreamConfig.String("ipM3u");
     QString port = gStreamConfig.String("port");
-    QString path = STR2("http://%1:%2/", ip, port );
+    QString path = STR2("http://%1:%2", ip, port );
 
     ChannelList list = channelsFromGroup(groupId);
     foreach( Channel* ch, list ) {
@@ -417,6 +417,30 @@ QStringList ChannelManager::exportOutputs(int groupId)
     }
 
     return outputs;
+}
+
+bool ChannelManager::exportOutputsFile(const QString &path, int groupId)
+{
+    QFile f(path);
+    if( !f.open(QIODevice::WriteOnly)) {
+        gLog.error(0, STR1("Cannot export channels into file \"%1\"", path));
+        return false;
+    }
+
+    QStringList list = exportOutputs(groupId);
+    bool isFirstRow = true;
+    foreach( QString row, list) {
+        if( isFirstRow ) {
+            isFirstRow = false;
+        } else {
+            f.write("\n");
+        }
+
+        f.write(row.toUtf8());
+    }
+
+    gLog.info(0, STR2("Export %1 channels into file \"%2\"", list.count(), path));
+    return true;
 }
 
 bool ChannelManager::deleteChannel(int id)

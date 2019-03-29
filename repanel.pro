@@ -81,7 +81,8 @@ HEADERS += \
     exit_codes.h \
     system_info.h \
     games/game.h \
-    games/game_cowsbulls.h
+    games/game_cowsbulls.h \
+    retester/common_defs.h
 
 
 RESOURCES += \

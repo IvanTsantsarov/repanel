@@ -1,6 +1,7 @@
 #include <QCoreApplication>
 #include <QDir>
 
+#include "retester/common_defs.h"
 #include "manager.h"
 #include "macros.h"
 #include "os.h"
@@ -46,6 +47,7 @@ void Manager::printHelp()
                  "   {$}r{@}: Repeat last command\n"
                  "   {$}pussy{@}: Yet another sweety\n"
                  "   {$}restart{@}: Restart Repanel. You can use also command \"brexit\"\n"
+                 "   {$}retester [channels]{@}: export channels file for retester in file\n"
                  "   {$}stream [id]{@}: Print stream info\n"
                  "   {$}user add [name] [pass]{@}: Add user with specified name and password\n"
                  "   {$}user del [name]{@}: Delete user with specified name\n"
@@ -327,6 +329,8 @@ void Manager::onCommand(QString str)
         gLog.answer(gPussy.get() );
     MANAGER_COMMAND_ELSEIF(restart)
         gOS.restartApp();
+    MANAGER_COMMAND_ELSEIF(retester)
+            cm()->exportOutputsFile(RETESTER_STREAMS_FILE);
     MANAGER_COMMAND_ELSEIF(brexid)
             gOS.restartApp();
     MANAGER_COMMAND_ELSEIF(verb)
