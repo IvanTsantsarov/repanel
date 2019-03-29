@@ -59,7 +59,7 @@ RetesterStream::RetesterStream(const QString &host, int port, const QString &pat
 
 QString RetesterStream::info()
 {
-    return STR2("%1:%2", mHost, mPort);
+    return STR3("%1:%2%3", mHost, mPort, mPath);
 }
 
 bool RetesterStream::error(const QString &msg)
@@ -73,22 +73,21 @@ QString RetesterStream::bitrate()
     return ebibitsString(mBitrate);
 }
 
+void RetesterStream::exit()
+{
+    mThread->exit(0);
+}
+
 void RetesterStream::onStarted()
 {
     mSocket = new QTcpSocket;
-    connect(mSocket, SIGNAL(), this, SLOT() );
+    // connect(mSocket, SIGNAL(), this, SLOT() );
     mSocket->connectToHost(mHost, static_cast<quint16>(mPort));
-    if( !mSocket->waitForConnected(TESTER_CONNECTED_TIMEOUT) ) {
-        error("Stream connection timeout");
-        return;
-    }
 
-    mTimer = new QElapsedTimer;
-    mTimer->start();
-
+    connect(mSocket, SIGNAL(connected()), this, SLOT(onConnected()));
     connect(mSocket, SIGNAL(readyRead()), this, SLOT(onData()) );
     connect(mSocket, SIGNAL(disconnected()), this, SLOT(onDisconnected()));
-    connect(mSocket, SLOT(error(QAbstractSocket::SocketError)), this, SLOT(onError(QAbstractSocket::SocketError)) );
+    // connect(mSocket, SLOT(error(QAbstractSocket::SocketError)), this, SLOT(onError(QAbstractSocket::SocketError)) );
 }
 
 void RetesterStream::onFinished()
@@ -103,11 +102,13 @@ void RetesterStream::onFinished()
     if( mSocket ) {
         disconnect(mSocket, SIGNAL(readyRead()), this, SLOT(onData()) );
         disconnect(mSocket, SIGNAL(disconnected()), this, SLOT(onDisconnected()));
-        disconnect(mSocket, SLOT(error(QAbstractSocket::SocketError)), this, SLOT(onError(QAbstractSocket::SocketError)) );
+        // disconnect(mSocket, SLOT(error(QAbstractSocket::SocketError)), this, SLOT(onError(QAbstractSocket::SocketError)) );
         mSocket->close();
         mSocket->deleteLater();
         mSocket = nullptr;
     }
+
+    mIsFinished = true;
 }
 
 RetesterStream::~RetesterStream()
@@ -127,6 +128,20 @@ void RetesterStream::onData()
     QByteArray data = mSocket->readAll();
     mBitrate = 8000ULL * static_cast<quint64>(data.size()) / static_cast<quint64>(mTimer->elapsed());
     mTimer->restart();
+}
+
+void RetesterStream::onConnected()
+{
+    mIsConnected = true;
+
+    qInfo() << "Stream " << info() << " connected. Sending HTTP request...";
+
+    // send request
+    QString request = STR1("GET %1 HTTP/1.1\r\nUser-Agent:Retester\r\n\r\n", mPath);
+    mSocket->write(request.toUtf8());
+
+    mTimer = new QElapsedTimer;
+    mTimer->start();
 }
 
 void RetesterStream::onDisconnected()
@@ -209,6 +224,13 @@ bool Retester::startStreams()
 void Retester::stopStreams()
 {
     foreach( RetesterStream* stream, mStreams ) {
+
+        stream->exit();
+
+        while(!stream->isFinished()) {
+            qApp->instance()->thread()->wait(10);
+        }
+
         delete stream;
     }
 

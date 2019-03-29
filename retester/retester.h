@@ -20,6 +20,10 @@ class RetesterStream : public QObject {
 
     QString mHost, mPath;
     int mPort = 0;
+
+    bool mIsConnected = false;
+    bool mIsFinished = false;
+
 public:
     RetesterStream(const QString& host, int port, const QString& path);
     ~RetesterStream();
@@ -27,11 +31,15 @@ public:
     QString info();
     bool error(const QString& msg);
     QString bitrate();
+    bool isConnected(){ return mIsConnected; }
+    bool isFinished(){ return mIsFinished; }
+    void exit();
 
 private slots:
     void onStarted();
     void onFinished();
     void onData();
+    void onConnected();
     void onDisconnected();
 };
 
