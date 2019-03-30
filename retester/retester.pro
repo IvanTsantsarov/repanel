@@ -27,3 +27,6 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 HEADERS += \
     common_defs.h \
     retester.h
+
+DISTFILES += \
+    trash.txt

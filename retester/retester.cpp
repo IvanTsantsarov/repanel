@@ -1,6 +1,7 @@
 #include <QFile>
 #include <QThread>
 #include <QHostAddress>
+#include <QUrl>
 #include <QCoreApplication>
 
 #include "../macros.h"
@@ -140,7 +141,7 @@ void RetesterStream::onConnected()
 {
     mIsConnected = true;
 
-    qInfo() << "Stream " << info() << " connected. Sending HTTP request...";
+    qDebug() << "Stream " << info() << " connected. Sending HTTP request...";
 
     // send request
     QString request = STR1("GET %1 HTTP/1.1\r\nUser-Agent:Retester\r\n\r\n", mPath);
@@ -152,7 +153,7 @@ void RetesterStream::onConnected()
 
 void RetesterStream::onDisconnected()
 {
-    qInfo()<< "Stream disconnected:" << info();
+    qDebug()<< "Stream disconnected:" << info();
 }
 
 
@@ -185,43 +186,33 @@ bool Retester::startStreams()
     QStringList outputs;
     QString line = f.readLine();
     while( line.length()) {
-        outputs.append(line);
+        outputs.append(line.trimmed());
         line = f.readLine();
     }
 
-    qInfo() << "Read" << outputs.count() << "lines from " << RETESTER_STREAMS_FILE;
+    qDebug() << "Read" << outputs.count() << "lines from " << RETESTER_STREAMS_FILE;
+
+
 
     int lineNum = 0;
-    foreach( QString path, outputs) {
+    foreach( QString line, outputs) {
         lineNum ++;
-        int index = path.indexOf(':');
-        if( index < 0 ) {
-            qCritical() << "Error parsing " << RETESTER_STREAMS_FILE <<" - symbol \":\" not found in line " << lineNum;
+
+        QUrl url(line);
+        if( url.host().isEmpty() ) {
+            qCritical() << "Missing host at line " << lineNum;
             continue;
         }
 
-        index = path.indexOf(':', index + 1);
-        if( index < 0 ) {
-            qCritical() << "Error parsing " << RETESTER_STREAMS_FILE <<" - second symbol \":\" not found in line " << lineNum;
+        if( !url.port() ) {
+            qCritical() << "Missing port at line " << lineNum;
             continue;
         }
 
-        QString host = path.left(index);
-        index ++;
-        int end = path.indexOf('/', index);
-        if( index < 0 ) {
-            qCritical() << "Error parsing " << RETESTER_STREAMS_FILE <<" - symbol \"/\" not found in line " << lineNum;
-            continue;
-        }
-
-        QString portStr = path.mid(index, end - index);
-        int port = portStr.toInt();
-
-        QString subPath = path.mid(end).trimmed();
-        mStreams.append(new RetesterStream(host, port, subPath));
+        mStreams.append(new RetesterStream(url.host(), url.port(), url.path()));
     }
 
-    qInfo() << " Started " << mStreams.count() << " streams";
+    qDebug() << " Started " << mStreams.count() << " streams";
 
     return true;
 }
@@ -245,10 +236,18 @@ void Retester::stopStreams()
 
 void Retester::onUpdate()
 {
+    bool isFinished = true;
     foreach( RetesterStream* stream, mStreams ) {
         if( stream->isConnected()) {
-            qInfo() << stream->info() << "=>" << stream->bitrate();
+            qDebug() << stream->info() << "=>" << stream->bitrate();
+        } else  if( !stream->isFinished() ) {
+            isFinished = false;
         }
+    }
+
+    if( isFinished ) {
+        qDebug() << "All threads finished! Bye!";
+        qApp->quit();
     }
 }
 

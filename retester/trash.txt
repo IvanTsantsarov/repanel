@@ -1,0 +1,31 @@
+int lineNum = 0;
+foreach( QString line, outputs) {
+
+
+    lineNum ++;
+    int index = line.indexOf(':');
+    if( index < 0 ) {
+        qCritical() << "Error parsing " << RETESTER_STREAMS_FILE <<" - symbol \":\" not found in line " << lineNum;
+        continue;
+    }
+
+    index = line.indexOf(':', index + 1);
+    if( index < 0 ) {
+        qCritical() << "Error parsing " << RETESTER_STREAMS_FILE <<" - second symbol \":\" not found in line " << lineNum;
+        continue;
+    }
+
+    QString host = line.mid(index);
+    index ++;
+    int end = line.indexOf('/', index);
+    if( index < 0 ) {
+        qCritical() << "Error parsing " << RETESTER_STREAMS_FILE <<" - symbol \"/\" not found in line " << lineNum;
+        continue;
+    }
+
+    QString portStr = line.mid(index, end - index);
+    int port = portStr.toInt();
+
+    QString path = line.mid(end).trimmed();
+    mStreams.append(new RetesterStream(host, port, path));
+}
