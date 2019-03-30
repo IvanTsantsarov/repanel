@@ -111,7 +111,7 @@ public:
 
     typedef QList<Entry> Entries;
 
-    Entry mLastEntry;
+    QVector<Entry> mEntries;
     void appendToFile(const QString &str, Type type , int verbose);
 
     bool mIsModern = true;

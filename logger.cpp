@@ -18,7 +18,7 @@
 #define CU_CMD CU_ESC "["
 
 #define LOG_UPDATE_TIMEOUT 200
-#define LOG_VERBOSE0_COUNT 1000
+#define LOG_ENTRIES_MAX_COUNT 1000
 
 Logger gLog;
 
@@ -37,12 +37,13 @@ void Logger::appendToFile(const QString &str, Type type, int verbose )
 
     QString all = QString("%1%2%3").arg(head).arg(typeStr).arg(str);
 
-    mLastEntry.mTick ++;
-    mLastEntry.mMsg = str;
-    mLastEntry.mDt = dt;
-    mLastEntry.mType = type;
-    mLastEntry.mVerb = verbose;
-
+    Entry entry;
+    entry.mTick ++;
+    entry.mMsg = str;
+    entry.mDt = dt;
+    entry.mType = type;
+    entry.mVerb = verbose;
+    mEntries.append(entry);
 
     all.append("\n");
     if( !mFile->write(all.toUtf8()) )
