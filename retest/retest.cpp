@@ -85,6 +85,10 @@ void RetestStream::exit()
 
 void RetestStream::update()
 {
+    if( !mDataSize) {
+        return;
+    }
+
     quint64 elapsed = static_cast<quint64>(mTimerBitrate->elapsed());
     if( !elapsed ) {
         elapsed = 1;
@@ -273,6 +277,7 @@ void Retest::onUpdate()
     bool isFinished = true;
     foreach( RetestStream* stream, mStreams ) {
         if( stream->isConnected()) {
+            stream->update();
             qDebug() << stream->info() << "=>" << stream->bitrate();
         }
 
