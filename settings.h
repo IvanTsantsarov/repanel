@@ -21,8 +21,10 @@ class Settings : public QObject
 public:
     Settings();
 
-    void init(const QString &name, bool restoreFromResouces);
+    void init(const QString &name);
     void clear();
+
+    void restore(bool isOverwrite);
 
     void setSection( const QString& section );
     void resetSection();

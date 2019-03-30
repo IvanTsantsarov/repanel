@@ -1,5 +1,5 @@
-#ifndef TESTER_H
-#define TESTER_H
+#ifndef RETEST_H
+#define RETEST_H
 
 #include <QElapsedTimer>
 #include <QTcpSocket>
@@ -9,7 +9,7 @@
 class QTcpSocket;
 class ChannelManager;
 
-class RetesterStream : public QObject {
+class RetestStream : public QObject {
     Q_OBJECT
 
     QElapsedTimer* mTimer = nullptr;
@@ -25,8 +25,8 @@ class RetesterStream : public QObject {
     bool mIsFinished = false;
 
 public:
-    RetesterStream(const QString& host, int port, const QString& path);
-    ~RetesterStream();
+    RetestStream(const QString& host, int port, const QString& path);
+    ~RetestStream();
 
     QString info();
     bool error(const QString& msg);
@@ -45,17 +45,17 @@ private slots:
 };
 
 
-class Retester : public QObject
+class Retest : public QObject
 {
     Q_OBJECT
 
-    QList<RetesterStream*> mStreams;
+    QList<RetestStream*> mStreams;
 
     QTimer mTimer;
 
 public:
-    Retester();
-    ~Retester();
+    Retest();
+    ~Retest();
     bool startStreams();
     void stopStreams();
 private slots:

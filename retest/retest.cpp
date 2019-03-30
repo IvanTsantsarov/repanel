@@ -5,7 +5,7 @@
 #include <QCoreApplication>
 
 #include "../macros.h"
-#include "retester.h"
+#include "retest.h"
 #include "common_defs.h"
 
 #define TESTER_CONNECTED_TIMEOUT 2000
@@ -46,7 +46,7 @@ QString ebibitsString(quint64 val)
 }
 
 
-RetesterStream::RetesterStream(const QString &host, int port, const QString &path)
+RetestStream::RetestStream(const QString &host, int port, const QString &path)
 {
     mHost = host;
     mPort = port;
@@ -58,28 +58,28 @@ RetesterStream::RetesterStream(const QString &host, int port, const QString &pat
     mThread->start();
 }
 
-QString RetesterStream::info()
+QString RetestStream::info()
 {
     return STR3("%1:%2%3", mHost, mPort, mPath);
 }
 
-bool RetesterStream::error(const QString &msg)
+bool RetestStream::error(const QString &msg)
 {
     qCritical() << STR2("Stream:%1:%2", msg, info());
     return false;
 }
 
-QString RetesterStream::bitrate()
+QString RetestStream::bitrate()
 {
     return ebibitsString(mBitrate);
 }
 
-void RetesterStream::exit()
+void RetestStream::exit()
 {
     mThread->exit(0);
 }
 
-void RetesterStream::onStarted()
+void RetestStream::onStarted()
 {
     mSocket = new QTcpSocket;
     // connect(mSocket, SIGNAL(), this, SLOT() );
@@ -91,13 +91,13 @@ void RetesterStream::onStarted()
     connect(mSocket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(onError(QAbstractSocket::SocketError)) );
 }
 
-void RetesterStream::onError(QAbstractSocket::SocketError)
+void RetestStream::onError(QAbstractSocket::SocketError)
 {
     qCritical() << "Error connecting " << info() << " " << mSocket->errorString();
 }
 
 
-void RetesterStream::onFinished()
+void RetestStream::onFinished()
 {
     qDebug()<< "Thread finsihed:" << info();
 
@@ -118,7 +118,7 @@ void RetesterStream::onFinished()
     mIsFinished = true;
 }
 
-RetesterStream::~RetesterStream()
+RetestStream::~RetestStream()
 {
     if( mThread ) {
         mThread->exit();
@@ -130,34 +130,34 @@ RetesterStream::~RetesterStream()
 }
 
 
-void RetesterStream::onData()
+void RetestStream::onData()
 {
     QByteArray data = mSocket->readAll();
     mBitrate = 8000ULL * static_cast<quint64>(data.size()) / static_cast<quint64>(mTimer->elapsed());
     mTimer->restart();
 }
 
-void RetesterStream::onConnected()
+void RetestStream::onConnected()
 {
     mIsConnected = true;
 
     qDebug() << "Stream " << info() << " connected. Sending HTTP request...";
 
     // send request
-    QString request = STR1("GET %1 HTTP/1.1\r\nUser-Agent:Retester\r\n\r\n", mPath);
+    QString request = STR1("GET %1 HTTP/1.1\r\nUser-Agent:Retest\r\n\r\n", mPath);
     mSocket->write(request.toUtf8());
 
     mTimer = new QElapsedTimer;
     mTimer->start();
 }
 
-void RetesterStream::onDisconnected()
+void RetestStream::onDisconnected()
 {
     qDebug()<< "Stream disconnected:" << info();
 }
 
 
-Retester::Retester()
+Retest::Retest()
 {
     mTimer.moveToThread(qApp->instance()->thread());
 
@@ -165,21 +165,21 @@ Retester::Retester()
     mTimer.start(TESTER_UPDATE_INTERVAL); // TODO: QObject::startTimer: Timers can only be used with threads started with QThread
 }
 
-Retester::~Retester()
+Retest::~Retest()
 {
     stopStreams();
 }
 
-bool Retester::startStreams()
+bool Retest::startStreams()
 {
-    QFile f(RETESTER_STREAMS_FILE);
+    QFile f(RETEST_STREAMS_FILE);
     if(!f.exists()) {
-        qCritical() << "Streams file not exists:" << RETESTER_STREAMS_FILE;
+        qCritical() << "Streams file not exists:" << RETEST_STREAMS_FILE;
         return false;
     }
 
     if( !f.open(QIODevice::ReadOnly)) {
-        qCritical() << "Streams file error opening:" << RETESTER_STREAMS_FILE;
+        qCritical() << "Streams file error opening:" << RETEST_STREAMS_FILE;
         return false;
     }
 
@@ -190,7 +190,7 @@ bool Retester::startStreams()
         line = f.readLine();
     }
 
-    qDebug() << "Read" << outputs.count() << "lines from " << RETESTER_STREAMS_FILE;
+    qDebug() << "Read" << outputs.count() << "lines from " << RETEST_STREAMS_FILE;
 
 
 
@@ -209,7 +209,7 @@ bool Retester::startStreams()
             continue;
         }
 
-        mStreams.append(new RetesterStream(url.host(), url.port(), url.path()));
+        mStreams.append(new RetestStream(url.host(), url.port(), url.path()));
     }
 
     qDebug() << " Started " << mStreams.count() << " streams";
@@ -218,9 +218,9 @@ bool Retester::startStreams()
 }
 
 
-void Retester::stopStreams()
+void Retest::stopStreams()
 {
-    foreach( RetesterStream* stream, mStreams ) {
+    foreach( RetestStream* stream, mStreams ) {
 
         stream->exit();
 
@@ -234,10 +234,10 @@ void Retester::stopStreams()
     mStreams.clear();
 }
 
-void Retester::onUpdate()
+void Retest::onUpdate()
 {
     bool isFinished = true;
-    foreach( RetesterStream* stream, mStreams ) {
+    foreach( RetestStream* stream, mStreams ) {
         if( stream->isConnected()) {
             qDebug() << stream->info() << "=>" << stream->bitrate();
         } else  if( !stream->isFinished() ) {

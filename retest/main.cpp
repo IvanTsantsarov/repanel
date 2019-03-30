@@ -1,12 +1,12 @@
 #include <QCoreApplication>
 
-#include "retester.h"
+#include "retest.h"
 
 int main(int argc, char *argv[])
 {
     QCoreApplication a(argc, argv);
 
-    Retester tester;
+    Retest tester;
 
     if( !tester.startStreams()) {
         return -1;

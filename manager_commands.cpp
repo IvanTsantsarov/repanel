@@ -34,7 +34,8 @@ void Manager::printHelp()
                  "   {$}client [id]{@}: Prints client info for specified id\n"
                  "   {$}clients [channelId]{@}: Prints all clients from specified channel with an id\n"
                  "   {$}cls{@}: Clear screen\n"
-                 "   {$}conf [1..4]{@}: Prints config: 1-channels, 2-groups, 3-panel, 4-streams\n"
+                 "   {$}conf [1..4][reset]{@}: Prints config: 1-channels, 2-groups, 3-panel, 4-streams.\n"
+                 "                              reset will overwrite current config with default\n"
                  "   {$}exit{@}: Quits programs\n"
                  "   {$}game <id>{@}: Start a game with specified id, or list available games\n"
                  "   {$}import [ovr] [path to m3u]{@}: Import m3u input channels list. if \"ovr\" is the\n"
@@ -47,7 +48,7 @@ void Manager::printHelp()
                  "   {$}r{@}: Repeat last command\n"
                  "   {$}pussy{@}: Yet another sweety\n"
                  "   {$}restart{@}: Restart Repanel. You can use also command \"brexit\"\n"
-                 "   {$}retester [channels]{@}: export channels file for retester in file\n"
+                 "   {$}retest [channels]{@}: export channels file for retest in file\n"
                  "   {$}stream [id]{@}: Print stream info\n"
                  "   {$}user add [name] [pass]{@}: Add user with specified name and password\n"
                  "   {$}user del [name]{@}: Delete user with specified name\n"
@@ -253,12 +254,48 @@ void Manager::onCommand(QString str)
     MANAGER_COMMAND_ELSEIF(cls)
         gLog.cuClear();
     MANAGER_COMMAND_ELSEIF(conf)
-        switch(argInt[0]) {
-        case 1: gLog.answer( gChannelsConfig.toString() ); break;
-        case 2: gLog.answer( gGroupsConfig.toString() ); break;
-        case 3: gLog.answer( gPanelConfig.toString() ); break;
-        case 4: gLog.answer( gStreamConfig.toString() ); break;
+        if( argCount < 1) {
+            gLog.answer("Missing argument");
+            return;
         }
+
+        if( argStr[0] == "reset") {
+            gChannelsConfig.restore(true);
+            gGroupsConfig.restore(true);
+            gPanelConfig.restore(true);
+            gStreamConfig.restore(true);
+            gLog.answer("All configs restored to default");
+            return;
+        }
+
+
+        bool isReset = argCount > 1 && argStr[1] == "reset";
+        QString configName;
+        switch(argInt[0]) {
+        case 1: if( isReset ) { gChannelsConfig.restore(true); configName = gChannelsConfig.name(); }
+                else
+                gLog.answer( gChannelsConfig.toString() );
+            break;
+        case 2: if( isReset ) { gGroupsConfig.restore(true);  configName = gGroupsConfig.name(); }
+                else
+                gLog.answer( gGroupsConfig.toString() );
+            break;
+
+        case 3: if( isReset ) { gPanelConfig.restore(true); configName = gPanelConfig.name(); }
+                else
+                gLog.answer( gPanelConfig.toString() );
+            break;
+
+        case 4: if( isReset ) { gStreamConfig.restore(true);  configName = gStreamConfig.name(); }
+                else
+                gLog.answer( gStreamConfig.toString() );
+            break;
+        default:
+                gLog.answer("Error! Choose config id from: 1-channels, 2-groups, 3-panel, 4-streams.");
+                return;
+        }
+
+        gLog.answer(STR1("%1 restored to default", configName));
 
     MANAGER_COMMAND_ELSEIF(exit)
         qApp->quit();
@@ -329,7 +366,7 @@ void Manager::onCommand(QString str)
         gLog.answer(gPussy.get() );
     MANAGER_COMMAND_ELSEIF(restart)
         gOS.restartApp();
-    MANAGER_COMMAND_ELSEIF(retester)
+    MANAGER_COMMAND_ELSEIF(retest)
             cm()->exportOutputsFile(RETESTER_STREAMS_FILE);
     MANAGER_COMMAND_ELSEIF(brexid)
             gOS.restartApp();

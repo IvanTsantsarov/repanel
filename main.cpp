@@ -107,11 +107,10 @@ int main(int argc, char *argv[])
             }
 
 
-            gPanelConfig.init(PANEL_CONFIG_NAME, true);
-            gChannelsConfig.init(CHANNELS_CONFIG_NAME, true);
-            gGroupsConfig.init(GROUPS_CONFIG_NAME, true);
-            gStreamConfig.init(STREAMS_CONFIG_NAME, true);
-
+            gPanelConfig.init(PANEL_CONFIG_NAME);
+            gChannelsConfig.init(CHANNELS_CONFIG_NAME);
+            gGroupsConfig.init(GROUPS_CONFIG_NAME);
+            gStreamConfig.init(STREAMS_CONFIG_NAME);
 
             if( parser.isSet(runBackgroundOption) ) {
                 gLog.info(0, "Restarting on background...");

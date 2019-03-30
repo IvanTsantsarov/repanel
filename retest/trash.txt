@@ -27,5 +27,5 @@ foreach( QString line, outputs) {
     int port = portStr.toInt();
 
     QString path = line.mid(end).trimmed();
-    mStreams.append(new RetesterStream(host, port, path));
+    mStreams.append(new RetestStream(host, port, path));
 }

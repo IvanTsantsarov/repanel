@@ -16,65 +16,73 @@ Settings::Settings()
 {
 }
 
-void Settings::init(const QString& name, bool restoreFromResouces)
+void Settings::restore(bool isOverwrite)
+{
+    // ovewrite in debug mode
+    QFile fileIni(mName);
+    QFile fileResourceIni( QString(":/res/conf/%1").arg(mName) );
+
+    if( isOverwrite ) {
+        gLog.info(0, QString("Deleting config: %1").arg(fileIni.fileName()));
+        fileIni.remove();
+    }
+
+    if( !fileIni.exists() ) {
+        if( !isOverwrite) {
+            gLog.info(0, QString("Config file not exists: %1. Copying from resources...").arg(fileIni.fileName()));
+        } else {
+            gLog.info(0, QString("Copying config %1 from resources...").arg(fileIni.fileName()));
+        }
+        fileResourceIni.copy(mName);
+    }
+
+    fileResourceIni.flush();
+
+    QFile file(mName);
+    if( !file.exists() ) {
+        gLog.warning(0, QString("Settings (config) file not exists: %1").arg(file.fileName()));
+    } else {
+#if QT_OLD_VERSION
+        QFile::setPermissions(mName,
+             QFileDevice::WriteOwner|
+             QFileDevice::WriteUser |
+             QFileDevice::WriteGroup|
+             QFileDevice::WriteOther|
+             QFileDevice::ReadOwner|
+             QFileDevice::ReadUser |
+             QFileDevice::ReadGroup|
+             QFileDevice::ReadOther
+                            );
+#else
+        QFile::Permissions p = QFile::permissions(name);
+        p.setFlag(QFile::ReadOwner, true);
+        p.setFlag(QFile::ReadUser , true);
+        p.setFlag(QFile::ReadGroup, true);
+        p.setFlag(QFile::ReadOther, true);
+
+        p.setFlag(QFile::WriteOwner, true);
+        p.setFlag(QFile::WriteUser , true);
+        p.setFlag(QFile::WriteGroup, true);
+        p.setFlag(QFile::WriteOther, true);
+        QFile::setPermissions(name, p);
+#endif
+
+    }
+}
+
+void Settings::init(const QString& name)
 {
     mName = name;
 
-    if( restoreFromResouces ) {
-        // ovewrite in debug mode
-        QFile fileIni(name);
-        QFile fileResourceIni( QString(":/res/conf/%1").arg(name) );
+    QFile fileResourceIni( QString(":/res/conf/%1").arg(mName) );
 
-        if( !fileResourceIni.exists() ) {
-            gLog.warning(0, QString("Settings (config) file not exists in settings: %1").arg(fileResourceIni.fileName()));
-        }
+    if( !fileResourceIni.exists() ) {
+        gLog.warning(0, QString("Config (%1) file not exists in settings").arg(fileResourceIni.fileName()));
+    };
 
+    restore(false);
 
-    #ifdef OVERWRITE_SETTINGS
-        gLog.info(0, QString("Deleting Settings (config): %1").arg(fileIni.fileName()));
-        fileIni.remove();
-    #endif
-
-        if( !fileIni.exists() ) {
-            gLog.info(0, QString("Settings (config) file not exists: %1. Copying from resources...").arg(fileIni.fileName()));
-            fileResourceIni.copy(name);
-        }
-
-        fileResourceIni.flush();
-
-        QFile file(name);
-        if( !file.exists() ) {
-            gLog.warning(0, QString("Settings (config) file not exists: %1").arg(file.fileName()));
-        } else {
-#if QT_OLD_VERSION
-            QFile::setPermissions(name,
-                 QFileDevice::WriteOwner|
-                 QFileDevice::WriteUser |
-                 QFileDevice::WriteGroup|
-                 QFileDevice::WriteOther|
-                 QFileDevice::ReadOwner|
-                 QFileDevice::ReadUser |
-                 QFileDevice::ReadGroup|
-                 QFileDevice::ReadOther
-                                );
-#else
-            QFile::Permissions p = QFile::permissions(name);
-            p.setFlag(QFile::ReadOwner, true);
-            p.setFlag(QFile::ReadUser , true);
-            p.setFlag(QFile::ReadGroup, true);
-            p.setFlag(QFile::ReadOther, true);
-
-            p.setFlag(QFile::WriteOwner, true);
-            p.setFlag(QFile::WriteUser , true);
-            p.setFlag(QFile::WriteGroup, true);
-            p.setFlag(QFile::WriteOther, true);
-            QFile::setPermissions(name, p);
-#endif
-
-        }
-    }
-
-    mSettings = new QSettings( name, QSettings::IniFormat );
+    mSettings = new QSettings( mName, QSettings::IniFormat );
 }
 
 void Settings::clear()
