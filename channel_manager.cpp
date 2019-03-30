@@ -374,7 +374,7 @@ bool ChannelManager::importM3uFile(const QString &path, int group, bool isOverwr
     return importM3u(str, group, isOverwrite, isCopyBk);
 }
 
-QString ChannelManager::exportM3u(int groupId, bool isOutput )
+QString ChannelManager::exportM3u(int groupId, bool isRealId, bool isOutput )
 {
     QString result;
     QTextStream ts(&result);
@@ -389,7 +389,7 @@ QString ChannelManager::exportM3u(int groupId, bool isOutput )
     foreach( Channel* ch, list ) {
         ts << "\n#EXTINF:";
 
-        ts << ch->id() << "," << ch->name() << "\n";
+        ts << (isRealId ? ch->id() : -1) << "," << ch->name() << "\n";
 
         if( isOutput ) {
            ts << path << ch->id();
@@ -460,7 +460,7 @@ bool ChannelManager::deleteChannel(int id)
 
 int ChannelManager::newChannel(QString _name, QString _source, QString _sourceBack, QString _cmd, int _group, bool _isEnabled)
 {
-    int id = 0;
+    int id = 1;
     QList<int> list = mChannels.keys();
     foreach( int currentId, list) {
         if( id <= currentId ) {

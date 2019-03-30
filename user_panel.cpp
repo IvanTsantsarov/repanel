@@ -371,6 +371,8 @@ bool UserPanel::respAll(RequestHttp &request, ResponseHttp &response)
         return true;
     } else if( respChannelsBtn(prefix, cmd, i0)) {
         return true;
+    } else if( respLog(prefix, cmd, response, i0 )) {
+        return true;
     } else if( respClients(prefix, cmd, response, i0)) {
         return true;
     } else if( respGroup(prefix, cmd, request, response, i0)) {
@@ -648,22 +650,19 @@ bool UserPanel::respClients(const QString &prefix, const QString &cmd, ResponseH
         ChannelManager::ClientList list = cm()->clients(id);
 
         QJsonArray jarr;
-        bool isLoadPage = "clP" == cmd;
 
         foreach( Client* cl, list) {
-            // jarr.append(cl->toJSon("clR" == cmd));
+
             QString channelName;
 
-            if( isLoadPage ) {
-                Channel* ch = cm()->channel(cl->channelId());
-                if( ch ) {
-                    channelName = ch->name();
-                } else {
-                    channelName = "<invalid ch>";
-                }
+            Channel* ch = cm()->channel(cl->channelId());
+            if( ch ) {
+                channelName = ch->name();
+            } else {
+                channelName = "<invalid ch>";
             }
 
-            jarr.append(cl->toJSon(isLoadPage, channelName));
+            jarr.append(cl->toJSon(true, channelName));
         }
 
         all["clients"] = jarr;
@@ -889,6 +888,31 @@ bool UserPanel::respConfig(const QString &prefix, const QString &cmd, RequestHtt
     }
 
     return true;
+}
+
+bool UserPanel::respLog(const QString &prefix, const QString &cmd, ResponseHttp &response, int verbose)
+{
+    if( prefix != "lg") {
+        return false;
+    }
+
+    QJsonArray arr;
+
+    if( cmd == "lgR") {
+
+        QJsonObject json;
+        json["header"] = mServer->manager()->headerJSon();
+        QJsonObject entry = gLog.getLastEntry(mLogTick, verbose);
+
+        if( !entry.isEmpty() ) {
+            json["log"] = entry;
+        }
+
+        response.writeJson(json);
+        return true;
+    }
+
+    return false;
 }
 
 Manager *UserPanel::m()

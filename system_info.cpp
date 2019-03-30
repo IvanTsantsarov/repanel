@@ -50,7 +50,7 @@ QString SystemInfo::stringNetwork()
     if( mTx < 0 || mRx < 0) {
         return QString();
     }
-    return QString("%1/%2").arg(Tools::ebibitsString(mRxD)).arg(Tools::ebibitsString(mTxD));
+    return QString("%1/%2").arg(Tools::ebibitsString(mTxD)).arg(Tools::ebibitsString(mRxD));
 }
 
 void SystemInfo::updateNetwork(qint64 intervalMsec)

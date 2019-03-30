@@ -2,6 +2,7 @@
 #define LOGGER_H
 
 #include <QString>
+#include <QVector>
 #include <QMap>
 #include <QMutex>
 #include <QTimer>
@@ -22,6 +23,7 @@ class QTextStream;
 class Logger : public QObject
 {
     Q_OBJECT
+
 
     void cuInternal(const QString& str, bool isPrint = false );
 public:
@@ -90,19 +92,26 @@ public:
         QDateTime mDt;
         QString mMsg;
         Type mType = Type::NONE;
+        int mVerb = -1;
+        int mTick = -1;
+
+        bool isValid(){ return mTick != -1; }
 
         QJsonObject toJson() {
             QJsonObject json;
             json["dt"] = mDt.toString(LOG_ENTRY_DT_FORMAT);
             json["msg"] = mMsg;
-            json["type"] = mType;
+            json["type"] = QString( static_cast<char>(mType) );
+            json["v"] = mVerb;
+            json["t"] = mTick;
             return json;
         }
-        int mVerb = -1;
+
     };
 
     typedef QList<Entry> Entries;
 
+    Entry mLastEntry;
     void appendToFile(const QString &str, Type type , int verbose);
 
     bool mIsModern = true;
@@ -204,8 +213,10 @@ public:
 
     Entries get(const QDateTime &after, const QDateTime &before);
     QJsonArray getJson(const QDateTime &after, const QDateTime &before);
+    QJsonObject getLastEntry(int& tick, int verbose);
 
     QString makeColorString(Logger::Color fg, Color bg = Color::BG_DEFAULT);
+
 
 private slots:
     void onUpdate();

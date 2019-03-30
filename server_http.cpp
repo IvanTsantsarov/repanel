@@ -804,7 +804,7 @@ bool SiteHttp::responseFile(const QString &path, ResponseHttp &response)
     QByteArray fileContent = readFile(path, &isOk);
     if( !isOk ) {
         gLog.error(0, QString("Site:File from panel site not exists: %1").arg(path));
-        response.setStatus(404, QString("%1").arg(path).toUtf8() ); // todo error not found
+        response.redirect("/404.html");
         return false;
     }
 

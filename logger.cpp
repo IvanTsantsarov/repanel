@@ -18,6 +18,7 @@
 #define CU_CMD CU_ESC "["
 
 #define LOG_UPDATE_TIMEOUT 200
+#define LOG_VERBOSE0_COUNT 1000
 
 Logger gLog;
 
@@ -28,12 +29,20 @@ void Logger::appendToFile(const QString &str, Type type, int verbose )
 
     QString typeStr = QString("%1:").arg(QChar::fromLatin1(type));
 
+    QDateTime dt = QDateTime::currentDateTime();
     QString head = QString("%1[%2,%3]")
             .arg(LOG_ENTRY_BEGIN)
-            .arg(QDateTime::currentDateTime().toString(LOG_ENTRY_DT_FORMAT))
+            .arg(dt.toString(LOG_ENTRY_DT_FORMAT))
             .arg(verbose);
 
     QString all = QString("%1%2%3").arg(head).arg(typeStr).arg(str);
+
+    mLastEntry.mTick ++;
+    mLastEntry.mMsg = str;
+    mLastEntry.mDt = dt;
+    mLastEntry.mType = type;
+    mLastEntry.mVerb = verbose;
+
 
     all.append("\n");
     if( !mFile->write(all.toUtf8()) )
@@ -210,6 +219,15 @@ QJsonArray Logger::getJson(const QDateTime &after, const QDateTime &before)
     }
 
     return arr;
+}
+
+QJsonObject Logger::getLastEntry(int &tick, int verbose)
+{
+    if( !mLastEntry.isValid() || tick == mLastEntry.mTick || verbose < mLastEntry.mVerb ) {
+        return QJsonObject();
+    }
+
+    return mLastEntry.toJson();
 }
 
 void Logger::cleanLogs()

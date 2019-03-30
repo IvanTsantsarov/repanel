@@ -111,7 +111,7 @@ public:
 
     bool importM3u(const QString& listStr, int group = -1, bool isOverwrite = false, bool isCopyBk = false); // inputs
     bool importM3uFile(const QString& path, int group = -1, bool isOverwrite = false, bool isCopyBk = false); // inputs
-    QString exportM3u(int groupId, bool isOutput = true); // outputs
+    QString exportM3u(int groupId, bool isRealId = false, bool isOutput = true); // outputs
     QStringList exportOutputs(int groupId = -1);
     bool exportOutputsFile(const QString& path, int groupId = -1);
 

@@ -35,6 +35,7 @@ private:
     bool mIsLoggedIn = false;
     QByteArray mLoginName;
     UpTime mLoginTime;
+    int mLogTick = -1;
 
     static bool mDisableLogin;
     static QString mAccountsFilePath;
@@ -76,6 +77,7 @@ private:
     bool respUsers(const QString& prefix, const QString& cmd, RequestHttp &request,  ResponseHttp &response);
     bool respTools(const QString& prefix, const QString& cmd, RequestHttp &request, ResponseHttp &response);
     bool respConfig(const QString& prefix, const QString& cmd, RequestHttp &request, ResponseHttp &response);
+    bool respLog(const QString& prefix, const QString& cmd, ResponseHttp &response, int verbose);
 
 
     ServerPanel* mServer = nullptr;
