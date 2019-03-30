@@ -29,3 +29,16 @@ foreach( QString line, outputs) {
     QString path = line.mid(end).trimmed();
     mStreams.append(new RetestStream(host, port, path));
 }
+
+
+# Default rules for deployment.
+qnx: target.path = /tmp/$${TARGET}/bin
+else: unix:!android: target.path = /opt/$${TARGET}/bin
+!isEmpty(target.path): INSTALLS += target
+
+
+if( mTimer->elapsed() > TESTER_NOSTREAM_TIMEOUT ) {
+    mBitrate = 0;
+} else {
+
+}

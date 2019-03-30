@@ -8,6 +8,7 @@
 #include "retest.h"
 #include "common_defs.h"
 
+#define TESTER_NOSTREAM_TIMEOUT 3000
 #define TESTER_CONNECTED_TIMEOUT 2000
 #define TESTER_UPDATE_INTERVAL 1000
 
@@ -52,6 +53,9 @@ RetestStream::RetestStream(const QString &host, int port, const QString &path)
     mPort = port;
     mPath = path;
 
+    mTimerBitrate = new QElapsedTimer;
+    mTimerBitrate->start();
+
     mThread = new QThread;
     connect(mThread, SIGNAL(started()), this, SLOT(onStarted()));
     connect(mThread, SIGNAL(finished()), this, SLOT(onFinished()));
@@ -79,6 +83,17 @@ void RetestStream::exit()
     mThread->exit(0);
 }
 
+void RetestStream::update()
+{
+    quint64 elapsed = static_cast<quint64>(mTimerBitrate->elapsed());
+    if( !elapsed ) {
+        elapsed = 1;
+    }
+    mBitrate = 8000ULL * static_cast<quint64>(mDataSize) / elapsed;
+    mDataSize = 0;
+    mTimerBitrate->restart();
+}
+
 void RetestStream::onStarted()
 {
     mSocket = new QTcpSocket;
@@ -101,11 +116,6 @@ void RetestStream::onFinished()
 {
     qDebug()<< "Thread finsihed:" << info();
 
-    if( mTimer ) {
-        delete mTimer;
-        mTimer = nullptr;
-    }
-
     if( mSocket ) {
         disconnect(mSocket, SIGNAL(readyRead()), this, SLOT(onData()) );
         disconnect(mSocket, SIGNAL(disconnected()), this, SLOT(onDisconnected()));
@@ -127,14 +137,37 @@ RetestStream::~RetestStream()
         delete mThread;
         mThread = nullptr;
     }
+
+    if( mTimerBitrate ) {
+        delete mTimerBitrate;
+        mTimerBitrate = nullptr;
+    }
+
+    if( mTimerData ) {
+        delete mTimerData;
+        mTimerData = nullptr;
+    }
 }
 
 
 void RetestStream::onData()
 {
     QByteArray data = mSocket->readAll();
-    mBitrate = 8000ULL * static_cast<quint64>(data.size()) / static_cast<quint64>(mTimer->elapsed());
-    mTimer->restart();
+    int dataSize = data.size();
+    mDataSize += static_cast<quint64>(data.size());
+
+    const char* ptr = data.data();
+    bool isPrintable = true;
+    for( int i = 0; i < dataSize; i ++) {
+        if( !isprint(ptr[i])) {
+            isPrintable = false;
+            break;
+        }
+    }
+
+    if( isPrintable ) {
+        qDebug() << info() << ">>" << QString::fromUtf8(data);
+    }
 }
 
 void RetestStream::onConnected()
@@ -147,13 +180,19 @@ void RetestStream::onConnected()
     QString request = STR1("GET %1 HTTP/1.1\r\nUser-Agent:Retest\r\n\r\n", mPath);
     mSocket->write(request.toUtf8());
 
-    mTimer = new QElapsedTimer;
-    mTimer->start();
+    mTimerData = new QElapsedTimer;
+    mTimerData->start();
 }
 
 void RetestStream::onDisconnected()
 {
+    mIsConnected = false;
     qDebug()<< "Stream disconnected:" << info();
+
+    if( mTimerData ) {
+        delete mTimerData;
+        mTimerData = nullptr;
+    }
 }
 
 
@@ -223,11 +262,6 @@ void Retest::stopStreams()
     foreach( RetestStream* stream, mStreams ) {
 
         stream->exit();
-
-        while(!stream->isFinished()) {
-            qApp->instance()->thread()->wait(10);
-        }
-
         delete stream;
     }
 
@@ -240,7 +274,9 @@ void Retest::onUpdate()
     foreach( RetestStream* stream, mStreams ) {
         if( stream->isConnected()) {
             qDebug() << stream->info() << "=>" << stream->bitrate();
-        } else  if( !stream->isFinished() ) {
+        }
+
+        if( !stream->isFinished() ) {
             isFinished = false;
         }
     }

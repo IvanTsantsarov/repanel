@@ -12,7 +12,10 @@ class ChannelManager;
 class RetestStream : public QObject {
     Q_OBJECT
 
-    QElapsedTimer* mTimer = nullptr;
+
+    QElapsedTimer* mTimerData = nullptr;
+    QElapsedTimer* mTimerBitrate = nullptr;
+
     quint64 mBitrate = 0;
 
     QThread* mThread = nullptr;
@@ -23,6 +26,7 @@ class RetestStream : public QObject {
 
     bool mIsConnected = false;
     bool mIsFinished = false;
+    quint64 mDataSize = 0;
 
 public:
     RetestStream(const QString& host, int port, const QString& path);
@@ -34,6 +38,7 @@ public:
     bool isConnected(){ return mIsConnected; }
     bool isFinished(){ return mIsFinished; }
     void exit();
+    void update();
 
 private slots:
     void onStarted();

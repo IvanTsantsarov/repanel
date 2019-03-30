@@ -19,11 +19,6 @@ SOURCES += \
         main.cpp \
     retest.cpp
 
-# Default rules for deployment.
-qnx: target.path = /tmp/$${TARGET}/bin
-else: unix:!android: target.path = /opt/$${TARGET}/bin
-!isEmpty(target.path): INSTALLS += target
-
 HEADERS += \
     common_defs.h \
     retest.h

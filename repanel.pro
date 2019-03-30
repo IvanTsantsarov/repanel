@@ -82,7 +82,7 @@ HEADERS += \
     system_info.h \
     games/game.h \
     games/game_cowsbulls.h \
-    retester/common_defs.h
+    retest/common_defs.h
 
 
 RESOURCES += \
