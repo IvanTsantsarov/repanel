@@ -213,7 +213,7 @@ public:
 
     Entries get(const QDateTime &after, const QDateTime &before);
     QJsonArray getJson(const QDateTime &after, const QDateTime &before);
-    QJsonObject getLastEntry(int& tick, int verbose);
+    QJsonArray getLastEntry(int& tick, int verbose);
 
     QString makeColorString(Logger::Color fg, Color bg = Color::BG_DEFAULT);
 

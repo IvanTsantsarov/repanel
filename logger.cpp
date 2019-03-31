@@ -45,6 +45,10 @@ void Logger::appendToFile(const QString &str, Type type, int verbose )
     entry.mVerb = verbose;
     mEntries.append(entry);
 
+    if( mEntries.count() > LOG_ENTRIES_MAX_COUNT) {
+        mEntries.removeFirst();
+    }
+
     all.append("\n");
     if( !mFile->write(all.toUtf8()) )
         qDebug() << "*** Error writing into log file:" << mFile->fileName();
@@ -222,8 +226,10 @@ QJsonArray Logger::getJson(const QDateTime &after, const QDateTime &before)
     return arr;
 }
 
-QJsonObject Logger::getLastEntry(int &tick, int verbose)
+QJsonArray Logger::getLastEntry(int &tick, int verbose)
 {
+    QJsonArray arr;
+
     if( !mLastEntry.isValid() || tick == mLastEntry.mTick || verbose < mLastEntry.mVerb ) {
         return QJsonObject();
     }
