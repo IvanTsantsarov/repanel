@@ -18,7 +18,7 @@
 #define CU_CMD CU_ESC "["
 
 #define LOG_UPDATE_TIMEOUT 200
-#define LOG_ENTRIES_MAX_COUNT 1000
+#define LOG_ENTRIES_MAX_COUNT 100
 
 Logger gLog;
 
@@ -226,15 +226,20 @@ QJsonArray Logger::getJson(const QDateTime &after, const QDateTime &before)
     return arr;
 }
 
-QJsonArray Logger::getLastEntry(int &tick, int verbose)
+QJsonArray Logger::getJson(int &tick, const int verbose)
 {
     QJsonArray arr;
 
-    if( !mLastEntry.isValid() || tick == mLastEntry.mTick || verbose < mLastEntry.mVerb ) {
-        return QJsonObject();
+    foreach( const Entry& e, mEntries ) {
+        if( verbose < e.mVerb || tick > e.mTick ) {
+            continue;
+        }
+
+        arr.append(e.toJson());
     }
 
-    return mLastEntry.toJson();
+
+    return arr;
 }
 
 void Logger::cleanLogs()

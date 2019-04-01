@@ -899,15 +899,10 @@ bool UserPanel::respLog(const QString &prefix, const QString &cmd, ResponseHttp 
     QJsonArray arr;
 
     if( cmd == "lgR") {
-
         QJsonObject json;
         json["header"] = mServer->manager()->headerJSon();
-        QJsonObject entry = gLog.getLastEntry(mLogTick, verbose);
-
-        if( !entry.isEmpty() ) {
-            json["log"] = entry;
-        }
-
+        QJsonArray entries = gLog.getJson(mLogTick, verbose);
+        json["log"] = entries;
         response.writeJson(json);
         return true;
     }

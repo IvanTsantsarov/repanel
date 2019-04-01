@@ -97,7 +97,7 @@ public:
 
         bool isValid(){ return mTick != -1; }
 
-        QJsonObject toJson() {
+        QJsonObject toJson() const {
             QJsonObject json;
             json["dt"] = mDt.toString(LOG_ENTRY_DT_FORMAT);
             json["msg"] = mMsg;
@@ -213,7 +213,7 @@ public:
 
     Entries get(const QDateTime &after, const QDateTime &before);
     QJsonArray getJson(const QDateTime &after, const QDateTime &before);
-    QJsonArray getLastEntry(int& tick, int verbose);
+    QJsonArray getJson(int& tick, const int verbose);
 
     QString makeColorString(Logger::Color fg, Color bg = Color::BG_DEFAULT);
 
