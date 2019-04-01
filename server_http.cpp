@@ -747,6 +747,19 @@ void ResponseHttp::setCookie(const QByteArray &name, const QVariant &value)
     mCookies.insert(name, value.toString().toUtf8());
 }
 
+void ResponseHttp::appendHeader(const QByteArray &name, const QVariant &value)
+{
+    if( !mHeaders.contains(name) ) {
+        setHeader(name, value);
+        return;
+    }
+
+    QByteArray newValue = mHeaders.value(name);
+    newValue.append(',');
+    newValue.append(value.toString().toUtf8());
+    setHeader(name, newValue);
+}
+
 
 void UserHttp::addRemoveConnection(ConnectionHttp *con, bool isAdd)
 {
@@ -792,8 +805,9 @@ QJsonObject UserHttp::toJson()
 /// Site
 //////////////////////////////////////////////////////////////////////////////////
 
-SiteHttp::SiteHttp(const QString &_dir) :
-    mDir(_dir)
+SiteHttp::SiteHttp(const QString &_dir, bool isSendCompressed) :
+    mDir(_dir),
+    mIsSendCompressed( isSendCompressed)
 {
 
 }
@@ -815,8 +829,22 @@ bool SiteHttp::responseFile(const QString &path, ResponseHttp &response)
         includeFile(fileContent, path, level);
     }
 
-    response.writeFile(path, fileContent);
+    if( !mIsSendCompressed ) {
+        response.writeFile(path, fileContent);
+        return true;
+    }
 
+    // return compressed file
+    response.appendHeader("Content-Encoding", "deflate");
+
+    QByteArray compressedContent;
+    if( mFatCompessed.contains(path)) {
+        compressedContent = mFatCompessed.value(path);
+    }else {
+        compressedContent = qCompress(fileContent);
+    }
+
+    response.writeFile(path, compressedContent);
     return true;
 }
 

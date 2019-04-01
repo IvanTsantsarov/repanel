@@ -19,7 +19,7 @@ class SitePanel : public SiteHttp
     Compress* mCompress = nullptr;
     bool mIsUseCompessed = false;
 public:
-    SitePanel(const QString& dir);
+    SitePanel(const QString& dir, bool isSendCompressed);
     ~SitePanel();
 
     bool init(bool useCompressed);

@@ -135,6 +135,7 @@ public:
     void setParam(const QByteArray& name, QVariant value = QByteArray()){ mParams[name] = value.toString().toUtf8(); }
     void setStatus(int code, const QString& txt = QString() ){ mStatus.code = code; mStatus.txt = txt;}
     void write(const QByteArray& data){ mContent.append(data); }
+    void appendHeader(const QByteArray& name, const QVariant& value);
 
     void writeJson(const QJsonObject &json);
     void writeData(const QByteArray &data);
@@ -290,8 +291,12 @@ private:
     QString mDir;
     bool includeFile(QByteArray &text, const QString& srcPath, int &level);
 
+
+    QMap<QString, QByteArray> mFatCompessed;
+    bool mIsSendCompressed = false;
+
 public:
-    SiteHttp(const QString& _dir);
+    SiteHttp(const QString& _dir, bool isSendCompressed);
     QString siteDir(){ return  mDir; }
 
     virtual QByteArray readFile(const QString& path, bool *isOk = nullptr);

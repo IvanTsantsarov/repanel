@@ -20,6 +20,7 @@
 
 
 #define SITE_DIR "../repanel/res/site"
+#define IS_SEND_COMPRESSED_CONTENT true
 
 ////////////////////////////////////////////////////////////////////////////////////////////////
 /// ServerPanel
@@ -29,7 +30,7 @@
 ServerPanel::ServerPanel(QObject* parent)
     : ServerHttp (parent)
 {
-    mSite = new SitePanel( SITE_DIR );
+    mSite = new SitePanel( SITE_DIR, IS_SEND_COMPRESSED_CONTENT );
 }
 
 ServerPanel::~ServerPanel()
@@ -64,8 +65,8 @@ UserHttp *ServerPanel::createNewUser(const SessionHttp& _session)
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-SitePanel::SitePanel(const QString &dir) :
-    SiteHttp(dir)
+SitePanel::SitePanel(const QString &dir, bool isSendCompressed) :
+    SiteHttp(dir, isSendCompressed)
 {
     mCompress = new Compress;
 }
