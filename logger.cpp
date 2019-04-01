@@ -38,7 +38,7 @@ void Logger::appendToFile(const QString &str, Type type, int verbose )
     QString all = QString("%1%2%3").arg(head).arg(typeStr).arg(str);
 
     Entry entry;
-    entry.mTick ++;
+    entry.mTick = mTick ++;
     entry.mMsg = str;
     entry.mDt = dt;
     entry.mType = type;
@@ -231,11 +231,12 @@ QJsonArray Logger::getJson(int &tick, const int verbose)
     QJsonArray arr;
 
     foreach( const Entry& e, mEntries ) {
-        if( verbose < e.mVerb || tick > e.mTick ) {
+        if( verbose < e.mVerb || tick >= e.mTick ) {
             continue;
         }
 
         arr.append(e.toJson());
+        tick = e.mTick;
     }
 
 

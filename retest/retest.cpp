@@ -199,6 +199,8 @@ void RetestStream::onDisconnected()
         delete mTimerData;
         mTimerData = nullptr;
     }
+
+    mThread->exit(1);
 }
 
 

@@ -24,7 +24,7 @@ class Logger : public QObject
 {
     Q_OBJECT
 
-
+    int mTick = 0;
     void cuInternal(const QString& str, bool isPrint = false );
 public:
     enum struct Color {
