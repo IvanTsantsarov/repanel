@@ -10,6 +10,7 @@
 #include "parser.h"
 #include "exit_codes.h"
 
+
 void ChannelManager::init()
 {
     QString restreamerName = gStreamConfig.String("restreamerName");
@@ -30,7 +31,6 @@ void ChannelManager::init()
             exit(EXIT_CODE_RESTREAMER_TOOL);
         }
     }
-
 
     // Load groups
     int groupsCount = gGroupsConfig.Int("count");

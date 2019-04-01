@@ -1,7 +1,7 @@
 #ifndef VERSION_H
 #define VERSION_H
 
-#define VERSION "0.24"
+#define VERSION "0.25"
 #define NAME_LOW "repanel"
 #define NAME_FC "Repanel"
 

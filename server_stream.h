@@ -47,6 +47,9 @@ class ServerStream : public QObject
     ChannelManager* mChannelManager = nullptr;
     QTcpServer* mServer = nullptr;
 
+    bool mHasWhitelist = false;
+    QMap<QByteArray, QByteArray> mWhitelist;
+
 public:
     ServerStream(ChannelManager* manager, QObject *parent = nullptr);
     bool listen();

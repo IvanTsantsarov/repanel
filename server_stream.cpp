@@ -10,6 +10,9 @@
 #include "channel.h"
 #include "channel_manager.h"
 #include "tools.h"
+#include "macros.h"
+
+#define WHITELIST_NAME "whitelist"
 
 ServerStream::ServerStream(ChannelManager *manager, QObject *parent)
     : QObject(parent), mChannelManager(manager)
@@ -19,6 +22,9 @@ ServerStream::ServerStream(ChannelManager *manager, QObject *parent)
 
 bool ServerStream::listen()
 {
+    mHasWhitelist = Tools::loadBaMap(mWhitelist, WHITELIST_NAME);
+    gLog.info(0, STR1("Whitelist %1", mHasWhitelist ? "LOADED" : "NOT EXIST") );
+
     mServer = new QTcpServer(this);
     connect( mServer, SIGNAL(newConnection()), this, SLOT(onNewConnection()) );
 
@@ -43,6 +49,29 @@ bool ServerStream::listen()
 void ServerStream::onNewConnection()
 {
     QTcpSocket* socket = mServer->nextPendingConnection();
+
+    // if whitelist exists
+    if( mHasWhitelist ) {
+        quint32 ip4 = socket->peerAddress().toIPv4Address();
+        QHostAddress addr( ip4 );
+        QString ip = addr.toString();
+        QByteArray ipUtf8 = ip.toUtf8();
+
+        QString localNetworkIp = QString("%1.%2.%3.*")
+                .arg( (ip4 & 0xFF000000) >> 24 )
+                .arg( (ip4 & 0x00FF0000) >> 16 )
+                .arg( (ip4 & 0x0000FF00) >> 8 );
+
+        if( mWhitelist.contains(localNetworkIp.toUtf8())  ) {
+            gLog.info(1, STR1("Client %1 from local network connected", ip) );
+        } else if( !mWhitelist.contains(ipUtf8) ) {
+            gLog.warning(1, STR1("Client with IP %1 not in the whitelist. Disconnecting...", ip) );
+            socket->close();
+            return;
+        } else {
+            gLog.info(1, STR1("Client %1 from whitelist connected", QString::fromUtf8(mWhitelist.value(ipUtf8))) );
+        }
+    }
 
     socket->setSocketOption(QAbstractSocket::LowDelayOption, 1);
     socket->setSocketOption(QAbstractSocket::KeepAliveOption, 1);

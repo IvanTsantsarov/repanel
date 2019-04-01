@@ -835,8 +835,6 @@ bool SiteHttp::responseFile(const QString &path, ResponseHttp &response)
     }
 
     // return compressed file
-    response.appendHeader("Content-Encoding", "deflate");
-
     QByteArray compressedContent;
     if( mFatCompessed.contains(path)) {
         compressedContent = mFatCompessed.value(path);
@@ -845,6 +843,9 @@ bool SiteHttp::responseFile(const QString &path, ResponseHttp &response)
     }
 
     response.writeFile(path, compressedContent);
+
+    // TODO: qCompress not copatible with Content-Encoding currently
+    response.appendHeader("Content-Encoding", "deflate");
     return true;
 }
 

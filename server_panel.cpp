@@ -20,7 +20,9 @@
 
 
 #define SITE_DIR "../repanel/res/site"
-#define IS_SEND_COMPRESSED_CONTENT true
+
+// TODO: qCompress is not compatible with Content-Encoding
+#define IS_SEND_COMPRESSED_CONTENT false
 
 ////////////////////////////////////////////////////////////////////////////////////////////////
 /// ServerPanel
