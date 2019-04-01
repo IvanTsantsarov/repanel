@@ -153,9 +153,13 @@ void SocketReader::readyRead()
         gLog.info(1, "Client added. Responding...");
     }
 
-    QString response = createResponse(nullptr == mClient);
+    bool isRefuse = nullptr == mClient;
+    QString response = createResponse(isRefuse);
     mSocket->write(response.toUtf8());
 
+    if( isRefuse ) {
+        abort();
+    }
     // mSocket->flush();
 }
 

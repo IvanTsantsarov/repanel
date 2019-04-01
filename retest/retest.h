@@ -21,6 +21,7 @@ class RetestStream : public QObject {
     QThread* mThread = nullptr;
     QTcpSocket* mSocket = nullptr;
 
+    int mInstance = 0;
     QString mHost, mPath;
     int mPort = 0;
 
@@ -29,7 +30,7 @@ class RetestStream : public QObject {
     quint64 mDataSize = 0;
 
 public:
-    RetestStream(const QString& host, int port, const QString& path);
+    RetestStream(const QString& host, int port, const QString& path, int inst);
     ~RetestStream();
 
     QString info();
@@ -61,7 +62,7 @@ class Retest : public QObject
 public:
     Retest();
     ~Retest();
-    bool startStreams();
+    bool startStreams(int instCount = 0);
     void stopStreams();
 private slots:
     void onUpdate();

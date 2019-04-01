@@ -47,8 +47,9 @@ QString ebibitsString(quint64 val)
 }
 
 
-RetestStream::RetestStream(const QString &host, int port, const QString &path)
+RetestStream::RetestStream(const QString &host, int port, const QString &path, int inst)
 {
+    mInstance = inst;
     mHost = host;
     mPort = port;
     mPath = path;
@@ -64,7 +65,11 @@ RetestStream::RetestStream(const QString &host, int port, const QString &path)
 
 QString RetestStream::info()
 {
-    return STR3("%1:%2%3", mHost, mPort, mPath);
+    return QString("%1%2:%3%4")
+            .arg(mInstance ? STR1("[%1]", mInstance) : "")
+            .arg(mHost)
+            .arg(mPort)
+            .arg(mPath);
 }
 
 bool RetestStream::error(const QString &msg)
@@ -85,10 +90,6 @@ void RetestStream::exit()
 
 void RetestStream::update()
 {
-    if( !mDataSize) {
-        return;
-    }
-
     quint64 elapsed = static_cast<quint64>(mTimerBitrate->elapsed());
     if( !elapsed ) {
         elapsed = 1;
@@ -163,7 +164,8 @@ void RetestStream::onData()
     const char* ptr = data.data();
     bool isPrintable = true;
     for( int i = 0; i < dataSize; i ++) {
-        if( !isprint(ptr[i])) {
+        const char ch = ptr[i];
+        if( !isprint(ch) && ch != '\r' && ch != '\n' ) {
             isPrintable = false;
             break;
         }
@@ -213,8 +215,12 @@ Retest::~Retest()
     stopStreams();
 }
 
-bool Retest::startStreams()
+bool Retest::startStreams(int instCount)
 {
+    if( instCount < 1 ) {
+        instCount = 1;
+    }
+
     QFile f(RETEST_STREAMS_FILE);
     if(!f.exists()) {
         qCritical() << "Streams file not exists:" << RETEST_STREAMS_FILE;
@@ -252,7 +258,9 @@ bool Retest::startStreams()
             continue;
         }
 
-        mStreams.append(new RetestStream(url.host(), url.port(), url.path()));
+        for( int i = 0; i < instCount; i ++ ) {
+            mStreams.append(new RetestStream(url.host(), url.port(), url.path(), i));
+        }
     }
 
     qDebug() << " Started " << mStreams.count() << " streams";
