@@ -23,7 +23,7 @@ class Process : public QObject
     static bool mFastKill;
 
     unsigned long long mCpuLast = 0;
-    int mCpuPerc = -1;
+    int mCpuPerc = 0;
 
 
 protected:
