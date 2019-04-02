@@ -93,7 +93,7 @@ public:
     ClientList clients(){ return mClients; }
     int clientsCount(){ return mClients.count(); }
     void sendStream(const QByteArray& data);
-    void clearStream();
+
 
     void fromJSon(QJsonObject& json);
     QJsonObject toJSon(JsonMode mode = JsonMode::Refresh);

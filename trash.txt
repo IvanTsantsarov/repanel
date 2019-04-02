@@ -1108,3 +1108,52 @@ QString Channel::makeStreamCommand(bool isBackStream)
     }
     return QString("%1 %2").arg(restreamerName).arg(cmd);
 }
+
+
+void Client::sendStream(const QByteArray* data )
+{
+    QMutexLocker locker(&mMutex);
+
+    if( nullptr != data ) {
+        mStreamData.append(*data);
+        return;
+    }
+
+    if( !mStreamData.size() ) {
+        return;
+    }
+
+    if( !mSocket || !mSocket->isValid()  || !mSocket->isOpen() || !mSocket->isWritable() ) {
+        gLog.error(0, QString("Client::sendSocket(): Invalid socket"), COUNTER_CLIENT_SOCKET, -2 );
+        return;
+    }
+
+    QByteArray socketData(QString::number(mStreamData.size(), 16).toUtf8());
+    socketData.append("\r\n");
+
+    int index = 0;
+    int end = socketData.size()  - 1;
+
+    while( index < end ) {
+
+        if ( mSocket->bytesToWrite() > 16384 ) {
+            mSocket->waitForBytesWritten( -1 );
+        }
+
+        qint64 writeResult = mSocket->write( mStreamData.mid(index) );
+
+        if( writeResult < 0 ) {
+            gLog.error(1, QString("Client::sendSocket():  %1, %2")
+                       .arg(mSocket->error())
+                       .arg(mSocket->errorString()),
+                       COUNTER_CLIENT_SOCKET,
+                       mSocket->error() );
+            break; // interrupt writing into the socket if write error occured
+        }
+
+        index += writeResult;
+    }
+
+    // mStreamData.clear();
+}
+

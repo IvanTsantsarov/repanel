@@ -19,6 +19,8 @@ void ChannelManager::init()
         restreamerName = "ffmpeg";
     }
 
+    Client::initStatic( gStreamConfig.Int("waitBytes") );
+
     QString restreamerPath = STR1("./%1",restreamerName);
 
     if( Tools::fileExists(restreamerPath) ) {

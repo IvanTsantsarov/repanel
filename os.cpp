@@ -178,6 +178,11 @@ bool OS::processStats(qint64 pid, unsigned long long& mem, unsigned long long& c
 
     cpu_perc = qRound( static_cast<double>(newCpu - cpu) * 100.0
                        / static_cast<double>(sysconf(_SC_CLK_TCK)) );
+
+    if( cpu_perc < 0 )  {
+        cpu_perc = 0;
+    }
+
     cpu = newCpu;
 
     ptr = skipParamsSpaces(ptr, 10);

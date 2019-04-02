@@ -189,16 +189,10 @@ void Channel::removeClient(Client *c)
 void Channel::sendStream(const QByteArray &data)
 {
     foreach(Client* c, mClients) {
-        c->sendStream(&data);
+        c->sendStream(data);
     }
 }
 
-void Channel::clearStream()
-{
-    foreach(Client* c, mClients) {
-        c->clearStream();
-    }
-}
 
 void Channel::fromJSon(QJsonObject& json)
 {
@@ -369,7 +363,6 @@ void Channel::onPrimaryStart()
 
 void Channel::onPrimaryStarting()
 {
-    clearStream();
     gLog.info(1, QString("Starting source %1 for channel %2...").arg(mSource).arg(mId) );
     setStatus( Status::Starting);
 }
@@ -395,7 +388,6 @@ void Channel::onSecondaryStart()
 
 void Channel::onSecondaryStarting()
 {
-    clearStream();
     setStatus( Status::StartingBk);
     gLog.info(1, QString("Starting Back source %1 for channel %2...").arg(mSourceBack).arg(mId) );
 }

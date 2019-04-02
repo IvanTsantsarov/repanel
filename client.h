@@ -23,15 +23,15 @@ class Client : public QObject
     QTcpSocket* mSocket = nullptr;
     bool mIsDeleting = false;
 
-    QByteArray mStreamData;
     bool mIsData = false;
-    QTimer mTimerStream;
 
     bool mIsKick = false;
 
     QMutex mMutex;
 
     UpTime* mUpTime = nullptr;
+
+    static qint64 mSocketBytesWait;
 
 public:
     Client(int _channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket );
@@ -40,8 +40,7 @@ public:
     int id(){ return mId; }
     QString ip();
     int channelId(){ return mChannelId; }
-    void sendStream(const QByteArray *data = nullptr);
-    void clearStream();
+    void sendStream(const QByteArray& data);
 
     QJsonObject toJSon(bool isLoadPage = false, const QString& channelName = QString() );
     QString info();
@@ -54,8 +53,8 @@ public:
     static void setGlobalId(int globalId);
 
     void forceDisconnect();
-private slots:
-    void  onTimerStream();
+
+    static void initStatic(qint64 waitBytes);
 };
 
 #endif // CLIENT_H

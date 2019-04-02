@@ -9,16 +9,13 @@
 #include "uptime.h"
 
 int Client::mGlobalId = 10;
+qint64 Client::mSocketBytesWait = 0;
 
 Client::Client(int _channelId, const QString &_ip, const QString& _agent, QTcpSocket *_socket ) :
     mChannelId(_channelId), mIp(_ip), mAgent(_agent), mSocket(_socket)
 {
     mId = ++ mGlobalId;
     gLog.counterRegister(COUNTER_CLIENT_SOCKET, "Client socket");
-
-    connect( &mTimerStream, SIGNAL(timeout()), this, SLOT(onTimerStream()) );
-    mTimerStream.start(100);
-
     mUpTime = new UpTime(false);
 }
 
@@ -77,16 +74,17 @@ void Client::forceDisconnect()
     }
 }
 
-void Client::sendStream(const QByteArray* data )
+void Client::initStatic(qint64 waitBytes)
 {
-    QMutexLocker locker(&mMutex);
+    mSocketBytesWait = waitBytes;
+    gLog.info(0, STR1("Client::initStatic(): waitBytes set to %1", mSocketBytesWait) );
+}
 
-    if( nullptr != data ) {
-        mStreamData.append(*data);
-        return;
-    }
+void Client::sendStream(const QByteArray& data )
+{
+    // QMutexLocker locker(&mMutex);
 
-    if( !mStreamData.size() ) {
+    if( !data.size() ) {
         return;
     }
 
@@ -95,44 +93,35 @@ void Client::sendStream(const QByteArray* data )
         return;
     }
 
-    QByteArray socketData(QString::number(mStreamData.size(), 16).toUtf8());
-    socketData.append("\r\n");
-
     int index = 0;
-    int end = socketData.size()  - 1;
+    int end = data.size()  - 1;
+    int iteration = 0;
 
     while( index < end ) {
 
-        if ( mSocket->bytesToWrite() > 16384 ) {
+        qint64 bytesToWrite = mSocket->bytesToWrite();
+
+        if ( (bytesToWrite + data.size()) > mSocketBytesWait ) {
+            gLog.warning(0, STR1("Client::sendStream(): wating to write %1 bytes", bytesToWrite) );
             mSocket->waitForBytesWritten( -1 );
         }
 
-        qint64 writeResult = mSocket->write( mStreamData.mid(index) );
+        qint64 writeResult = mSocket->write( data.mid(index) );
 
         if( writeResult < 0 ) {
-            gLog.error(1, QString("Client::sendSocket():  %1, %2")
+            gLog.error(1, QString("Client::sendStream() %3:  %1, %2 ")
                        .arg(mSocket->error())
-                       .arg(mSocket->errorString()),
+                       .arg(mSocket->errorString())
+                       .arg(iteration),
                        COUNTER_CLIENT_SOCKET,
                        mSocket->error() );
             break; // interrupt writing into the socket if write error occured
         }
 
         index += writeResult;
+        iteration ++;
     }
-
-    mStreamData.clear();
 }
 
-void Client::clearStream()
-{
-    mStreamData.clear();
-}
-
-void Client::onTimerStream()
-{
-    sendStream();
-    mStreamData.clear();
-}
 
 
