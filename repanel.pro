@@ -93,4 +93,5 @@ DISTFILES += \
     trash.txt \
     res/samples/playlist.m3u \
     todo.txt \
-    res/package.dbp
+    res/package.dbp \
+    res/site.tar.gz
