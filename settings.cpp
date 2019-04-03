@@ -112,6 +112,16 @@ int Settings::Int(const QString &name)
     return value;
 }
 
+qint64 Settings::Long(const QString &name)
+{
+    qint64 value = mSettings->value(name).toLongLong(&mIsOk);
+
+    if( !mIsOk) {
+        gLog.warning(2, QString("Settings: %1, get int64 value: %2/%3").arg(name).arg(mSettings->group()).arg(name));
+    }
+    return value;
+}
+
 unsigned int Settings::UInt(const QString &name)
 {
     unsigned int value = mSettings->value(name).toUInt(&mIsOk);

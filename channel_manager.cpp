@@ -20,6 +20,7 @@ void ChannelManager::init()
     }
 
     Client::initStatic( gStreamConfig.Int("waitBytes") );
+    Channel::initStatic();
 
     QString restreamerPath = STR1("./%1",restreamerName);
 
@@ -601,7 +602,7 @@ int ChannelManager::calculateStartDelay(const Channel* fromChannel)
 
 Group* ChannelManager::newGroup(const QString &name)
 {
-    int id = 0;
+    int id = 1;
     foreach( Group* gr, mGroups) {
         if( gr->id() >= id ) {
             id = gr->id() + 1;

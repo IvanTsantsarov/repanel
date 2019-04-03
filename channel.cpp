@@ -13,6 +13,8 @@
 #include "channel.h"
 #include "uptime.h"
 
+qint64 Channel::mMaxMem = 0;
+
 void Channel::createStreams()
 {
     if( mSource.isEmpty() ) {
@@ -290,6 +292,16 @@ void Channel::stop()
     }
 }
 
+void Channel::initStatic()
+{
+    mMaxMem = gStreamConfig.Long("maxMem");
+    if( !mMaxMem ) {
+        mMaxMem = 1024*1024*1024;
+    }else {
+        mMaxMem *= 1024*1024;
+    }
+}
+
 void Channel::setEnabled(bool is)
 {  
     gLog.info( 1, QString("Channel %1 %2").arg(mId).arg(is ? "ENABLED" : "DISABLED") );
@@ -316,6 +328,15 @@ void Channel::updateStat(unsigned long long allMem, unsigned long long allCpu)
         unsigned long long mem;
 
         stream->stats(mCpuPerc, mem);
+
+        // if consumed by the stream memory is above thos in stream.ini
+        // kill the stream
+        if( mem > mMaxMem ) {
+            gLog.error(0, STR1("Stream %1 memory above maximum. Restaring stream...", stream->describe()) );
+            stream->kill();
+            startDelayed(true);
+        }
+
         mMemPerc = static_cast<int>( 100ULL * mem / allMem );
         mMem = mem;
     } else {

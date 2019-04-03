@@ -30,6 +30,7 @@ public:
     void resetSection();
 
     int Int( const QString& name );
+    qint64 Long( const QString& name );
     unsigned int UInt( const QString& name );
     QString String( const QString& name );
     QByteArray Bytes( const QString& name );

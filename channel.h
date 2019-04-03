@@ -44,6 +44,8 @@ class Channel : public UnitId
     int mMemPerc = 0, mCpuPerc = 0;
     unsigned long long mMem = 0;
 
+    static qint64 mMaxMem;
+
     int mRestartSequenceTimeout = 0;
 
     UpTime* mUpTime = nullptr;
@@ -108,6 +110,8 @@ public:
 
     void setEnabled(bool is);
     void stop();
+
+    static void initStatic();
 
 private slots:
     void onSet();
