@@ -117,6 +117,10 @@ SocketReader::~SocketReader()
 
 void SocketReader::onDisconnect()
 {
+    if( mClient ) {
+        mClient->socketDisconnected();
+    }
+
     if( !mClient || (mSocket->state() == QAbstractSocket::ClosingState) ) {
         // socket already closed and we dont need to do this
         // it's called by Client::~Client() mSocket->close();

@@ -82,9 +82,7 @@ void Client::initStatic(qint64 waitBytes)
 
 void Client::sendStream(const QByteArray& data )
 {
-    // QMutexLocker locker(&mMutex);
-
-    if( !data.size() ) {
+    if( mIsSocketDisconnected || !data.size() ) {
         return;
     }
 
@@ -125,3 +123,9 @@ void Client::sendStream(const QByteArray& data )
 
 
 
+
+void Client::socketDisconnected()
+{
+    gLog.info(1, STR1( "Client %1 nows that socket is disconnected", mIp));
+    mIsSocketDisconnected = true;
+}

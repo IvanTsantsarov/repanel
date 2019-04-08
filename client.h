@@ -27,6 +27,8 @@ class Client : public QObject
 
     bool mIsKick = false;
 
+    bool mIsSocketDisconnected = false;
+
     QMutex mMutex;
 
     UpTime* mUpTime = nullptr;
@@ -41,6 +43,7 @@ public:
     QString ip();
     int channelId(){ return mChannelId; }
     void sendStream(const QByteArray& data);
+    void socketDisconnected();
 
     QJsonObject toJSon(bool isLoadPage = false, const QString& channelName = QString() );
     QString info();
@@ -56,5 +59,7 @@ public:
 
     static void initStatic(qint64 waitBytes);
 };
+
+
 
 #endif // CLIENT_H
