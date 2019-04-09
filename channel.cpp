@@ -434,7 +434,13 @@ void Channel::onSequenceRestart()
         return;
     }
 
-    gLog.info( 1, QString("Channel %1 restaring sequence.").arg(mId) );
+    gLog.info( 1, QString("Channel %1 restaring sequence and kicking all the clients").arg(mId) );
+
+    // kick all clients
+    foreach( Client* cl, mClients) {
+        cl->kick();
+    }
+
     startDelayed(true);
 }
 

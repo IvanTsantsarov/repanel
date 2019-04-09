@@ -50,6 +50,7 @@ class Channel : public UnitId
 
     UpTime* mUpTime = nullptr;
 
+
 public:
     enum struct Status {
         NotRunning = 0,     // white
