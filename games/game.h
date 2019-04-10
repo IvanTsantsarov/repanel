@@ -23,7 +23,7 @@ protected:
     // virtuals
     // return false and game will finish
     virtual void onStart() { }
-    virtual bool onMove(const QString& txt) { }
+    virtual bool onMove(const QString& ) { return false; }
     virtual void onFinish(){ }
 
     struct Desc {
@@ -38,7 +38,7 @@ protected:
 
 public:
     explicit Game() { }
-    explicit Game(const Game& ) { }
+    Game(const Game& ) : QObject() { }
     bool isPaused(){ return mIsPaused; }
     void pause(bool is){ mIsPaused = is; }
     bool update(const QString& txt);

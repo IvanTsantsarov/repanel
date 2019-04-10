@@ -379,7 +379,7 @@ bool UserPanel::respAll(RequestHttp &request, ResponseHttp &response)
         return true;
     } else if( respUsers(prefix, cmd, request, response)) {
         return true;
-    } else if( respTools(prefix, cmd, request, response)) {
+    } else if( respTools(prefix, cmd, request)) {
         return true;
     } else if( respConfig(prefix, cmd, request, response)) {
         return true;
@@ -792,7 +792,7 @@ bool UserPanel::respUsers(const QString &prefix, const QString &cmd, RequestHttp
     return false;
 }
 
-bool UserPanel::respTools(const QString &prefix, const QString &cmd, RequestHttp &request, ResponseHttp &response)
+bool UserPanel::respTools(const QString &prefix, const QString &cmd, RequestHttp &request)
 {
     if( prefix != "ts") {
         return false;

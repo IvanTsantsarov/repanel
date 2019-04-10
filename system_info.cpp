@@ -112,7 +112,7 @@ void SystemInfo::updateChannels()
 {
     ChannelManager::ChannelList list = mChannelManager->channelsFromGroup();
     foreach(Channel* ch, list) {
-        ch->updateStat(mMemAll, mCpuBusy);
+        ch->updateStat(mMemAll);
     }
 
 }

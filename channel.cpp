@@ -320,7 +320,7 @@ bool Channel::isStreaming()
     return mStream->isStreaming() || mStreamBk->isStreaming();
 }
 
-void Channel::updateStat(unsigned long long allMem, unsigned long long allCpu)
+void Channel::updateStat(unsigned long long allMem)
 {
     ProcessStream * stream = activeStream();
 

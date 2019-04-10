@@ -105,7 +105,7 @@ public:
     bool isEnabled(){ return mIsEnabled; }
     bool isStreaming();
 
-    void updateStat(unsigned long long allMem, unsigned long long allCpu);
+    void updateStat(unsigned long long allMem);
 
     void setStatus(Status s);
 

@@ -65,7 +65,7 @@ void Manager::printHelp()
     } else {
 
         bool isOdd = true;
-        int index = index = helpStr.indexOf("{$}");
+        int index = helpStr.indexOf("{$}");
         QString colCmd0 = gLog.makeColorString(Logger::Color::FG_YELLOW);
         QString colInf0 = gLog.makeColorString(Logger::Color::FG_CYAN);
 
