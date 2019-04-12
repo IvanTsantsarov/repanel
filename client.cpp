@@ -2,6 +2,7 @@
 #include <QHostAddress>
 #include <QTimer>
 
+#include "server_stream.h"
 #include "tools.h"
 #include "client.h"
 #include "logger.h"
@@ -11,8 +12,8 @@
 int Client::mGlobalId = 10;
 qint64 Client::mSocketBytesWait = 0;
 
-Client::Client(int _channelId, const QString &_ip, const QString& _agent, QTcpSocket *_socket ) :
-    mChannelId(_channelId), mIp(_ip), mAgent(_agent), mSocket(_socket)
+Client::Client(int _channelId, const QString &_ip, const QString& _agent, SocketReader *_socketReader ) :
+    mChannelId(_channelId), mIp(_ip), mAgent(_agent), mSocketReader(_socketReader)
 {
     mId = ++ mGlobalId;
     gLog.counterRegister(COUNTER_CLIENT_SOCKET, "Client socket");
@@ -27,18 +28,27 @@ Client::~Client()
         mUpTime = nullptr;
     }
 
-    if( mSocket && mSocket->isOpen() ) {
-        mSocket->close();
-        mSocket->deleteLater();
-        mSocket = nullptr;
+    if( !mSocketReader ) {
+        return;
+    }
+
+    mSocketReader->removeClient();
+    QTcpSocket* socket = mSocketReader->socket();
+
+    if( socket && socket->isOpen() ) {
+        socket->close();
+        socket->deleteLater();
+        socket = nullptr;
     }
 }
 
 QString Client::ip()
 {
-    if( mSocket && mSocket->isOpen())
+    QTcpSocket* socket = mSocketReader->socket();
+
+    if( socket && socket->isOpen())
     {
-        return QHostAddress(mSocket->peerAddress().toIPv4Address()).toString();
+        return QHostAddress(socket->peerAddress().toIPv4Address()).toString();
     }
 
     return QString();
@@ -68,9 +78,15 @@ QString Client::info()
 
 void Client::forceDisconnect()
 {
-    if( mSocket && mSocket->isOpen() ) {
-        mSocket->setSocketOption(QAbstractSocket::KeepAliveOption, 0);
-        mSocket->close();
+    if( !mSocketReader ) {
+        return;
+    }
+
+    QTcpSocket* socket = mSocketReader->socket();
+
+    if( socket && socket->isOpen() ) {
+        socket->setSocketOption(QAbstractSocket::KeepAliveOption, 0);
+        socket->close();
     }
 }
 
@@ -82,11 +98,17 @@ void Client::initStatic(qint64 waitBytes)
 
 void Client::sendStream(const QByteArray& data )
 {
-    if( mIsSocketDisconnected || !data.size() ) {
+    if( nullptr == mSocketReader ) {
         return;
     }
 
-    if( !mSocket || !mSocket->isValid()  || !mSocket->isOpen() || !mSocket->isWritable() ) {
+    QTcpSocket* socket = mSocketReader->socket();
+
+    if( mIsKick || mIsSocketDisconnected || !data.size() ) {
+        return;
+    }
+
+    if( !socket || !socket->isValid()  || !socket->isOpen() || !socket->isWritable() ) {
         gLog.error(0, QString("Client::sendSocket(): Invalid socket"), COUNTER_CLIENT_SOCKET, -2 );
         return;
     }
@@ -97,22 +119,22 @@ void Client::sendStream(const QByteArray& data )
 
     while( index < end ) {
 
-        qint64 bytesToWrite = mSocket->bytesToWrite();
+        qint64 bytesToWrite = socket->bytesToWrite();
 
         if ( (bytesToWrite + data.size()) > mSocketBytesWait ) {
             gLog.warning(0, STR1("Client::sendStream(): wating to write %1 bytes", bytesToWrite) );
-            mSocket->waitForBytesWritten( -1 );
+            socket->waitForBytesWritten( -1 );
         }
 
-        qint64 writeResult = mSocket->write( data.mid(index) );
+        qint64 writeResult = socket->write( data.mid(index) );
 
         if( writeResult < 0 ) {
             gLog.error(1, QString("Client::sendStream() %3:  %1, %2 ")
-                       .arg(mSocket->error())
-                       .arg(mSocket->errorString())
+                       .arg(socket->error())
+                       .arg(socket->errorString())
                        .arg(iteration),
                        COUNTER_CLIENT_SOCKET,
-                       mSocket->error() );
+                       socket->error() );
             break; // interrupt writing into the socket if write error occured
         }
 
@@ -128,4 +150,5 @@ void Client::socketDisconnected()
 {
     gLog.info(1, STR1( "Client %1 nows that socket is disconnected", mIp));
     mIsSocketDisconnected = true;
+    mSocketReader = nullptr;
 }

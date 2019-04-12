@@ -33,6 +33,9 @@ public:
     SocketReader( ChannelManager* manager, QTcpSocket* socket, int maxRequestSize);
     ~SocketReader();
 
+    QTcpSocket* socket(){ return mSocket; }
+    void removeClient(){ mClient = nullptr; }
+
 private slots:
     void readyRead();
     void onDisconnect();

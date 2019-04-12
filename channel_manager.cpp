@@ -56,6 +56,8 @@ void ChannelManager::init()
 
 void ChannelManager::reloadChanels()
 {
+    gLog.info(0, "Reloading all channels...");
+
     Q_ASSERT(mIsReloadChannels);
 
     // clear old channels
@@ -160,7 +162,7 @@ ChannelManager::ClientList ChannelManager::clients(int channelId)
     return ClientList();
 }
 
-Client* ChannelManager::addClient(int channelId, const QString &_ip, const QString &_agent, QTcpSocket *_socket)
+Client* ChannelManager::addClient(int channelId, const QString &_ip, const QString &_agent, SocketReader* _socketReader)
 {
     QMutexLocker locker(&mMutex);
 
@@ -180,7 +182,7 @@ Client* ChannelManager::addClient(int channelId, const QString &_ip, const QStri
     gLog.info(1, QString("Adding client (%1, %2) to channel %3")
                .arg(_ip).arg(_agent).arg(channelId));
 
-    Client* cl = new Client(channelId, _ip, _agent, _socket );
+    Client* cl = new Client(channelId, _ip, _agent, _socketReader );
 
     DBG1("Adding client %1", (cl ? cl->id() : -1) );
 
@@ -353,9 +355,9 @@ bool ChannelManager::importM3u(const QString &listStr, int group, bool isOverwri
 
         gLog.debug(0, "Stopping all channels");
 
-        // stop all the channels
+        // disable all the channels
         foreach( Channel* ch, mChannels) {
-            ch->stop();
+            ch->setEnabled(false);
         }
 
         // and set flag to reload channels

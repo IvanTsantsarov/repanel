@@ -9,6 +9,7 @@
 
 class QTcpSocket;
 class UpTime;
+class SocketReader;
 
 class Client : public QObject
 {
@@ -20,7 +21,7 @@ class Client : public QObject
     int mChannelId = -1;
     QString mIp;
     QString mAgent;
-    QTcpSocket* mSocket = nullptr;
+    SocketReader* mSocketReader = nullptr;
     bool mIsDeleting = false;
 
     bool mIsData = false;
@@ -35,8 +36,9 @@ class Client : public QObject
 
     static qint64 mSocketBytesWait;
 
+
 public:
-    Client(int _channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket );
+    Client(int _channelId, const QString& _ip, const QString& _agent, SocketReader* _socketReader );
     ~Client();
 
     int id(){ return mId; }

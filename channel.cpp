@@ -306,13 +306,13 @@ void Channel::setEnabled(bool is)
 {  
     gLog.info( 1, QString("Channel %1 %2").arg(mId).arg(is ? "ENABLED" : "DISABLED") );
 
+    mIsEnabled = is;
+
     if( is ) {
         startDelayed(true);
     } else {
         stop();
     }
-
-    mIsEnabled = is;
 }
 
 bool Channel::isStreaming()

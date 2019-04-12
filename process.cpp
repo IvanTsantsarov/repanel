@@ -36,9 +36,10 @@ Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject
 
     connect( mProcess, SIGNAL(started()), this, SLOT(onStarted()) );
 
+#ifndef QT_OLD_VERSION
     connect( mProcess, SIGNAL(terminate()), this, SLOT(onTerminate()) );
     connect( mProcess, SIGNAL(kill()), this, SLOT(onKill()) );
-
+#endif
 
     connect( mProcess, SIGNAL(readyReadStandardOutput()), this, SLOT(onReadyReadStdout()) );
     connect( mProcess, SIGNAL(readyReadStandardError()), this, SLOT(onReadyReadError()) );

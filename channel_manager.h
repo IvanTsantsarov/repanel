@@ -13,6 +13,7 @@ class QTcpSocket;
 class Channel;
 class Group;
 class Client;
+class SocketReader;
 
 class ChannelManager : public QObject
 {
@@ -82,7 +83,7 @@ public:
     void enableChannel(int id, bool is);
     void enableChannels(int groupId, bool is);
 
-    Client* addClient(int channelId, const QString& _ip, const QString& _agent, QTcpSocket* _socket);
+    Client* addClient(int channelId, const QString& _ip, const QString& _agent, SocketReader* _socketReader);
 
     bool kickClient(int id);
     bool blockClient(int id);

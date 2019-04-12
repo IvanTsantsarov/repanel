@@ -176,7 +176,7 @@ void SocketReader::readyRead()
 
     //// Create new client
     QHostAddress addr( mSocket->peerAddress().toIPv4Address() );
-    mClient = mChannelManager->addClient( channelId, addr.toString(), agent, mSocket);
+    mClient = mChannelManager->addClient( channelId, addr.toString(), agent, this);
 
 
     if( !mClient ) {
