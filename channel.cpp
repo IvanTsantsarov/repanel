@@ -57,7 +57,7 @@ void Channel::deleteStreams()
         disconnect( mStream, SIGNAL(onStreamStart()), this, SLOT(onPrimaryStart()) );
         disconnect( mStream, SIGNAL(onStreamStarting()), this, SLOT(onPrimaryStarting()) );
         disconnect( mStream, SIGNAL(onStreamStop()), this, SLOT(onPrimaryStop()) );
-        delete mStream;
+        mStream->deleteLater();
         mStream = nullptr;
     }
 
@@ -65,7 +65,7 @@ void Channel::deleteStreams()
         disconnect( mStreamBk, SIGNAL(onStreamStart()), this, SLOT(onSecondaryStart()) );
         disconnect( mStreamBk, SIGNAL(onStreamStarting()), this, SLOT(onSecondaryStarting()) );
         disconnect( mStreamBk, SIGNAL(onStreamStop()), this, SLOT(onSecondaryStop()) );
-        delete mStreamBk;
+        mStreamBk->deleteLater();
         mStreamBk = nullptr;
     };
 }

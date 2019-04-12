@@ -7,6 +7,7 @@
 #include "group.h"
 #include "macros.h"
 #include "tools.h"
+#include "os.h"
 #include "parser.h"
 #include "exit_codes.h"
 
@@ -63,8 +64,11 @@ void ChannelManager::reloadChanels()
     // clear old channels
     if( mChannels.count()) {
         foreach (Channel* ch, mChannels) {
+            DBG1("Deleting channel %1", ch->name());
             delete ch;
         }
+
+        DBG1("All channels deleted %1", mChannels.count());
         mChannels.clear();
     }
 
@@ -362,6 +366,7 @@ bool ChannelManager::importM3u(const QString &listStr, int group, bool isOverwri
 
         // and set flag to reload channels
         mIsReloadChannels = true;
+        // gOS.restartApp();
     }
 
 

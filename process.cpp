@@ -224,11 +224,11 @@ void Process::onUndead()
 {
     if( pid() ) {
         gLog.error(1, QString("%1 can't die for timeout of %3 msec")
-                   .arg(describe())
+                   .arg(pid())
                    .arg(mTimeToKill) );
     } else {
         gLog.error(1, QString("%1 obviously died for misterious reasons 😕")
-                   .arg(describe())
+                   .arg(pid())
                    .arg(mTimeToKill) );
     }
 

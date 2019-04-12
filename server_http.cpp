@@ -230,7 +230,10 @@ void ConnectionHttp::onSocketDisconnected()
 void ConnectionHttp::onSocketError(QAbstractSocket::SocketError err)
 {
     gLog.error(2, STR1("ConnectionHttp::onSocketError(): %1", mSocket->errorString()) );
-    mUser->onError(err);
+
+    if( mUser ) {
+        mUser->onError(err);
+    }
 }
 
 //////////////////////////////////////////////////////////////////////////////////
