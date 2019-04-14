@@ -122,7 +122,7 @@ void Client::sendStream(const QByteArray& data )
         qint64 bytesToWrite = socket->bytesToWrite();
 
         if ( (bytesToWrite + data.size()) > mSocketBytesWait ) {
-            gLog.warning(0, STR1("Client::sendStream(): wating to write %1 bytes", bytesToWrite) );
+            // gLog.warning(4, STR1("Client::sendStream(): wating to write %1 bytes", bytesToWrite) );
             socket->waitForBytesWritten( -1 );
         }
 

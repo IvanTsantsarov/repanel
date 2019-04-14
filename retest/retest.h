@@ -27,10 +27,11 @@ class RetestStream : public QObject {
 
     bool mIsConnected = false;
     bool mIsFinished = false;
+    bool mIsReconnect = false;
     quint64 mDataSize = 0;
 
 public:
-    RetestStream(const QString& host, int port, const QString& path, int inst);
+    RetestStream(const QString& host, int port, const QString& path, int inst, bool isReconnect);
     ~RetestStream();
 
     QString info();
@@ -62,7 +63,7 @@ class Retest : public QObject
 public:
     Retest();
     ~Retest();
-    bool startStreams(int instCount = 0);
+    bool startStreams(int instCount = 0, bool isReconnect = false);
     void stopStreams();
 private slots:
     void onUpdate();

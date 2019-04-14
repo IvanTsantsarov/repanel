@@ -47,8 +47,9 @@ QString ebibitsString(quint64 val)
 }
 
 
-RetestStream::RetestStream(const QString &host, int port, const QString &path, int inst)
+RetestStream::RetestStream(const QString &host, int port, const QString &path, int inst, bool isReconnect)
 {
+    mIsReconnect = isReconnect;
     mInstance = inst;
     mHost = host;
     mPort = port;
@@ -193,6 +194,13 @@ void RetestStream::onConnected()
 void RetestStream::onDisconnected()
 {
     mIsConnected = false;
+
+    if( mIsReconnect ) {
+        mSocket->connectToHost(mHost, static_cast<quint16>(mPort));
+        qDebug()<< "Stream reconnecting:" << info();
+        return;
+    }
+
     qDebug()<< "Stream disconnected:" << info();
 
     if( mTimerData ) {
@@ -217,7 +225,7 @@ Retest::~Retest()
     stopStreams();
 }
 
-bool Retest::startStreams(int instCount)
+bool Retest::startStreams(int instCount, bool isReconnect)
 {
     if( instCount < 1 ) {
         instCount = 1;
@@ -244,7 +252,6 @@ bool Retest::startStreams(int instCount)
     qDebug() << "Read" << outputs.count() << "lines from " << RETEST_STREAMS_FILE;
 
 
-
     int lineNum = 0;
     foreach( QString line, outputs) {
         lineNum ++;
@@ -261,11 +268,11 @@ bool Retest::startStreams(int instCount)
         }
 
         for( int i = 0; i < instCount; i ++ ) {
-            mStreams.append(new RetestStream(url.host(), url.port(), url.path(), i));
+            mStreams.append(new RetestStream(url.host(), url.port(), url.path(), i, isReconnect));
         }
     }
 
-    qDebug() << " Started " << mStreams.count() << " streams";
+    qDebug() << "* Started " << mStreams.count() << " streams";
 
     return true;
 }
@@ -285,10 +292,12 @@ void Retest::stopStreams()
 void Retest::onUpdate()
 {
     bool isFinished = true;
+    int index = 1;
     foreach( RetestStream* stream, mStreams ) {
         if( stream->isConnected()) {
             stream->update();
-            qDebug() << stream->info() << "=>" << stream->bitrate();
+            index ++;
+            qDebug() << "#" << index << stream->info() << "=>" << stream->bitrate();
         }
 
         if( !stream->isFinished() ) {
