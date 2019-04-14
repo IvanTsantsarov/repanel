@@ -57,7 +57,7 @@ void Channel::deleteStreams()
         disconnect( mStream, SIGNAL(onStreamStart()), this, SLOT(onPrimaryStart()) );
         disconnect( mStream, SIGNAL(onStreamStarting()), this, SLOT(onPrimaryStarting()) );
         disconnect( mStream, SIGNAL(onStreamStop()), this, SLOT(onPrimaryStop()) );
-        mStream->deleteLater();
+        delete mStream;
         mStream = nullptr;
     }
 
@@ -65,7 +65,7 @@ void Channel::deleteStreams()
         disconnect( mStreamBk, SIGNAL(onStreamStart()), this, SLOT(onSecondaryStart()) );
         disconnect( mStreamBk, SIGNAL(onStreamStarting()), this, SLOT(onSecondaryStarting()) );
         disconnect( mStreamBk, SIGNAL(onStreamStop()), this, SLOT(onSecondaryStop()) );
-        mStreamBk->deleteLater();
+        delete mStreamBk;
         mStreamBk = nullptr;
     };
 }
@@ -290,6 +290,17 @@ void Channel::stop()
     if( mStreamBk->isRunning() ) {
         mStreamBk->terminate(true);
     }
+}
+
+bool Channel::hasAliveProcess()
+{
+    if( mStream && mStream->isAlive())
+        return true;
+
+    if( mStreamBk && mStreamBk->isAlive())
+        return true;
+
+    return false;
 }
 
 void Channel::initStatic()

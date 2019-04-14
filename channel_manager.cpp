@@ -261,6 +261,8 @@ void ChannelManager::save()
             gLog.error(0, "*** CHANEL IS ZERO ON SAVING!!!");
         }
     }
+
+    gChannelsConfig.resetSection();
 }
 
 
@@ -360,13 +362,10 @@ bool ChannelManager::importM3u(const QString &listStr, int group, bool isOverwri
         gLog.debug(0, "Stopping all channels");
 
         // disable all the channels
-        foreach( Channel* ch, mChannels) {
-            ch->setEnabled(false);
-        }
+        enableChannels(-1, false);
 
         // and set flag to reload channels
         mIsReloadChannels = true;
-        // gOS.restartApp();
     }
 
 
@@ -459,6 +458,9 @@ bool ChannelManager::deleteChannel(int id)
     if( !ch) {
         return false;
     }
+
+    // first disable it
+    enableChannel(id, false);
 
     ChannelReq* req = new ChannelReq;
     req->id = id;
@@ -579,6 +581,9 @@ void ChannelManager::update()
 
     if( mIsReloadChannels && !mClients.count() && !isChannelStreaming ) {
         // clear channels requests
+        foreach( ChannelReq* chReq, mChannelsRequest) {
+            delete chReq;
+        }
         mChannelsRequest.clear();
 
         // it's time to reload channels
@@ -651,8 +656,11 @@ void ChannelManager::manipulateChannelsRequest(bool isClear, ChannelReq *req)
     QMutexLocker locker(&mMutex);
 
     if( isClear ) {
+        bool isSave = false;
 
         foreach(ChannelReq* chReq, mChannelsRequest){
+            bool isDeleteRequest = true;
+            isSave = true;
 
             Channel* ch = nullptr;
 
@@ -684,9 +692,15 @@ void ChannelManager::manipulateChannelsRequest(bool isClear, ChannelReq *req)
                 break;
 
                 case Action::Delete:
-                    gEnableChannel( ch, false );
-                    mChannels.remove(ch->id());
-                    delete ch;
+                    if( !ch->hasAliveProcess() ) {
+                        gLog.info(0, STR1("Channel %1 has no alive processes and can be deleted", ch->id()) );
+                        mChannels.remove(ch->id());
+                        delete ch;
+                    } else {
+                        isDeleteRequest = false;
+                        isSave = false;
+                    }
+
                 break;
 
                 case Action::EnableAll: {
@@ -706,16 +720,17 @@ void ChannelManager::manipulateChannelsRequest(bool isClear, ChannelReq *req)
                 }
                 break;
             } // switch
-            delete chReq;
+
+            if( isDeleteRequest ) {
+                mChannelsRequest.removeOne(chReq);
+                delete chReq;
+            }
         } // foreach
 
-        // requests ready to be cleared
-        if( mChannelsRequest.count() ) {
-            mChannelsRequest.clear();
+        if( isSave ) {
             save();
         }
-
-    } // isClear
+    } // end isClear
     else {
         mChannelsRequest.append(req);
     }

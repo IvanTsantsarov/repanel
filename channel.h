@@ -112,6 +112,8 @@ public:
     void setEnabled(bool is);
     void stop();
 
+    bool hasAliveProcess();
+
     static void initStatic();
 
 private slots:

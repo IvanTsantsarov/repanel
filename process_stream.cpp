@@ -28,6 +28,8 @@ ProcessStream::ProcessStream(const QString &terminalCmd, Channel *channel) :
 
 ProcessStream::~ProcessStream()
 {
+    mStatus = Status::Stopped;
+    mCheckStreamingTimer.stop();
     disconnect( &mCheckStreamingTimer, SIGNAL(timeout()), this, SLOT(onCheckStream()) );
 }
 
@@ -103,6 +105,8 @@ void ProcessStream::analyzeOutputBufferInfo()
 
 void ProcessStream::onStdoutBin(const QByteArray &data)
 {
+    QMutexLocker locker(QMutex);
+
     if( Status::Stopped == mStatus ) {
         return;
     }

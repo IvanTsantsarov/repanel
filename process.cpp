@@ -99,7 +99,7 @@ Process::~Process()
                 gLog.info(0, QString("Process %1 not finished. Terminating...").arg(describe()) );
 
                 terminate(true, 3000);
-                mProcess->waitForFinished(4000);
+                mProcess->waitForFinished(4000); // TODO: fix it
             }
         }
     }

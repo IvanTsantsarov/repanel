@@ -14,6 +14,7 @@ class Settings : public QObject
 {
     Q_OBJECT
 
+    bool mIsSection = false;
     QSettings* mSettings;
     QString path(const QString& name);
     bool mIsOk = true;

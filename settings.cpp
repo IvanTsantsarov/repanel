@@ -93,13 +93,21 @@ void Settings::clear()
 
 void Settings::setSection(const QString &section)
 {
-    mSettings->endGroup();
+    if( mIsSection ) {
+        mSettings->endGroup();
+    }
+
     mSettings->beginGroup(section);
+    mIsSection = true;
 }
 
 void Settings::resetSection()
 {
-    mSettings->endGroup();
+    if( mIsSection ) {
+        mSettings->endGroup();
+    }
+
+    mIsSection = false;
 }
 
 int Settings::Int(const QString &name)
