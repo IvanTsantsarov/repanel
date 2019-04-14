@@ -361,8 +361,9 @@ bool ChannelManager::importM3u(const QString &listStr, int group, bool isOverwri
 
         gLog.debug(0, "Stopping all channels");
 
-        // disable all the channels
-        enableChannels(-1, false);
+        foreach( Channel* ch, mChannels) {
+            deleteChannel(ch->id());
+        }
 
         // and set flag to reload channels
         mIsReloadChannels = true;
@@ -579,7 +580,7 @@ void ChannelManager::update()
         }
     }
 
-    if( mIsReloadChannels && !mClients.count() && !isChannelStreaming ) {
+    if( mIsReloadChannels && !mClients.count() && mChannels.isEmpty() ) {
         // clear channels requests
         foreach( ChannelReq* chReq, mChannelsRequest) {
             delete chReq;
