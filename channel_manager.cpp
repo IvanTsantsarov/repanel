@@ -60,17 +60,7 @@ void ChannelManager::reloadChanels()
     gLog.info(0, "Reloading all channels...");
 
     Q_ASSERT(mIsReloadChannels);
-
-    // clear old channels
-    if( mChannels.count()) {
-        foreach (Channel* ch, mChannels) {
-            DBG1("Deleting channel %1", ch->name());
-            delete ch;
-        }
-
-        DBG1("All channels deleted %1", mChannels.count());
-        mChannels.clear();
-    }
+    Q_ASSERT(!mChannels.count());
 
     // Load channels
     int channelsCount = gChannelsConfig.Int("count");
@@ -122,6 +112,8 @@ void ChannelManager::reloadChanels()
 
     mIsReloadChannels = false;
     gLog.info(0, QString("Loaded %1 channes.").arg(mChannels.count()) );
+
+    mIsSaveAllowed = true;
 }
 
 
@@ -311,9 +303,11 @@ bool ChannelManager::importM3u(const QString &listStr, int group, bool isOverwri
                 id = ch->id() + 1;
             }
         }
+
+        gChannelsConfig.resetSection();
     }
 
-    gChannelsConfig.resetSection();
+
 
     int count = isOverwrite ? 0 : mChannels.count();
     int countInitial = count;
@@ -361,6 +355,7 @@ bool ChannelManager::importM3u(const QString &listStr, int group, bool isOverwri
 
         gLog.debug(0, "Stopping all channels");
 
+        mIsSaveAllowed = false;
         foreach( Channel* ch, mChannels) {
             deleteChannel(ch->id());
         }
@@ -728,7 +723,7 @@ void ChannelManager::manipulateChannelsRequest(bool isClear, ChannelReq *req)
             }
         } // foreach
 
-        if( isSave ) {
+        if( isSave && mIsSaveAllowed ) {
             save();
         }
     } // end isClear

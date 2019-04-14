@@ -68,6 +68,8 @@ class ChannelManager : public QObject
 
     QString mRestreamerPath;
 
+    bool mIsSaveAllowed = true;
+
 public:
     ~ChannelManager();
     void init();
