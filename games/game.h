@@ -15,7 +15,6 @@ class Game : public QObject
 protected:
     // tools
     int randInt(int min, int max);
-    void printStart(const QString& msg);
     void printError(const QString& msg);
     void printInfo(const QString& msg);
     void printSuccess(const QString& msg);

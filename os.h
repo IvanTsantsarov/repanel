@@ -2,17 +2,18 @@
 #define OS_H
 
 #include <QString>
-#include <QTimer>
+#include <QStringList>
+#include <QProcess>
 
-class QProcess;
+
+class ProcessShell;
 
 class OS : public QObject
 {
     Q_OBJECT
 
-
     QString mSuPass;
-    QTimer mTimer;
+
 
     // for cpu
     static double mJiffy;
@@ -37,12 +38,13 @@ class OS : public QObject
     }
 
     void createFromRes(const QString &dirName, const QString& fileName, bool isExecutable );
+
 public:
 	OS();
 
 	void init();
 	void setSuPassword(const QString& pass){ mSuPass = pass; }
-    bool runShellCmd(QString cmd, bool isRoot = false, QString* out = nullptr, int* exitCode = nullptr , bool isAsync = false);
+    bool runShellCmd(QString cmd, QString* out = nullptr);
     QProcess *runProcess(QString cmd, bool isDetached);
 
     void chmod(QString path, QString mode, bool isRoot = false);
@@ -66,7 +68,24 @@ public:
     double cpuUsage(qint64 *busy = nullptr);
 
     static bool processStats(qint64 pid, unsigned long long &mem, unsigned long long &cpu, int &cpu_perc);
+
 };
+
+class ProcessShell : public QProcess
+{
+    Q_OBJECT
+
+    QString *mOut = nullptr;
+public:
+
+    ProcessShell(QString* out);
+private slots:
+
+    void onReadyReadStdout();
+    void onReadyReadError();
+
+};
+
 
 extern OS gOS;
 

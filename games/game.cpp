@@ -53,12 +53,6 @@ Game *Game::gamesRun(int index)
 }
 
 
-
-void Game::printStart(const QString &msg)
-{
-
-}
-
 void Game::printError(const QString &msg)
 {
     gLog.print(msg, Logger::Color::FG_RED);

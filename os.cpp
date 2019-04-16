@@ -35,7 +35,6 @@ OS gOS;
 
 OS::OS()
 {
-
 }
 
 void OS::createFromRes(const QString& dirName, const QString& fileName, bool isExecutable)
@@ -72,17 +71,17 @@ void OS::init()
 
 void OS::chmod(QString path, QString mode, bool isRoot)
 {
-    runShellCmd( QString("chmod %1 %2").arg(mode).arg(path), isRoot);
+    runShellCmd( QString("chmod %1 %2").arg(mode).arg(path));
 }
 
 bool OS::shuthdown()
 {
-    return gOS.runShellCmd("shutdown -P now", true);
+    return gOS.runShellCmd("shutdown -P now");
 }
 
 bool OS::restart()
 {
-    return gOS.runShellCmd("shutdown -r now", true);
+    return gOS.runShellCmd("shutdown -r now");
 }
 
 
@@ -194,79 +193,67 @@ bool OS::processStats(qint64 pid, unsigned long long& mem, unsigned long long& c
 }
 
 
-bool OS::runShellCmd(QString cmd, bool isRoot, QString* out, int *exitCode, bool isAsync)
+bool OS::runShellCmd(QString cmd, QString *out)
 {
-	QProcess process1;
-	QByteArray buffer;
-	bool retval = false;
+    ProcessShell* process = new ProcessShell(out);
+    QByteArray buffer;
 
-	if( !isRoot)
-	{
-		process1.start( cmd );
+    process->start( cmd );
+    gLog.debug(0, STR1("runShellCmd % started", cmd) );
 
-        if( isAsync ) {
-            return true;
-        }
+    connect( process, SIGNAL(started()), this, SLOT(onStarted()) );
 
-        if(!process1.waitForStarted())
-        {
-            gLog.error(1, QString("Process %1 waitForStarted() returns false!").arg(cmd));
-			return false;
-        }
+#ifndef QT_OLD_VERSION
+    connect( mProcess, SIGNAL(terminate()), this, SLOT(onTerminate()) );
+    connect( mProcess, SIGNAL(kill()), this, SLOT(onKill()) );
+#endif
 
-        retval = process1.waitForFinished();
-        QByteArray strOut = process1.readAllStandardOutput();
-        buffer.append(strOut);
-        QByteArray strErr = process1.readAllStandardError();
-        buffer.append(strErr);
+    connect( process, SIGNAL(readyReadStandardOutput()), this, SLOT(onReadyReadStdout()) );
+    connect( process, SIGNAL(readyReadStandardError()), this, SLOT(onReadyReadError()) );
 
-        QString str;
-        QTextStream ts(&str);
+    connect(process, static_cast<void(QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),
+            [=](int , QProcess::ExitStatus ){
 
-        ts << cmd << "\nexit:" << process1.exitCode() << "\nstdout:" << QString::fromUtf8(strOut) << "\nstderr:" << QString::fromUtf8(strErr);
-        gLog.info(2, str);
+        process->deleteLater();
+    });
 
-		if( out)
-            *out = QString::fromUtf8(buffer);
+    if( out )
+        *out = QString::fromUtf8(buffer);
+}
 
-        if( !retval)
-            gLog.error(1, QString("Process %1 waitForFinished() error: %2!").arg(cmd).arg(process1.errorString()));
+ProcessShell::ProcessShell(QString *out) :
+    QProcess (), mOut(out)
+{
 
-        if( exitCode )
-            *exitCode = process1.exitCode();
+}
 
-        return retval;
-	}
+void ProcessShell::onReadyReadStdout()
+{
+    QByteArray strOut = readAllStandardOutput();
 
-	QProcess process2;
-	process1.setStandardOutputProcess(&process2);
+    QString str;
+    QTextStream ts(&str);
+    ts << "\nstdout:" << QString::fromUtf8(strOut);
 
-	process1.start( QString("echo %1").arg(mSuPass) );
-	process2.start( QString("sudo -S %1").arg(cmd) );
-	process2.setProcessChannelMode(QProcess::ForwardedChannels);
-
-    if( isAsync ) {
-        return true;
+    if( mOut ) {
+        mOut->append(strOut);
     }
 
-	// Wait for it to start
-	if(!process1.waitForStarted())
-		return false;
+    gLog.info(2, str);
 
-
-	// To be fair: you only need to wait here for a bit with shutdown,
-	// but I will still leave the rest here for a generic solution
-    while ((retval = process2.waitForFinished()))
-		buffer.append(process2.readAll());
-
-	if( !retval )
-	{
-        gLog.error(1, QString("%1:%2").arg(cmd).arg(process2.errorString()));
-		return false;
-	}
-
-    return true;
 }
+
+void ProcessShell::onReadyReadError()
+{
+    QByteArray strErr = readAllStandardError();
+
+    QString str;
+    QTextStream ts(&str);
+    ts << "\nstderr:" << QString::fromUtf8(strErr);
+    gLog.info(2, str);
+
+}
+
 
 QProcess* OS::runProcess(QString cmd, bool isDetached)
 {

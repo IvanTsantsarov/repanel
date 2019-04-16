@@ -93,7 +93,7 @@ void Manager::init()
     gLog.answer( "*************************************************");
 
     QString out;
-    gOS.runShellCmd("ps -A", false, &out);
+    gOS.runShellCmd("ps -A", &out);
     QStringList list = Tools::grep(out, "repanel");
     int newLinesCount = list.count();
     if( newLinesCount > 1) {
