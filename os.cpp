@@ -199,32 +199,22 @@ bool OS::runShellCmd(QString cmd, QString *out)
     QByteArray buffer;
 
     process->start( cmd );
-    gLog.debug(0, STR1("runShellCmd % started", cmd) );
+    gLog.debug(0, STR1("runShellCmd %1 started", cmd) );
 
-    connect( process, SIGNAL(started()), this, SLOT(onStarted()) );
-
-#ifndef QT_OLD_VERSION
-    connect( mProcess, SIGNAL(terminate()), this, SLOT(onTerminate()) );
-    connect( mProcess, SIGNAL(kill()), this, SLOT(onKill()) );
-#endif
-
-    connect( process, SIGNAL(readyReadStandardOutput()), this, SLOT(onReadyReadStdout()) );
-    connect( process, SIGNAL(readyReadStandardError()), this, SLOT(onReadyReadError()) );
-
-    connect(process, static_cast<void(QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),
-            [=](int , QProcess::ExitStatus ){
-
-        process->deleteLater();
-    });
-
-    if( out )
-        *out = QString::fromUtf8(buffer);
+    return true;
 }
 
 ProcessShell::ProcessShell(QString *out) :
     QProcess (), mOut(out)
 {
+    connect( this, SIGNAL(readyReadStandardOutput()), this, SLOT(onReadyReadStdout()) );
+    connect( this, SIGNAL(readyReadStandardError()), this, SLOT(onReadyReadError()) );
 
+    connect(this, static_cast<void(QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),
+            [=](int , QProcess::ExitStatus ){
+
+        this->deleteLater();
+    });
 }
 
 void ProcessShell::onReadyReadStdout()
@@ -235,9 +225,10 @@ void ProcessShell::onReadyReadStdout()
     QTextStream ts(&str);
     ts << "\nstdout:" << QString::fromUtf8(strOut);
 
-    if( mOut ) {
-        mOut->append(strOut);
-    }
+    /// TODO: !!!! Crashing on server because of different architecture ?!?!
+//    if( mOut ) {
+//        mOut->append(QString::fromUtf8(strOut));
+//    }
 
     gLog.info(2, str);
 
