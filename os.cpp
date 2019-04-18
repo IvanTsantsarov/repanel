@@ -207,6 +207,10 @@ ProcessShell::ProcessShell(const QString &cmd, int delayMsec, QString *out) :
     connect(this, static_cast<void(QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),
             [=](int , QProcess::ExitStatus ){
 
+        if( mOut) {
+            mOut->append(mOutInternal);
+        }
+
         this->deleteLater();
     });
 
@@ -230,15 +234,10 @@ void ProcessShell::onReadyReadStdout()
 
     QString str;
     QTextStream ts(&str);
-    ts << "\nstdout:" << QString::fromUtf8(strOut);
 
-    /// TODO: !!!! Crashing on server because of different architecture ?!?!
-//    if( mOut ) {
-//        mOut->append(QString::fromUtf8(strOut));
-//    }
-
-    gLog.info(2, str);
-
+    QString strUtf8 = QString::fromUtf8(strOut);
+    mOutInternal.append(strUtf8);
+    // gLog.info(2, str);
 }
 
 void ProcessShell::onReadyReadError()

@@ -92,14 +92,6 @@ void Manager::init()
     gLog.answer( STR1("Current directory is:\n%1", QDir::current().path()));
     gLog.answer( "*************************************************");
 
-    QString out;
-    gOS.runShellCmd("ps -A", 0, &out);
-    QStringList list = Tools::grep(out, "repanel");
-    int newLinesCount = list.count();
-    if( newLinesCount > 1) {
-        gLog.warning(0, STR1("** Repanel started %1 times. ", newLinesCount) );
-    }
-
     int refreshTimeout = gPanelConfig.Int("refreshTimeout");
 
     if( !mServerPanel->init() ) {

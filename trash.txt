@@ -1157,3 +1157,12 @@ void Client::sendStream(const QByteArray* data )
     // mStreamData.clear();
 }
 
+
+
+QString out;
+gOS.runShellCmd("ps -A", 0, &out);
+QStringList list = Tools::grep(out, "repanel");
+int newLinesCount = list.count();
+if( newLinesCount > 1) {
+    gLog.warning(0, STR1("** Repanel started %1 times. ", newLinesCount) );
+}

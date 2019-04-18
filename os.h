@@ -77,6 +77,7 @@ class ProcessShell : public QProcess
     Q_OBJECT
 
     QString mShellCmd;
+    QString mOutInternal;
     QString *mOut = nullptr;
 public:
 

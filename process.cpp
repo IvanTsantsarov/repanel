@@ -87,21 +87,10 @@ Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject
 Process::~Process()
 {
     if( isAlive() ) {
-
-        if( mRestartTimout ) {
-
-            gLog.info(0, QString("Waiting for %1 to finish job...").arg(describe()) );
-
-            mRestartTimout = 0;
-            mProcess->waitForFinished(2000);
-            if( isAlive() ) {
-
-                gLog.info(0, QString("Process %1 not finished. Terminating...").arg(describe()) );
-
-                terminate(true, 3000);
-                mProcess->waitForFinished(4000); // TODO: fix it
-            }
-        }
+        gLog.info(0, QString("Process %1 not finished. Dye bitch!").arg(describe()) );
+        mRestartTimout = 0;
+        mProcess->kill();
+        mProcess->waitForFinished(100);
     }
 
     delete mProcess;
