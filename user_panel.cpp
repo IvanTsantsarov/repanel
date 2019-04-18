@@ -379,7 +379,7 @@ bool UserPanel::respAll(RequestHttp &request, ResponseHttp &response)
         return true;
     } else if( respUsers(prefix, cmd, request, response)) {
         return true;
-    } else if( respTools(prefix, cmd, request)) {
+    } else if( respTools(prefix, cmd, request, response)) {
         return true;
     } else if( respConfig(prefix, cmd, request, response)) {
         return true;
@@ -792,7 +792,7 @@ bool UserPanel::respUsers(const QString &prefix, const QString &cmd, RequestHttp
     return false;
 }
 
-bool UserPanel::respTools(const QString &prefix, const QString &cmd, RequestHttp &request)
+bool UserPanel::respTools(const QString &prefix, const QString &cmd, RequestHttp &request, ResponseHttp& response)
 {
     if( prefix != "ts") {
         return false;
@@ -805,19 +805,23 @@ bool UserPanel::respTools(const QString &prefix, const QString &cmd, RequestHttp
         return true;
     } else if( cmd == "tsRestart") {
         gLog.debug(0, "Restart remotely.");
-        gOS.runShellCmd("bash repanel.sh restart");
+        gOS.runShellCmd("bash repanel.sh restart", 300);
+        response.redirect("/login.html");
         return true;
     } else if( cmd == "tsUpdate") {
         gLog.debug(0, "Update remotely.");
-        gOS.runShellCmd("bash update.sh start");
+        gOS.runShellCmd("bash update.sh start", 300);
+        response.redirect("/login.html");
         return true;
     } else if( cmd == "tsBackup") {
         gLog.debug(0, "Backup remotely.");
-        gOS.runShellCmd("bash backup.sh start");
+        gOS.runShellCmd("bash backup.sh start", 300);
+        response.redirect("/index.html");
         return true;
     } else if( cmd == "tsRestore") {
         gLog.debug(0, "Restore remotely.");
-        gOS.runShellCmd("bash backup.sh restore");
+        gOS.runShellCmd("bash backup.sh restore", 300);
+        response.redirect("/login.html");
         return true;
     } else if( cmd == "tsImport") {
         QByteArray listTxt = request.getParameter("list");

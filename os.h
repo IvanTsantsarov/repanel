@@ -13,6 +13,8 @@ class OS : public QObject
     Q_OBJECT
 
     QString mSuPass;
+    QProcess mShellCmd;
+
 
 
     // for cpu
@@ -44,7 +46,7 @@ public:
 
 	void init();
 	void setSuPassword(const QString& pass){ mSuPass = pass; }
-    bool runShellCmd(QString cmd, QString* out = nullptr);
+    bool runShellCmd(const QString& cmd, int delayMsec = 0, QString* out = nullptr);
     QProcess *runProcess(QString cmd, bool isDetached);
 
     void chmod(QString path, QString mode, bool isRoot = false);
@@ -68,21 +70,22 @@ public:
     double cpuUsage(qint64 *busy = nullptr);
 
     static bool processStats(qint64 pid, unsigned long long &mem, unsigned long long &cpu, int &cpu_perc);
-
 };
 
 class ProcessShell : public QProcess
 {
     Q_OBJECT
 
+    QString mShellCmd;
     QString *mOut = nullptr;
 public:
 
-    ProcessShell(QString* out);
+    ProcessShell(const QString& cmd, int delayMsec, QString* out);
 private slots:
 
     void onReadyReadStdout();
     void onReadyReadError();
+    void onShellCmd();
 
 };
 

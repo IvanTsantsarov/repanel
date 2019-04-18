@@ -689,7 +689,7 @@ void ChannelManager::manipulateChannelsRequest(bool isClear, ChannelReq *req)
 
                 case Action::Delete:
                     if( !ch->hasAliveProcess() ) {
-                        gLog.info(0, STR1("Channel %1 has no alive processes and can be deleted", ch->id()) );
+                        gLog.warning(0, STR1("Channel %1 DELETED", ch->id()) );
                         mChannels.remove(ch->id());
                         delete ch;
                     } else {

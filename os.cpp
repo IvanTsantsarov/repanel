@@ -192,20 +192,14 @@ bool OS::processStats(qint64 pid, unsigned long long& mem, unsigned long long& c
     return true;
 }
 
-
-bool OS::runShellCmd(QString cmd, QString *out)
+bool OS::runShellCmd(const QString &cmd, int delayMsec, QString *out)
 {
-    ProcessShell* process = new ProcessShell(out);
-    QByteArray buffer;
-
-    process->start( cmd );
-    gLog.debug(0, STR1("runShellCmd %1 started", cmd) );
-
+    new ProcessShell(cmd, delayMsec, out);
     return true;
 }
 
-ProcessShell::ProcessShell(QString *out) :
-    QProcess (), mOut(out)
+ProcessShell::ProcessShell(const QString &cmd, int delayMsec, QString *out) :
+    QProcess (), mOut(out), mShellCmd(cmd)
 {
     connect( this, SIGNAL(readyReadStandardOutput()), this, SLOT(onReadyReadStdout()) );
     connect( this, SIGNAL(readyReadStandardError()), this, SLOT(onReadyReadError()) );
@@ -215,7 +209,20 @@ ProcessShell::ProcessShell(QString *out) :
 
         this->deleteLater();
     });
+
+    if( delayMsec ) {
+        QTimer::singleShot( delayMsec, this, SLOT(onShellCmd()) );
+    }else {
+        onShellCmd();
+    }
 }
+
+void ProcessShell::onShellCmd()
+{
+    start( mShellCmd );
+    gLog.debug(0, STR1("runShellCmd %1 started", mShellCmd) );
+}
+
 
 void ProcessShell::onReadyReadStdout()
 {
