@@ -619,8 +619,9 @@ bool UserPanel::respFooter(const QString &cmd, ResponseHttp &response)
 {
     if( cmd == "getF" ) {
         QJsonObject json;
-        json["version"] = QString(VERSION);
+        json["version"] = QString(VERSION) + (!mServer->manager()->isRegistered() ? ".." : "");
         json["user"] = QString::fromUtf8(mLoginName);
+        json["mac"] = mServer->manager()->getMac();
         response.writeJson(json);
         return true;
     }

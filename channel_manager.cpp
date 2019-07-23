@@ -12,8 +12,10 @@
 #include "exit_codes.h"
 
 
-void ChannelManager::init()
+void ChannelManager::init(bool isRegistered)
 {
+    mIsRegistered = isRegistered;
+
     QString restreamerName = gStreamConfig.String("restreamerName");
 
     if( restreamerName.isEmpty() ) {
@@ -52,6 +54,7 @@ void ChannelManager::init()
     }
 
     mIsReloadChannels = true;
+
     reloadChanels();
 }
 
@@ -650,6 +653,10 @@ bool ChannelManager::setGroup(int id, const QString &name)
 void ChannelManager::manipulateChannelsRequest(bool isClear, ChannelReq *req)
 {
     QMutexLocker locker(&mMutex);
+
+    if( !mIsRegistered ) {
+        return;
+    }
 
     if( isClear ) {
         bool isSave = false;

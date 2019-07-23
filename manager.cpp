@@ -1,6 +1,7 @@
 #include <QDir>
 #include <QCoreApplication>
 #include <QNetworkInterface>
+#include <QCryptographicHash>
 
 #include "manager.h"
 #include "version.h"
@@ -103,8 +104,15 @@ void Manager::init()
 
     mSystemInfo->init( getNetworkInterface(), refreshTimeout);
 
+    // check for registration
+    QByteArray licenseStr = gPanelConfig.String("ls").toLatin1();
+    QByteArray secret = (mMac + "3YpS^cpSxNhAMYBfnHq5#^MgeeW45&nK2qW-D7&rNz2rK@W-YhZZT7-vyvKB%GvrhQQgBFE%YFAcY2aHR&_CU95m=LREMXHY?sTn=A2XMyUN*@bWuuT!q#kY^r^z3ZL3").toLatin1();
+    QByteArray encodedSecret = QCryptographicHash::hash( secret, QCryptographicHash::Md5 ).toHex();
+    mIsRegistered = licenseStr == encodedSecret;
+
+
     if( !gStreamConfig.Bool("disable") ) {
-        mChannelManager->init();
+        mChannelManager->init(mIsRegistered);
         if( !mServerStream->listen() )
         {
             gLog.error(0, "Error listening for users and aboring. Is it port free?");
@@ -129,6 +137,7 @@ void Manager::init()
         gLog.warning(0, QString("Panel HTTP server disabled from %1").arg(PANEL_CONFIG_NAME) );
     }
 
+
     gLog.cleanLogs();
 
     Game::gamesInit();
@@ -138,7 +147,7 @@ void Manager::init()
 
 QString Manager::getNetworkInterface()
 {
-    QString ifaceName = gPanelConfig.String("interface");;
+    QString ifaceName = gPanelConfig.String("interface");
     QString ifaceLocal, ip;
 
     if( ifaceName.isEmpty() ) {
@@ -157,6 +166,7 @@ QString Manager::getNetworkInterface()
 
                 if( ip != "0.0.0.0" && ip != "127.0.0.1") {
                     ifaceName = iface.humanReadableName();
+                    mMac = iface.hardwareAddress().toLatin1().toUpper();
                     gLog.info(0, STR2("Auto network i-face choosen: %1 (%2)", ifaceName, ip) );
                     break;
                 }

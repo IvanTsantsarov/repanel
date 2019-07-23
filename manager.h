@@ -37,9 +37,12 @@ class Manager : public QObject
     QTimer mTimerUpdate, mTimerOutput;
     QString mLastCommand = "help";
 
+    QString mMac;
     QString getNetworkInterface();
 
     Game* mGame = nullptr;
+
+    bool mIsRegistered = false;
 public:
     explicit Manager(QObject *parent = nullptr);
     ~Manager();
@@ -56,6 +59,9 @@ public:
     ChannelManager* cm(){ return mChannelManager; }
 
     QString printNetworkInterfaces();
+
+    bool isRegistered(){ return mIsRegistered; }
+    QString getMac() { return mMac; }
 
 signals:
 

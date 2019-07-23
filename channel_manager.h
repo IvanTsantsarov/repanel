@@ -69,10 +69,11 @@ class ChannelManager : public QObject
     QString mRestreamerPath;
 
     bool mIsSaveAllowed = true;
+    bool mIsRegistered = false;
 
 public:
     ~ChannelManager();
-    void init();
+    void init(bool isRegistered);
 
     Channel* channel(int id){ return mChannels.value(id); }
     Group* group(int id){ return mGroups.value(id); }
