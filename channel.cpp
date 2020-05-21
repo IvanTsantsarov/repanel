@@ -242,6 +242,10 @@ QJsonObject Channel::toJSon(JsonMode mode)
             json["br"] = QString( "%1").arg(stream ? stream->outputBitrate() : 0.0, 0, 'f', 1);
         }
 
+        json["fps"] = QString( "%1").arg(stream ? stream->outputFPS() : 0);
+        json["q"] = QString( "%1").arg(stream ? stream->outputQ() : 0.0, 0, 'f', 1);
+        json["sp"] = QString( "%1").arg(stream ? stream->outputSpeed() : 0.0, 0, 'f', 2);
+
         json["st"] = static_cast<int>(mStatus);
 
         json["cl"] = mClients.count();

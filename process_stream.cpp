@@ -68,7 +68,22 @@ void ProcessStream::onErrout(const QString &data)
         }
     }
 
-    // read on-thy-fly params
+    // read on-thy-fly params from this line
+    // frame= 1499 fps= 37 q=-1.0 Lsize=   10691kB time=00:00:59.99 bitrate=1459.8kbits/s speed=1.48x
+
+    if( !p.goTo("fps=", true)) {
+        return;
+    }
+
+    mOutputFPS = p.firstInt();
+
+    if( !p.goTo("q=", true)) {
+        return;
+    }
+
+    mOutputQ = p.firstDouble();
+
+
     if( !p.goTo("frame=", true)) {
         return;
     }
@@ -79,6 +94,12 @@ void ProcessStream::onErrout(const QString &data)
 
     mOutputBitrate = p.firstDouble();
     mOutputBitrateSuffix = p.firstChunk();
+
+    if( !p.goTo("speed=", true)) {
+        return;
+    }
+
+    mOutputSpeed = p.firstDouble();
 }
 
 void ProcessStream::analyzeOutputBufferInfo()

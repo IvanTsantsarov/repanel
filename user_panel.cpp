@@ -363,6 +363,7 @@ bool UserPanel::respAll(RequestHttp &request, ResponseHttp &response)
 
     const QString cmd = QString::fromUtf8(request.getParameter("cmd"));
     int i0 = request.getParameter("p0").toInt();
+    int ch = request.getParameter("ch").toInt();
     QString prefix = cmd.left(2);
 
     if( respHeader( cmd, response)) {
@@ -371,7 +372,7 @@ bool UserPanel::respAll(RequestHttp &request, ResponseHttp &response)
         return true;
     } else if( respChannelsBtn(prefix, cmd, i0)) {
         return true;
-    } else if( respLog(prefix, cmd, response, i0 )) {
+    } else if( respLog(prefix, cmd, response, i0, ch )) {
         return true;
     } else if( respClients(prefix, cmd, response, i0)) {
         return true;
@@ -895,7 +896,7 @@ bool UserPanel::respConfig(const QString &prefix, const QString &cmd, RequestHtt
     return true;
 }
 
-bool UserPanel::respLog(const QString &prefix, const QString &cmd, ResponseHttp &response, int verbose)
+bool UserPanel::respLog(const QString &prefix, const QString &cmd, ResponseHttp &response, int verbose, int channel)
 {
     if( prefix != "lg") {
         return false;
@@ -906,7 +907,7 @@ bool UserPanel::respLog(const QString &prefix, const QString &cmd, ResponseHttp 
     if( cmd == "lgR") {
         QJsonObject json;
         json["header"] = mServer->manager()->headerJSon();
-        QJsonArray entries = gLog.getJson(mLogTick, verbose);
+        QJsonArray entries = gLog.getJson(mLogTick, verbose, channel);
         json["log"] = entries;
         response.writeJson(json);
         return true;

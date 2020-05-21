@@ -22,7 +22,7 @@
 
 Logger gLog;
 
-void Logger::appendToFile(const QString &str, Type type, int verbose )
+void Logger::appendToFile(const QString &str, Type type, int verbose, int channel )
 {
     if( !mFile || !mFile->isOpen() )
         return;
@@ -43,6 +43,7 @@ void Logger::appendToFile(const QString &str, Type type, int verbose )
     entry.mDt = dt;
     entry.mType = type;
     entry.mVerb = verbose;
+    entry.mChannel = channel;
     mEntries.append(entry);
 
     if( mEntries.count() > LOG_ENTRIES_MAX_COUNT) {
@@ -151,7 +152,7 @@ QDateTime Logger::getStart()
     return dt;
 }
 
-Logger::Entries Logger::get(const QDateTime &after, const QDateTime &before)
+Logger::Entries Logger::get(const QDateTime &after, const QDateTime &before, const int channel )
 {
     QString chunk;
     QList<QFileInfo> list = getFiles(before, after);
@@ -191,6 +192,10 @@ Logger::Entries Logger::get(const QDateTime &after, const QDateTime &before)
             continue;
         }
 
+        if( (-1 != channel) && (channel != e.mChannel) ) {
+            continue;
+        }
+
         // parse verbose
         start = end + 1;
         end = str.indexOf(']', start);
@@ -215,9 +220,9 @@ Logger::Entries Logger::get(const QDateTime &after, const QDateTime &before)
     return result;
 }
 
-QJsonArray Logger::getJson(const QDateTime &after, const QDateTime &before)
+QJsonArray Logger::getJson(const QDateTime &after, const QDateTime &before, const int channel )
 {
-    Entries entries = get(after, before);
+    Entries entries = get(after, before, channel);
     QJsonArray arr;
     foreach( Entry entry, entries) {
         arr.append(entry.toJson());
@@ -226,12 +231,16 @@ QJsonArray Logger::getJson(const QDateTime &after, const QDateTime &before)
     return arr;
 }
 
-QJsonArray Logger::getJson(int &tick, const int verbose)
+QJsonArray Logger::getJson(int &tick, const int verbose, const int channel)
 {
     QJsonArray arr;
 
     foreach( const Entry& e, mEntries ) {
         if( verbose < e.mVerb || tick >= e.mTick ) {
+            continue;
+        }
+
+        if( (-1 != channel) && (channel != e.mChannel) ) {
             continue;
         }
 

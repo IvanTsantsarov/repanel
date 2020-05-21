@@ -19,6 +19,9 @@ class ProcessStream : public Process
 
     qreal mOutputBitrate = 0.0;
     QString mOutputBitrateSuffix;
+    uint mOutputFPS = 0.0;
+    qreal mOutputSpeed = 0.0;
+    qreal mOutputQ = 0.0;
 
     QTimer mCheckStreamingTimer;
     QElapsedTimer mNoStreamTimer;
@@ -57,6 +60,9 @@ public:
 
     qreal outputBitrate(){ return mOutputBitrate;}
     QString outputBitrateSuffix(){ return mOutputBitrateSuffix;}
+    uint outputFPS(){ return mOutputFPS;}
+    qreal outputSpeed(){ return mOutputSpeed;}
+    qreal outputQ(){ return mOutputQ;}
 
     Status status() { return mStatus; }
 

@@ -54,7 +54,7 @@ void Settings::restore(bool isOverwrite)
              QFileDevice::ReadOther
                             );
 #else
-        QFile::Permissions p = QFile::permissions(name);
+        QFile::Permissions p = QFile::permissions(mName);
         p.setFlag(QFile::ReadOwner, true);
         p.setFlag(QFile::ReadUser , true);
         p.setFlag(QFile::ReadGroup, true);
@@ -64,7 +64,7 @@ void Settings::restore(bool isOverwrite)
         p.setFlag(QFile::WriteUser , true);
         p.setFlag(QFile::WriteGroup, true);
         p.setFlag(QFile::WriteOther, true);
-        QFile::setPermissions(name, p);
+        QFile::setPermissions(mName, p);
 #endif
 
     }
