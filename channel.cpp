@@ -13,7 +13,7 @@
 #include "channel.h"
 #include "uptime.h"
 
-qint64 Channel::mMaxMem = 0;
+quint64 Channel::mMaxMem = 0;
 
 void Channel::createStreams()
 {
@@ -346,7 +346,7 @@ void Channel::updateStat(unsigned long long allMem)
 
         // if consumed by the stream memory is above thos in stream.ini
         // kill the stream
-        if( mem > mMaxMem ) {
+        if( (quint64)mem > mMaxMem ) {
             gLog.error(0, STR1("Stream %1 memory above maximum. Restaring stream...", stream->describe()) );
             stream->kill();
             startDelayed(true);

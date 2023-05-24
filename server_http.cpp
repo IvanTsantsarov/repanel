@@ -112,7 +112,7 @@ ConnectionHttp::ConnectionHttp(ServerHttp *server, QTcpSocket *socket)
 
     connect(mSocket, SIGNAL(readyRead()), this, SLOT(onSocketData()) );
     connect(mSocket, SIGNAL(disconnected()), this, SLOT(onSocketDisconnected()));
-    connect(mSocket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(onSocketError(QAbstractSocket::SocketError)) );
+    connect(mSocket, SIGNAL(errorOccurred(QAbstractSocket::SocketError)), this, SLOT(onSocketError(QAbstractSocket::SocketError)) );
 }
 
 void ConnectionHttp::onSocketData()
@@ -217,7 +217,7 @@ void ConnectionHttp::onSocketDisconnected()
 {
     disconnect(mSocket, SIGNAL(readyRead()), this, SLOT(onSocketData()) );
     disconnect(mSocket, SIGNAL(disconnected()), this, SLOT(onSocketDisconnected()));
-    disconnect(mSocket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(onSocketError(QAbstractSocket::SocketError)) );
+    disconnect(mSocket, SIGNAL(errorOccurred(QAbstractSocket::SocketError)), this, SLOT(onSocketError(QAbstractSocket::SocketError)) );
 
     mServer->SocketDisconnected(this);
 
@@ -428,11 +428,9 @@ bool ResponseHttp::writeFile(const QString &path, const QByteArray& fileContent)
     QString ext = fi.suffix().toLower();
 
     QString contentType;
-    bool checkInclude = false;
 
     if( !ext.compare("html", Qt::CaseInsensitive) ) {
         contentType = "text/html";
-        checkInclude = true;
     } else if( !ext.compare("js", Qt::CaseInsensitive) ) {
         contentType = "application/javascript";
     } else if( !ext.compare("css", Qt::CaseInsensitive) ) {
@@ -910,6 +908,6 @@ SessionHttp::SessionHttp(const QHostAddress &_addr,
     if( _uuid.isEmpty() ) {
         mUuid = QUuid::createUuid();
     } else {
-        mUuid = _uuid;
+        mUuid = QUuid::fromString(_uuid);
     }
 }

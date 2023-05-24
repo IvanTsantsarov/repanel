@@ -1,7 +1,7 @@
 #ifndef PROCESS_STREAM_H
 #define PROCESS_STREAM_H
 
-#include <QRegExp>
+#include <QRegularExpression>
 #include <QTimer>
 #include <QElapsedTimer>
 
@@ -31,7 +31,7 @@ class ProcessStream : public Process
 
     QString mInputBufferInfo;
     bool mIsInputBufferInfo = false;
-    static QRegExp mInputInfoRegExp;
+    static QRegularExpression mInputInfoRegExp;
 
     void analyzeOutputBufferInfo();
 

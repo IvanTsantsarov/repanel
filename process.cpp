@@ -155,13 +155,13 @@ QString Process::describe()
 {
     return QString("Process \"%1\" (%2)")
             .arg(mProcess->program())
-            .arg(mProcess->pid() ? QString("%1").arg(mProcess->pid()) : "<not running>");
+            .arg(mProcess->processId() ? QString("%1").arg(mProcess->processId()) : "<not running>");
 }
 
 qint64 Process::pid()
 {
     Q_ASSERT(mProcess);
-    return mProcess->pid();
+    return mProcess->processId();
 }
 
 QString Process::uptime()

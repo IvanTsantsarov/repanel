@@ -3,7 +3,7 @@
 
 #include <QTextStream>
 #include <QString>
-#include <QRegExp>
+#include <QRegularExpression>
 
 class Parser
 {
@@ -21,7 +21,7 @@ public:
 
     bool increment();
 
-    bool goTo(const QRegExp& regEx);
+    bool goTo(const QRegularExpression& regEx);
     bool goTo(const QString& str, bool isAfter = false);
     bool goAfter(const QChar ch, int howManyTimes = 1); // -1: goto last
 
@@ -65,7 +65,7 @@ public:
     double firstDouble(){ return firstValue<double>(); }
 
     bool exists(const QString& str);
-    bool exists(const QRegExp& regExp);
+    bool exists(const QRegularExpression& regExp);
 
     QString tillChar(const QChar ch);
 

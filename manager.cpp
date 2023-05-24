@@ -234,9 +234,8 @@ void Manager::onUpdate()
 
     // check for command
     QByteArray ba = mStdOut->readAll();
-    ba.replace('\n', '\0');
+    ba.removeLast();
     onCommand( QString::fromUtf8( ba ) );
-
     mChannelManager->update();
 
     gLog.setHeader(header(true));

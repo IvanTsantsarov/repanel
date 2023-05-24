@@ -85,7 +85,7 @@ bool SitePanel::init(bool useCompressed)
 
 #ifdef QT_DEBUG
     // make compression of the site
-    gLog.info( 1, STR1("Infalting \"%1\"", siteDir()) );
+    gLog.info( 1, STR1("Inflating \"%1\"", siteDir()) );
     if( mCompress->inflateInFile( siteDir(), "../repanel/res/site.comp", true) ){
         gLog.info( 1, "Inflated in \"../repanel/res/site.comp\"");
         gLog.info( 1, "Now you must build again to include compressed site into the resources" );

@@ -157,7 +157,7 @@ public:
                 const QByteArray &_agent,
                 const QByteArray& _uuid = QByteArray() );
 
-    QByteArray uuid() const { return mUuid.toByteArray(); }
+    QByteArray uuid() const { return mUuid.toString(QUuid::WithoutBraces).toLatin1(); }
     QByteArray agent() const { return mAgent; }
     QHostAddress addr() const { return mAddr; }
     bool isValid() const { return !mUuid.isNull(); }

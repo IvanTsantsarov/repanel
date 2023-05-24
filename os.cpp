@@ -45,8 +45,7 @@ void OS::createFromRes(const QString& dirName, const QString& fileName, bool isE
 
     if( !file.exists() ) {
         if( !fileResource.copy(fileName) ) {
-            QByteArray ba = STR1( "Error: cannot copy %1",fileName).toUtf8();
-            printf( "%.*s", ba.size(), ba.data() );
+            qDebug() << STR1( "Error: cannot copy %1",fileName);
         }else if( isExecutable ){
 #ifdef Q_OS_LINUX
             runShellCmd( STR1("chmod a+x %1", fileName) );

@@ -31,7 +31,7 @@ bool Parser::skipEmpty()
     return true;
 }
 
-bool Parser::goTo(const QRegExp &regEx)
+bool Parser::goTo(const QRegularExpression &regEx)
 {
     PARSER_CHECK_INDEX(false);
     mIndex = mStr.indexOf(regEx, mIndex);
@@ -195,7 +195,7 @@ bool Parser::exists(const QString &str)
     return mStr.indexOf(str) >= 0;
 }
 
-bool Parser::exists(const QRegExp &regExp)
+bool Parser::exists(const QRegularExpression &regExp)
 {
     return mStr.indexOf(regExp) >= 0;
 }

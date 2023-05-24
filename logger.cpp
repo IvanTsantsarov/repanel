@@ -114,7 +114,7 @@ QList<QFileInfo> Logger::getFiles(const QDateTime& after, const QDateTime& befor
     foreach(QString fileName, files) {
         QString path = STR2("%1/%2", LOG_DIR, fileName);
         QFileInfo fi(path);
-        QDateTime dtc = fi.created();
+        QDateTime dtc = fi.birthTime();
         QDateTime dtm = fi.lastRead();
 
         bool isAppend = true;
@@ -144,8 +144,8 @@ QDateTime Logger::getStart()
     QList<QFileInfo> list = getFiles();
     QDateTime dt = QDateTime::currentDateTime();
     foreach(QFileInfo fi, list) {
-        if( dt < fi.created() ) {
-            dt = fi.created();
+        if( dt < fi.birthTime() ) {
+            dt = fi.birthTime();
         }
     }
 

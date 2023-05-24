@@ -33,7 +33,7 @@ void Game::gamesInfo()
 
 Game *Game::gamesRun(int index)
 {
-    if( index < 0 || index > mGames.count() ) {
+    if( index < 0 || index >= mGames.count() ) {
         gLog.error( 0, STR1("No game with index %1", index) );
         return nullptr;
     }
@@ -95,5 +95,5 @@ bool Game::update(const QString &txt)
 
 int Game::randInt(int min, int max)
 {
-    return min + qrand() % (max - min + 1);
+    return min + rand() % (max - min + 1);
 }

@@ -7,7 +7,7 @@
 #include <QList>
 
 #include "unit_id.h"
-#include "onetimeflag.h"
+// #include "onetimeflag.h"
 
 class ProcessStream;
 class Client;
@@ -44,7 +44,7 @@ class Channel : public UnitId
     int mMemPerc = 0, mCpuPerc = 0;
     unsigned long long mMem = 0;
 
-    static qint64 mMaxMem;
+    static quint64 mMaxMem;
 
     int mRestartSequenceTimeout = 0;
 

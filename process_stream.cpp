@@ -6,7 +6,7 @@
 #include "settings.h"
 #include "process_stream.h"
 
-QRegExp ProcessStream::mInputInfoRegExp("Stream #[0-9]:[0-9]");
+QRegularExpression ProcessStream::mInputInfoRegExp("Stream #[0-9]:[0-9]");
 
 ProcessStream::ProcessStream(const QString &terminalCmd, Channel *channel) :
     Process(terminalCmd, 0, -1 ),
@@ -126,7 +126,7 @@ void ProcessStream::analyzeOutputBufferInfo()
 
 void ProcessStream::onStdoutBin(const QByteArray &data)
 {
-    QMutexLocker locker(QMutex);
+    QMutexLocker<QMutex> locker(QMutex);
 
     if( Status::Stopped == mStatus ) {
         return;

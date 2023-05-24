@@ -24,7 +24,7 @@ bool GameCowsBulls::onMove(const QString &txt)
         }
 
         for( int i = 0; i < mDigitsCount; i ++) {
-            mNumber.append('0' + randInt(1, 9));
+            mNumber.append( QChar(48 + randInt(1, 9)) );
         }
 
         printInfo(STR1("Number with %1 digits generated. Now gues it!", mDigitsCount) );
