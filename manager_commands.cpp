@@ -36,10 +36,10 @@ void Manager::printHelp()
                  "   {$}clients [channelId]{@}: Prints all clients from specified channel with an id\n"
                  "   {$}cls{@}: Clear screen\n"
                  "   {$}conf [1..4][reset]{@}: Prints config: 1-channels, 2-groups, 3-panel, 4-streams.\n"
-                 "                              reset will overwrite current config with default\n"
+                 "                              reset will overwrite current config with the default one\n"
                  "   {$}deflate [dir]{@}: Unpack compressed web code into specified directory or in "
                  "                             'site' directory if not specified\n"
-                 "   {$}exit{@}: Quits programs\n"
+                 "   {$}exit{@}: Stops this server\n"
                  "   {$}game <id>{@}: Start a game with specified id, or list available games\n"
                  "   {$}import [ovr] [path to m3u]{@}: Import m3u input channels list. if \"ovr\" is the\n"
                  "                               first argument - current channels list will \n"
@@ -50,7 +50,7 @@ void Manager::printHelp()
                  "   {$}pwd{@}: Print current directory.\n"
                  "   {$}r{@}: Repeat last command\n"
                  "   {$}pussy{@}: Yet another sweety\n"
-                 "   {$}restart{@}: Restart Repanel. You can use also command \"brexit\"\n"
+                 "   {$}restart [all]{@}: Restart this server. If 'all' specified - restart the machine"
                  "   {$}retest{@}: export streams file for retest in file\n"
                  "   {$}stream [id]{@}: Print stream info\n"
                  "   {$}user add [name] [pass]{@}: Add user with specified name and password\n"
@@ -369,6 +369,8 @@ void Manager::onCommand(QString str)
         gLog.answer( mSystemInfo->stringNetwork() );
     MANAGER_COMMAND_ELSEIF(pussy)
         gLog.answer(gPussy.get() );
+    MANAGER_COMMAND_ELSEIF2(restart, all)
+        gOS.restart();
     MANAGER_COMMAND_ELSEIF(restart)
         gOS.restartApp();
     MANAGER_COMMAND_ELSEIF(retest)

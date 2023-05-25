@@ -198,7 +198,7 @@ bool OS::runShellCmd(const QString &cmd, int delayMsec, QString *out)
 }
 
 ProcessShell::ProcessShell(const QString &cmd, int delayMsec, QString *out) :
-    QProcess (), mOut(out), mShellCmd(cmd)
+    QProcess (), mShellCmd(cmd), mOut(out)
 {
     connect( this, SIGNAL(readyReadStandardOutput()), this, SLOT(onReadyReadStdout()) );
     connect( this, SIGNAL(readyReadStandardError()), this, SLOT(onReadyReadError()) );
