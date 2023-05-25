@@ -1,5 +1,6 @@
 QT -= gui
-QT += network
+QT += network qml
+
 
 CONFIG += c++11 console
 CONFIG -= app_bundle

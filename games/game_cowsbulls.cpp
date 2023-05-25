@@ -4,7 +4,7 @@
 
 void GameCowsBulls::onStart()
 {
-    printInfo("How many digits should be the number? Enter a value between 3 and 9:" );
+    printInfo("** Bulls and Cows **.\n How many digits should be the number? Enter a value between 3 and 9:" );
 }
 
 bool GameCowsBulls::onMove(const QString &txt)

@@ -235,11 +235,12 @@ void Manager::onUpdate()
     // check for command
     QByteArray ba = mStdOut->readAll();
     if( ba.length() ) {
-        if( isalpha(ba[0]) ) {
+        char ch = ba[0];
+        if( ch < 48 || ch > 122 ) {
+            mStdOut->write("Invalid character.\n");
+        }else {
             ba.removeLast();
             onCommand( QString::fromUtf8( ba ) );
-        }else {
-            mStdOut->write("Invalid character.\n");
         }
     }
 
