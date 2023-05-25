@@ -158,6 +158,38 @@ QByteArray Compress::file(const QString &path, bool* isOk)
     return mFiles.mid( static_cast<int>(desc.offset()), static_cast<int>(desc.size()) );
 }
 
+bool Compress::dump(const QString &destDir)
+{
+    QDir rootDir = QDir::current();
+    if( !rootDir.exists(destDir) ) {
+        if( !rootDir.mkdir(destDir) ) {
+            return false;
+        }
+    }
+
+    rootDir.cd(destDir);
+
+    for( FAT::const_key_value_iterator it = mFat.constKeyValueBegin(); it != mFat.constKeyValueEnd(); ++ it ) {
+        const QString& path = it->first;
+        const Desc& desc = it->second;
+
+        QFileInfo fi(path);
+        QString dirPath = fi.dir().path();
+        if( !rootDir.exists(dirPath) ) {
+            if( !rootDir.mkpath(dirPath) ) {
+                return false;
+            }
+        }
+
+        if( !Tools::fileWrite( STR2("%1/%2", destDir, path), mFiles.mid(static_cast<int>(desc.offset()), static_cast<int>(desc.size()))) ) {
+            return false;
+        }
+
+    }
+
+    return true;
+}
+
 CSize Compress::readCSize(const QByteArray &data, CSize pos)
 {
     return * (reinterpret_cast<const CSize*>(&(data.data()[pos])));

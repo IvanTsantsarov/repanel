@@ -123,3 +123,8 @@ QByteArray SitePanel::readFile(const QString &path, bool *isOk)
 
     return SiteHttp::readFile(path, isOk);
 }
+
+bool SitePanel::dumpAll(const QString &destDir)
+{
+    return mCompress->dump(destDir);
+}

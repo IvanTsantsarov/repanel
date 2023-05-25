@@ -25,6 +25,7 @@ public:
     bool init(bool useCompressed);
 
     QByteArray readFile(const QString& path, bool* isOk = nullptr);
+    bool dumpAll(const QString& destDir);
 };
 
 class ServerPanel : public ServerHttp

@@ -39,7 +39,7 @@ Manager::Manager(QObject *parent) : QObject(parent)
     mServerStream = new ServerStream(mChannelManager, this);
 
     mStdOut = new QFile;
-    mStdOut->open(stdout, QIODevice::ReadOnly);
+    mStdOut->open(stdout, QIODevice::ReadWrite);
 
     connect( &mTimerUpdate, SIGNAL(timeout()), this, SLOT(onUpdate()) );
     mTimerUpdate.start(UPDATE_TIMEOUT);
@@ -234,10 +234,16 @@ void Manager::onUpdate()
 
     // check for command
     QByteArray ba = mStdOut->readAll();
-    ba.removeLast();
-    onCommand( QString::fromUtf8( ba ) );
-    mChannelManager->update();
+    if( ba.length() ) {
+        if( isalpha(ba[0]) ) {
+            ba.removeLast();
+            onCommand( QString::fromUtf8( ba ) );
+        }else {
+            mStdOut->write("Invalid character.\n");
+        }
+    }
 
+    mChannelManager->update();
     gLog.setHeader(header(true));
 }
 

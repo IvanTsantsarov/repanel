@@ -104,7 +104,7 @@ bool Tools::fileWrite(const QString &filePath, const QByteArray &data, bool isAp
             mode |= QIODevice::Truncate;
         }
     } else {
-        mode = QIODevice::ReadWrite;
+        mode = QIODevice::WriteOnly;
     }
 
 
@@ -114,7 +114,14 @@ bool Tools::fileWrite(const QString &filePath, const QByteArray &data, bool isAp
     }
 
 
-    return f.write(data) == data.size();
+
+    const qsizetype bytesWritten = f.write(data);
+    if( bytesWritten != data.size()) {
+        gLog.error(1, STR3("Tools::writeAll(): %1 bytes written from %2 for %3", bytesWritten, data.size(), filePath));
+        return false;
+    }
+
+    return true;
 }
 
 QString Tools::fileReadAllUtf8(const QString &filePath, bool* isOk )

@@ -36,6 +36,8 @@ void Manager::printHelp()
                  "   {$}cls{@}: Clear screen\n"
                  "   {$}conf [1..4][reset]{@}: Prints config: 1-channels, 2-groups, 3-panel, 4-streams.\n"
                  "                              reset will overwrite current config with default\n"
+                 "   {$}deflate [dir]{@}: Unpack compressed web code into specified directory or in "
+                 "                             'site' directory if not specified\n"
                  "   {$}exit{@}: Quits programs\n"
                  "   {$}game <id>{@}: Start a game with specified id, or list available games\n"
                  "   {$}import [ovr] [path to m3u]{@}: Import m3u input channels list. if \"ovr\" is the\n"
@@ -104,6 +106,8 @@ void Manager::printHelp()
 
 void Manager::onCommand(QString str)
 {
+    str = str.trimmed();
+
     if( str.isEmpty() ) {
         return;
     }
@@ -395,7 +399,7 @@ void Manager::onCommand(QString str)
 
     MANAGER_COMMAND_ELSEIF2(user,login)
             if( !UserPanel::userLogin(argStr[1].toUtf8(), Tools::hash(argStr[2].toUtf8())) ) {
-                gLog.error( 0, STR1("Login incorrect", argStr[1]) );
+                gLog.error( 0, STR1("Login incorrect %1", argStr[1]) );
             }else {
                 gLog.info( 0, STR1("Login \"%1\" OK", argStr[1]) );
             }
@@ -405,6 +409,16 @@ void Manager::onCommand(QString str)
         gLog.answer( UserPanel::userInfo() );
         gLog.answer( "Current users:" );
         gLog.answer( mServerPanel->usersInfo() );
+    }
+    MANAGER_COMMAND_ELSEIF(deflate)
+    {
+        QString dir = argCount ? argStr[0] : "site";
+
+        if( !mServerPanel->site()->dumpAll(dir) ) {
+            gLog.error( 0, STR1("Error dumping site into dir:%1", dir) );
+        } else {
+            gLog.info(0, STR1("Site dumped into dir:%1", dir) );
+        }
     }
     MANAGER_COMMAND_ELSEIF(?)
     {

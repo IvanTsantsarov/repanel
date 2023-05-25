@@ -40,9 +40,9 @@ class Compress
 
         bool isValid(){ return mNameSz != 0; }
 
-        inline CSize size(){ return mSize; }
-        inline CSize offset(){ return mOffset; }
-        inline CSize nameSz(){ return mNameSz; }
+        inline CSize size() const { return mSize; }
+        inline CSize offset() const { return mOffset; }
+        inline CSize nameSz() const { return mNameSz; }
         inline static CSize descSize() { return 3 * sizeof(CSize); }
 
         CSize append(QByteArray& data);
@@ -70,6 +70,8 @@ public:
 
     QString inflateDir(){ return mDirPath; }
     bool isReducedDir(){ return mIsReducedDirPath; }
+
+    bool dump(const QString& destDir);
 };
 
 #endif // COMPRESS_H
