@@ -1,0 +1,323 @@
+
+		<?inc-head.html?>
+
+<script type="text/javascript" src="https://cdn.datatables.net/r/bs-3.3.5/jqc-1.11.3,dt-1.10.8/datatables.min.js"></script>
+<style type="text/css">
+.pull-left{float:left!important;}
+.pull-right{float:right!important;}
+.dataTables_info{display: none;  font-weight: bold;}
+</style>
+		
+		
+	</head>
+	
+	<body>
+		
+		<section class="container-fluid header">
+			<div class="container">
+				<div class="row">
+					<div class="col-md-12">
+						
+					</div>
+				</div>
+			</div>
+		</section>
+		
+		<?inc-nav.html?>
+		
+		<section class="container-fluid status">
+			<div class="container">
+				<div class="row text-center">
+					<div class="col-md-3">
+						<b>Uptime:</b> <span id="tm">-</span>
+					</div>
+					<div class="col-md-3">
+						<b>TX/RX:</b> <span id="net">-</span>
+					</div>
+					<div class="col-md-3">
+						<b>Used MEM:</b> <span id="mem">-</span>
+					</div>
+					<div class="col-md-3">
+						<b>CPU:</b> <span id="cpu">-</span>
+					</div>
+				</div>
+			</div>
+		</section>
+		
+		<section class="container-fluid content">
+			<div class="container">
+				<div class="row">
+					<div class="col-md-8">
+					</div>
+					
+						<div class="col-md-4 text-right">
+                       <br>						
+					</div>
+				</div>
+				
+				<div class="row">
+					<div class="col-md-12">
+						<table id="datatable" class="table" style="width:100%">
+							<thead>
+								<tr>
+									<th>ID</th>
+									<th>Connected IP</th>
+									<th>Channel Name</th>
+									<th>Uptime</th>
+									<th>User Agent</th>
+									<th>Actions</th>
+								</tr>
+							</thead>
+								
+							<tbody class="clientsData">
+								
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</section>
+		
+		<?inc-footer.html?>
+		
+		
+		<script>						
+			
+			//var interval = 1000;
+			//function doAjax() {
+				$.ajax({
+					type: 'POST',
+					url: '/',
+					data: {
+						'cmd': 'clP',
+						'p0': '-1'
+					},
+					dataType: 'json',
+					success: function(data) {
+						// console.log(data);
+						$('#tm').text(data.header.tm);
+						$('#net').text(data.header.net);
+						$('#mem').text(data.header.mem);
+						$('#cpu').text(data.header.cpu);
+						
+						var clientsData = data.clients;
+						// console.log(clientsData);
+						
+						var result = "";
+						for(var i=0; i<clientsData.length; i++) {
+							var row = clientsData[i];
+							
+							result += "<tr id='data"+row.id+"' class='data' data-info='info"+row.id+"'>";
+							result += "<td id='id"+row.id+"'>"+row.id+"</td>";
+							result += "<td id='ip"+row.id+"'>"+row.ip+"</td>";
+							result += "<td id='cn"+row.id+"'>"+row.cn+"</td>";
+							result += "<td id='ut"+row.id+"'>"+row.ut+"</td>";
+							result += "<td id='ua"+row.id+"'>"+row.ua+"</td>";
+							result += "<td id='del"+row.id+"' style='text-align: center; width: 30px'><a class='del' href='cmd=clDel&p0="+row.id+"' title='Kick'><button><i style='color: #FF0000;' class='fa fa-trash' aria-hidden='true'></i></button></a></td>";
+							result += "</tr>";
+
+						}
+
+		
+					$('tbody.clientsData').html(result);
+						
+					$('#datatable').DataTable({	                         					
+                       "bPaginate": false,
+                       "bLengthChange": true,
+                       "bFilter": true,
+                       "bInfo": true,
+                       "bAutoWidth": true,
+					   "language": {
+                       search: "_INPUT_",
+                       searchPlaceholder: "Search...",
+					   "emptyTable": "No Clients",
+					   "infoEmpty": "No Clients",
+                       "infoFiltered": "(filtered from _MAX_ Clients)",
+					   "zeroRecords": "No Clients found",
+                       "sInfo": "Clients: _TOTAL_",
+					   "sInfoEmpty": "Clients: 0"
+                          },
+						"dom": '<"pull-left"f><"pull-right"l>tip'
+
+	                   });
+					   
+					   $('div.dataTables_filter input').css('width', 300);
+					   $('div.dataTables_filter input').css('margin-left', -1);
+					   
+
+					},
+					complete: function (data) {
+						setTimeout(doAjax, interval);
+					}
+				});
+			//}
+			
+
+			var getUrlParameter = function getUrlParameter(sParam) {
+				var sPageURL = window.location.search.substring(1),
+					sURLVariables = sPageURL.split('&'),
+					sParameterName,
+					i;
+			
+				for (i = 0; i < sURLVariables.length; i++) {
+					sParameterName = sURLVariables[i].split('=');
+			
+					if (sParameterName[0] === sParam) {
+						return sParameterName[1] === undefined ? true : decodeURIComponent(sParameterName[1]);
+					}
+				}
+			};
+			
+			var live = getUrlParameter('live');		
+			if (!live) {
+
+   		var interval = 1000;
+			function doAjax() {
+				$.ajax({
+					type: 'POST',
+					url: '/',
+					data: {
+						'cmd': 'clR',
+						'p0': '-1'
+					},
+					dataType: 'json',
+					success: function(data) {
+						// console.log(data);
+						$('#tm').text(data.header.tm);
+						$('#net').text(data.header.net);
+						$('#mem').text(data.header.mem);
+						$('#cpu').text(data.header.cpu);
+
+						
+						
+						var clientsData = data.clients;
+						// console.log(clientsData);
+						
+						for(var i=0; i<clientsData.length; i++) {
+							var row = clientsData[i];
+							
+						$('#id'+row.id).text(row.id);
+						$('#ip'+row.id).text(row.ip);
+						$('#cn'+row.id).text(row.cn);
+						$('#ut'+row.id).text(row.ut);
+						$('#ua'+row.id).text(row.ua);
+						
+						//var rownum = datatable.querySelectorAll("button").length;
+                       //$("#datatable_info").html('<strong>Clients: ' + rownum + '</strong>');
+					   $("#datatable_info").show();
+						
+						}
+
+					},
+					complete: function (data) {
+						setTimeout(doAjax, interval);
+					}
+				});
+			}
+			
+
+			}else {
+			
+			
+			
+			var interval = 1000;
+			function doAjax() {
+				$.ajax({
+					type: 'POST',
+					url: '/',
+					data: {
+						'cmd': 'clR',
+						'p0': '-1'
+					},
+					dataType: 'json',
+					success: function(data) {
+						// console.log(data);
+						$('#tm').text(data.header.tm);
+						$('#net').text(data.header.net);
+						$('#mem').text(data.header.mem);
+						$('#cpu').text(data.header.cpu);
+						
+
+						
+						$("#clientsData").empty();
+
+						
+						var clientsData = data.clients;
+						// console.log(clientsData);
+						
+						var result = "";
+						for(var i=0; i<clientsData.length; i++) {
+							var row = clientsData[i];
+							
+						//$('#id'+row.id).text(row.id);
+						//$('#ip'+row.id).text(row.ip);
+						//$('#cn'+row.id).text(row.cn);
+						//$('#ut'+row.id).text(row.ut);
+						//$('#ua'+row.id).text(row.ua);
+						//$('#del'+row.id+' a').attr('href', 'cmd=ch'+btnCmd+'&p0='+row.id););
+						
+
+						    result += "<tr id='data"+row.id+"' class='data' data-info='info"+row.id+"'>";
+							result += "<td id='id"+row.id+"'>"+row.id+"</td>";
+							result += "<td id='ip"+row.id+"'>"+row.ip+"</td>";
+							result += "<td id='cn"+row.id+"'>"+row.cn+"</td>";
+							result += "<td id='ut"+row.id+"'>"+row.ut+"</td>";
+							result += "<td id='ua"+row.id+"'>"+row.ua+"</td>";
+							result += "<td id='del"+row.id+"' style='text-align: center; width: 30px'><a class='del' href='cmd=clDel&p0="+row.id+"' title='Kick'><button><i style='color: #FF0000;' class='fa fa-trash' aria-hidden='true'></i></button></a></td>";
+							result += "</tr>";
+												
+						$('tbody.clientsData').html(result);
+						
+						
+
+						
+						var rownum = datatable.querySelectorAll("button").length;   						
+                       $("#datatable_info").html('Clients: '+rownum);
+					   $("#datatable_info").show();
+					   $("#datatable_filter").hide();
+
+
+						
+						}
+
+					},
+					complete: function (data) {
+						setTimeout(doAjax, interval);
+					}
+				});
+			}			
+			
+			
+			
+			
+			
+			
+			
+			
+			}
+
+			
+			$(document).ready(function(){
+				doAjax();
+				
+				$('body').on('click', 'a.del', function(e) {
+					e.preventDefault();
+					var conf = confirm("Are you sure you want to kick this client?");
+					if (conf==true) {
+						$.ajax({
+							type: 'POST',
+							url: '/',
+							data: JSON.parse('{"' + $(this).attr('href').replace(/&/g, '","').replace(/=/g,'":"') + '"}', function(key, value) { return key===""?value:decodeURIComponent(value) }),
+							dataType: 'json'
+						});
+					
+						$(this).parent().parent().hide();
+					}
+				});
+				});
+
+		</script>
+		
+	</body>
+	
+</html>

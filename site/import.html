@@ -1,0 +1,205 @@
+
+		<?inc-head.html?>
+		
+	</head>
+	
+	<body>
+		
+		<section class="container-fluid header">
+			<div class="container">
+				<div class="row">
+					<div class="col-md-12">
+						
+					</div>
+				</div>
+			</div>
+		</section>
+		
+		<?inc-nav.html?>
+		
+		<section class="container-fluid status">
+			<div class="container">
+				<div class="row text-center">
+					<div class="col-md-3">
+						<b>Uptime:</b> <span id="tm">-</span>
+					</div>
+					<div class="col-md-3">
+						<b>TX/RX:</b> <span id="net">-</span>
+					</div>
+					<div class="col-md-3">
+						<b>Used MEM:</b> <span id="mem">-</span>
+					</div>
+					<div class="col-md-3">
+						<b>CPU:</b> <span id="cpu">-</span>
+					</div>
+				</div>
+			</div>
+		</section>
+		
+		<section class="container-fluid content">
+			<div class="container">
+				<div class="row">
+					<div class="col-md-12">
+					</div>
+				</div>
+				<br />
+				
+				<div class="row">
+					<div class="col-md-8 col-md-offset-2">
+						<form id="form" action="/import.html">
+
+							<div id="msg" style="display: none;" class="alert alert-success" role="alert">
+                                Channels successfully imported.
+                                    </div>
+							<input type="hidden" name="cmd" value="tsImport" />
+
+							<div class="form-group">
+								<label for="listContent">Copy Paste M3U List:*</label>
+								<textarea rows="15" class="form-control" name="list" id="listContent"></textarea>
+							</div>
+							
+							<div class="form-group">
+								<label for="groups">Groups:*</label>
+								<select class="form-control" id="groups" name="gr">
+									<option value="-1">none</option>
+								</select>
+							</div>
+							
+						    <div class="form-group">
+							<input type="checkbox" id="overwrite" name="ov" value="1" />
+							    <label for="overwrite">Overwrite current channels</label>
+							</div>
+							<div class="form-group">
+							<input type="checkbox" id="backinput" name="bk" value="1" />
+							<label for="overwrite">Add input as backup input</label>
+							</div>
+
+
+							<button id="submit" type="submit" class="btn btn-primary center-block">Submit</button>
+						</form>
+
+						
+						<script>
+						
+						$(document).ready(function(){
+								$("#form").validate({
+								rules: {
+										"list": "required",
+										"gr": "required",
+									},
+									messages: {
+										"list": "",
+										"gr": "",
+
+									},
+									submitHandler: function(form) {
+										//console.log($('#channelName').val());
+										//console.log(encodeURIComponent($('#channelName').val()));	
+													
+
+						   		$('#listContent').val(encodeURIComponent($('#listContent').val()));
+								
+										 $.ajax({
+                                           url: "/", 
+                                           type: "POST",             
+                                           data: $('form').serialize(),
+                                           cache: false,             
+                                           processData: false,      
+                                           success: function(data) {
+                                           $('#msg').show();
+					                       $("#listContent").val('');
+										   $("#groups").val('-1');
+										   $("#overwrite").attr("checked", false);
+										   $("#backinput").attr("checked", false);
+                                           }
+                                        });
+                                       return false;
+										
+										
+										///form.submit();
+
+									}									
+								});
+
+							});
+							
+
+
+							
+						
+						</script>
+					</div>
+				</div>
+			</div>
+		</section>
+		
+			<?inc-footer.html?>
+	
+		
+		<script>
+		
+		
+			$.ajax({
+				type: 'POST',
+				url: '/',
+				data: {
+					'cmd': 'chG',
+					'p0': '-1'
+				},
+				dataType: 'json',
+				success: function(data) {
+					// console.log(data);
+					$('#tm').text(data.header.tm);
+					$('#net').text(data.header.net);
+					$('#mem').text(data.header.mem);
+					$('#cpu').text(data.header.cpu);
+					
+					var groupsData = data.groups;
+					//console.log(channelData);
+					//console.log(groupsData);
+					
+					
+					$.each(groupsData, function (i, opt) {						
+						 $('#groups').append($('<option>', { 
+							value: opt.id,
+							text : opt.name
+						}));
+					});
+					$("#groups").val(channelData.gr);
+				},
+				complete: function (data) {
+					setTimeout(doAjax, interval);
+				}
+			});
+			
+
+
+				
+			var interval = 1000;
+			
+			function doAjax() {
+				$.ajax({
+					type: 'POST',
+					url: '/',
+					data: {
+						'cmd': 'getH'
+					},
+					dataType: 'json',
+					success: function(data) {
+						// console.log(data);
+						$('#tm').text(data.header.tm);
+						$('#net').text(data.header.net);
+						$('#mem').text(data.header.mem);
+						$('#cpu').text(data.header.cpu);
+						
+					},
+					complete: function (data) {
+						setTimeout(doAjax, interval);
+					}
+				});
+			}
+		</script>
+		
+	</body>
+	
+</html>

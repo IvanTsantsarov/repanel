@@ -1,0 +1,233 @@
+
+		<?inc-head.html?>
+		
+	</head>
+	
+	<body>
+		
+		<section class="container-fluid header">
+			<div class="container">
+				<div class="row">
+					<div class="col-md-12">
+						
+					</div>
+				</div>
+			</div>
+		</section>
+		
+		<?inc-nav.html?>
+		
+		<section class="container-fluid status">
+			<div class="container">
+				<div class="row text-center">
+					<div class="col-md-3">
+						<b>Uptime:</b> <span id="tm">-</span>
+					</div>
+					<div class="col-md-3">
+						<b>TX/RX:</b> <span id="net">-</span>
+					</div>
+					<div class="col-md-3">
+						<b>Used MEM:</b> <span id="mem">-</span>
+					</div>
+					<div class="col-md-3">
+						<b>CPU:</b> <span id="cpu">-</span>
+					</div>
+				</div>
+
+			</div>
+		</section>
+		
+		<section class="container-fluid content">
+			<div class="container">
+				<div class="row">
+					<div class="col-md-12">
+					</div>
+				</div>
+				<br />
+				
+				<div class="row">
+					<div class="col-md-8 col-md-offset-2">
+						<form id="form" action="/users.html">
+												
+							<input type="hidden" id="cmd" name="cmd" value="" />
+
+							<div class="form-group">
+								<label for="userName">Username:*</label>
+								<input type="text" class="form-control" id="userName" name="name" value="" >
+							</div>
+							
+							<div id="currentPassdiv" style="display: none;" class="form-group">
+								<label for="currentPass">Old Password:*</label>
+								<input type="password" class="form-control" id="currentPass" name="pass" value="" />
+							</div>
+							
+							
+							<div class="form-group">
+								<label id="userPasslabel" for="userPass"></label>
+								<input type="password" class="form-control" id="userPass" name="" value="" />
+							</div>
+							
+							<button type="submit" class="btn btn-primary center-block">Submit</button>
+							
+						</form>
+						
+					</div>
+				</div>
+			</div>
+		</section>
+		
+				<?inc-footer.html?>
+
+								<script>
+							$(document).ready(function(){
+								$("#form").validate({
+								rules: {
+										"name": "required",
+										"pass": "required",
+										"passNew": "required",
+									},
+									messages: {
+										"name": "",
+										"pass": "",
+										"passNew": ""
+									},
+									submitHandler: function(form) {
+													
+										$('#userName').val(encodeURIComponent($('#userName').val()));
+										$('#userPass').val(MD5($('#userPass').val()));
+										$('#currentPass').val(MD5($('#currentPass').val()));
+
+									//	$.ajax({
+                                      //     url: "/", 
+                                      //     type: "POST",             
+                                      //     data: $('form').serialize(),
+                                     //      cache: false,             
+                                      //     processData: false,
+                                      //     success: function(data) {
+					                 //      setTimeout(function(){window.location.href='/manage-users.html?done'}, 0);
+
+                                      //     }
+                                       // });
+                                       //return false;
+										
+										
+										form.submit();
+										
+										
+									}
+								});
+							});
+		
+
+		
+		
+		
+		        var getUrlParameter = function getUrlParameter(sParam) {
+				var sPageURL = window.location.search.substring(1),
+					sURLVariables = sPageURL.split('&'),
+					sParameterName,
+					i;
+			
+				for (i = 0; i < sURLVariables.length; i++) {
+					sParameterName = sURLVariables[i].split('=');
+			
+					if (sParameterName[0] === sParam) {
+						return sParameterName[1] === undefined ? true : decodeURIComponent(sParameterName[1]);
+					}
+				}
+			};
+			
+
+		var p0 = getUrlParameter('p0');
+			if (!p0) {
+			$('#cmd').val('usAdd');
+            $('#userPasslabel').text('Password:*');
+			document.getElementById('userPass').name = 'pass';
+			} else { 
+			$('#userName').val(p0);
+			$('#cmd').val('usPass');
+			//$('#currentPassdiv').show();
+            $('#userPasslabel').text('New Password:*');	
+			document.getElementById('userPass').name = 'passNew';
+			}
+
+		
+			     $.ajax({
+					type: 'POST',
+					url: '/',
+					data: {
+						'cmd': 'getF'
+					},
+					dataType: 'json',
+					success: function(data) {
+						// console.log(data);
+						
+						var Datauser = data.user;
+						
+					if (Datauser !== "admin") {	
+			       $('#currentPassdiv').show();				  
+                     }
+				 if (p0 === "admin") {	
+			       $('#currentPassdiv').show();				  
+                     }
+						
+					},
+					complete: function (data) {
+						setTimeout(doAjax, interval);
+					}
+				});
+
+						
+			$.ajax({
+				type: 'POST',
+				url: '/',
+				data: {
+					'cmd': 'usP',
+					'p0': p0
+				},
+				dataType: 'json',
+				success: function(data) {
+					// console.log(data);
+					$('#tm').text(data.header.tm);
+					$('#net').text(data.header.net);
+					$('#mem').text(data.header.mem);
+					$('#cpu').text(data.header.cpu);
+					
+					//var userData = data.user;		        
+				   //$("#userPass").val(userData.pass);
+					
+				},
+				complete: function (data) {
+					setTimeout(doAjax, interval);
+				}
+			});
+			
+			var interval = 1000;
+			
+			function doAjax() {
+				$.ajax({
+					type: 'POST',
+					url: '/',
+					data: {
+						'cmd': 'usR'
+					},
+					dataType: 'json',
+					success: function(data) {
+						// console.log(data);
+						$('#tm').text(data.header.tm);
+						$('#net').text(data.header.net);
+						$('#mem').text(data.header.mem);
+						$('#cpu').text(data.header.cpu);
+						
+					},
+					complete: function (data) {
+						setTimeout(doAjax, interval);
+					}
+				});
+			}
+			
+		</script>
+		
+	</body>
+	
+</html>

@@ -1,0 +1,94 @@
+
+		<?inc-head.html?>
+		<title>LOGIN</title>
+		
+
+		
+	</head>
+	
+	<body>
+		
+		
+		<section class="container-fluid content">
+			<div class="container">
+
+				
+				<div class="row">
+					<div class="col-md-8 col-md-offset-2">
+						<form class="login-form" id="form" action="/" method="post">
+						
+					<div id="msg-error" style="display:none;" class="alert alert-danger" role="alert">
+					
+                                
+                                    </div>
+									
+							<input type="hidden" name="cmd" value="login" />
+							<div class="form-group">
+								<label for="username">Username:*</label>
+								<input type="text" class="form-control" id="user" name="user" value="" autofocus />
+							</div>
+							<div class="form-group">
+								<label for="channelSource">Password:*</label>
+								<input type="password" class="form-control" id="pass" name="pass" value="" />
+							</div>
+							<button type="submit" class="btn btn-primary btn-block">Submit</button>
+						</form>
+
+						
+						
+							<script>
+							
+		var getUrlParameter = function getUrlParameter(sParam) {
+				var sPageURL = window.location.search.substring(1),
+					sURLVariables = sPageURL.split('&'),
+					sParameterName,
+					i;
+			
+				for (i = 0; i < sURLVariables.length; i++) {
+					sParameterName = sURLVariables[i].split('=');
+			
+					if (sParameterName[0] === sParam) {
+						return sParameterName[1] === undefined ? true : decodeURIComponent(sParameterName[1]);
+					}
+				}
+			};
+			
+			var msg = getUrlParameter('msg');							
+			var error = getUrlParameter('error');						
+			if (!error) {
+            $('#msg-error').hide();
+			} else { 
+            $('#msg-error').show();
+			$('#msg-error').text(msg);			
+			}
+
+							$(document).ready(function(){
+								$("#form").validate({
+								rules: {
+										"user": "required",
+										"pass": "required"
+									},
+									messages: {
+										"user": "",
+										"pass": ""
+
+									},
+									submitHandler: function(form) {
+													
+										$('#user').val(encodeURIComponent($('#user').val()));
+										$('#pass').val(MD5($('#pass').val()));
+
+										form.submit();
+									}
+								});
+							});
+						</script>
+					</div>
+				</div>
+			</div>
+		</section>
+		
+
+	</body>
+	
+</html>

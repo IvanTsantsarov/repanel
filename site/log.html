@@ -1,0 +1,206 @@
+
+		<?inc-head.html?>
+		
+	</head>
+	
+	<body>
+		
+		<section class="container-fluid header">
+			<div class="container">
+				<div class="row">
+					<div class="col-md-12">
+						
+					</div>
+				</div>
+			</div>
+		</section>
+		
+		<?inc-nav.html?>
+		
+		<section class="container-fluid status">
+			<div class="container">
+				<div class="row text-center">
+					<div class="col-md-3">
+						<b>Uptime:</b> <span id="tm">-</span>
+					</div>
+					<div class="col-md-3">
+						<b>TX/RX:</b> <span id="net">-</span>
+					</div>
+					<div class="col-md-3">
+						<b>Used MEM:</b> <span id="mem">-</span>
+					</div>
+					<div class="col-md-3">
+						<b>CPU:</b> <span id="cpu">-</span>
+					</div>
+				</div>
+			</div>
+		</section>
+		
+		<section class="container-fluid content">
+		
+                          <div class="container">
+							<form id="form" action="/log.html">
+						
+							<div class="form-group form-inline">
+								<label for="verbose"></label>
+								<select class="form-control" id="verbose" name="p0">
+									<option value="0">Verbose Level 0</option>
+									<option value="1">Verbose Level 1</option>
+									<option value="2">Verbose Level 2</option>
+									<option value="3">Verbose Level 3</option>
+									<option value="4">Verbose Level 4</option>
+								</select>
+							<button type="submit" class="btn btn-primary">Submit</button>
+						</form></div>
+						
+			<div st="1" class="container" id="log" style="background-color: #000; color: #00FF00; height: 500px; overflow-y: scroll;">
+				
+				<div class="row">
+				
+			
+                     <div id="logs">				
+					 </div>
+			
+				</div>	</div>
+
+
+
+
+
+		</section>
+		
+		
+		
+			<?inc-footer.html?>
+	
+		
+		<script>
+		
+
+		
+			var position = $('#log').scrollTop(); 
+			$('#log').scroll(function() {
+			    var scroll = $('#log').scrollTop();
+			    if(scroll < position) {
+				//console.log('scrollUp');
+				$('#log').removeAttr('st');
+					} if (scroll > position) {					
+				//console.log('scrollDown');
+					}
+			    position = scroll;
+			});
+
+
+
+			var getUrlParameter = function getUrlParameter(sParam) {
+				var sPageURL = window.location.search.substring(1),
+					sURLVariables = sPageURL.split('&'),
+					sParameterName,
+					i;
+			
+				for (i = 0; i < sURLVariables.length; i++) {
+					sParameterName = sURLVariables[i].split('=');
+			
+					if (sParameterName[0] === sParam) {
+						return sParameterName[1] === undefined ? true : decodeURIComponent(sParameterName[1]);
+					}
+				}
+			};
+			
+			
+				$.ajax({
+					type: 'POST',
+					url: '/',
+					data: {
+						'cmd': 'getH'
+					},
+					dataType: 'json',
+					success: function(data) {
+						// console.log(data);
+						$('#tm').text(data.header.tm);
+						$('#net').text(data.header.net);
+						$('#mem').text(data.header.mem);
+						$('#cpu').text(data.header.cpu);
+						
+					},
+					complete: function (data) {
+						setTimeout(doAjax, interval);
+					}
+				});
+
+
+				
+			
+			var p0 = getUrlParameter('p0');
+			if (p0) { }	else { p0 = 1; }
+
+				
+			var interval = 1000;
+			
+			function doAjax() {
+				$.ajax({
+					type: 'POST',
+					url: '/',
+					data: {
+						'cmd': 'lgR',
+						'p0': p0
+					},
+					dataType: 'json',
+					success: function(data) {
+						// console.log(data);
+						$('#tm').text(data.header.tm);
+						$('#net').text(data.header.net);
+						$('#mem').text(data.header.mem);
+						$('#cpu').text(data.header.cpu);
+		
+				var status = $('#log').attr('st');
+				if(status){							
+                $('#log').animate({scrollTop: $('#log').prop('scrollHeight')}, 0);
+                  }
+
+						var logData = data.log;
+
+						var result = "";
+						for(var i=0; i<logData.length; i++) {
+							var row = logData[i];
+							
+                    if (row.type == 'E'){
+									
+				   var para = document.createElement("div");                 
+                   para.innerHTML = '<span>' + row.dt + ': </span><span style="color: #FF0000;" "id="' + row.type + '">' + row.msg + '</span>';   
+                   document.getElementById("logs").appendChild(para); 
+				   
+				   }
+				   
+				   if (row.type == 'I'){
+									
+				   var para = document.createElement("div");                 
+                   para.innerHTML = '<span>' + row.dt + ': </span><span "id="' + row.type + '">' + row.msg + '</span>';   
+                   document.getElementById("logs").appendChild(para); 
+				   
+				   }
+				   if (row.type == 'W'){
+
+				   var para = document.createElement("div");                 
+                   para.innerHTML = '<span>' + row.dt + ': </span><span style="color: #FFA500;" "id="' + row.type + '">' + row.msg + '</span>';   
+                   document.getElementById("logs").appendChild(para); 
+				   
+				   }
+
+				   }
+				   
+
+						
+					},
+					complete: function (data) {
+						setTimeout(doAjax, interval);
+					}
+				});
+			}
+			
+
+		</script>
+		
+	</body>
+	
+</html>

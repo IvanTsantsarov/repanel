@@ -1,0 +1,187 @@
+
+		<?inc-head.html?>
+		
+	</head>
+	
+	<body>
+		
+		<section class="container-fluid header">
+			<div class="container">
+				<div class="row">
+					<div class="col-md-12">
+						
+					</div>
+				</div>
+			</div>
+		</section>
+		
+		<?inc-nav.html?>
+		
+		<section class="container-fluid status">
+			<div class="container">
+				<div class="row text-center">
+					<div class="col-md-3">
+						<b>Uptime:</b> <span id="tm">-</span>
+					</div>
+					<div class="col-md-3">
+						<b>TX/RX:</b> <span id="net">-</span>
+					</div>
+					<div class="col-md-3">
+						<b>Used MEM:</b> <span id="mem">-</span>
+					</div>
+					<div class="col-md-3">
+						<b>CPU:</b> <span id="cpu">-</span>
+					</div>
+				</div>
+			</div>
+		</section>
+		
+		<section class="container-fluid content">
+			<div class="container">
+				<div class="row">
+					<div class="col-md-12">
+					</div>
+				</div>
+				<br />
+				
+				<div class="row">
+					<div class="col-md-8 col-md-offset-2">
+						<form id="form" action="/cat.html">
+						
+						<input type="hidden" name="cmd" value="grS" />
+
+							<div class="form-group">
+								<label for="groupId">Group ID:</label>
+								<input type="text" class="form-control" id="groupId" name="p0" value="" readonly>
+							</div>
+							
+							<div class="form-group">
+								<label for="groupName">Group Name:*</label>
+								<input type="text" class="form-control" id="groupName" name="name" value="" />
+							</div>
+							
+							<button type="submit" class="btn btn-primary center-block">Submit</button>
+							
+						</form>
+						
+					</div>
+				</div>
+			</div>
+		</section>
+		
+				<?inc-footer.html?>
+
+								<script>
+							$(document).ready(function(){
+								$("#form").validate({
+								rules: {
+										"name": "required"
+									},
+									messages: {
+										"name": ""
+
+									},
+									submitHandler: function(form) {
+													
+										$('#groupName').val(encodeURIComponent($('#groupName').val()));
+
+										$.ajax({
+                                           url: "/", 
+                                           type: "POST",             
+                                           data: $('form').serialize(),
+                                           cache: false,             
+                                           processData: false,
+                                           success: function(data) {
+					                       setTimeout(function(){window.location.href='/manage-cat.html?done'}, 0);
+
+                                           }
+                                        });
+                                       return false;
+										
+										
+										///form.submit();
+										
+										}
+								});
+							});
+						</script>
+		
+		<script>
+			var getUrlParameter = function getUrlParameter(sParam) {
+				var sPageURL = window.location.search.substring(1),
+					sURLVariables = sPageURL.split('&'),
+					sParameterName,
+					i;
+			
+				for (i = 0; i < sURLVariables.length; i++) {
+					sParameterName = sURLVariables[i].split('=');
+			
+					if (sParameterName[0] === sParam) {
+						return sParameterName[1] === undefined ? true : decodeURIComponent(sParameterName[1]);
+					}
+				}
+			};
+			
+			var p0 = getUrlParameter('p0');			
+			if (!p0) {
+			$('#groupId').val('-1');
+			} else { 
+			$('#groupId').val(p0);
+			}
+			
+			
+						
+			$.ajax({
+				type: 'POST',
+				url: '/',
+				data: {
+					'cmd': 'grG',
+					'p0': p0
+				},
+				dataType: 'json',
+				success: function(data) {
+					// console.log(data);
+					$('#tm').text(data.header.tm);
+					$('#net').text(data.header.net);
+					$('#mem').text(data.header.mem);
+					$('#cpu').text(data.header.cpu);
+					
+					var groupData = data.group;
+		        
+				   $("#groupName").val(groupData.name);
+					
+				},
+				complete: function (data) {
+					setTimeout(doAjax, interval);
+				}
+			});
+			
+			var interval = 1000;
+			
+			function doAjax() {
+				$.ajax({
+					type: 'POST',
+					url: '/',
+					data: {
+						'cmd': 'getH'
+					},
+					dataType: 'json',
+					success: function(data) {
+						// console.log(data);
+						$('#tm').text(data.header.tm);
+						$('#net').text(data.header.net);
+						$('#mem').text(data.header.mem);
+						$('#cpu').text(data.header.cpu);
+						
+					},
+					complete: function (data) {
+						setTimeout(doAjax, interval);
+					}
+				});
+			}
+			
+		</script>
+		
+	</body>
+	
+</html>

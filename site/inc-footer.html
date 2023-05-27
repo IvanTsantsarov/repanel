@@ -1,0 +1,29 @@
+
+<div class="version monospace">Repanel <span id="version"></span> {<span id="user"></span>}</div>
+
+
+
+<script>
+
+
+				$.ajax({
+					type: 'POST',
+					url: '/',
+					data: {
+						'cmd': 'getF'
+					},
+					dataType: 'json',
+					success: function(data) {
+						// console.log(data);
+						$('#version').text(data.version);
+						$('#user').text(data.user);
+
+						
+					},
+					complete: function (data) {
+						setTimeout(doAjax, interval);
+					}
+				});
+			
+			
+		</script>

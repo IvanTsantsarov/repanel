@@ -1,0 +1,400 @@
+
+
+	<?inc-head.html?>
+		
+
+ 
+		<script type="text/javascript" src="https://cdn.datatables.net/r/bs-3.3.5/jqc-1.11.3,dt-1.10.8/datatables.min.js"></script>
+
+
+
+				
+<style type="text/css">
+.popover {
+max-width: 100%;
+font-size: 12px;
+}
+.pull-left{float:left!important;}
+.pull-right{float:right!important;}
+.dataTables_info{display: block;  font-weight: bold;}
+</style>
+		
+	</head>
+	
+	<body>
+		
+		<section class="container-fluid header">
+			<div class="container">
+				<div class="row">
+					<div class="col-md-12">
+						
+					</div>
+				</div>
+			</div>
+		</section>		
+		<?inc-nav.html?>
+		
+		<section class="container-fluid status">
+			<div class="container">
+				<div class="row text-center">
+					<div class="col-md-3">
+						<b>Uptime:</b> <span id="tm">-</span>
+					</div>
+					<div class="col-md-3">
+						<b>TX/RX:</b> <span id="net">-</span>
+					</div>
+					<div class="col-md-3">
+						<b>Used MEM:</b> <span id="mem">-</span>
+					</div>
+					<div class="col-md-3">
+						<b>CPU:</b> <span id="cpu">-</span>
+					</div>
+				</div>
+			</div>
+		</section>
+		
+		<section class="container-fluid content">
+			<div class="container">
+				<div class="row">
+					<div class="col-md-8">
+						<!---<h4>Channels List: <span id="group-in-title"></span></h4>--->
+					</div>
+					<div class="col-md-4 text-right">
+						<a class="onAll" href='/' title="Play All Channels"><button><i style='color: #008000;' class='fa fa-play' aria-hidden='true'></i></button></a>
+						<a class="offAll" href='/' title="Stop All Channels"><button><i style='color: #FF0000;' class='fa fa-stop' aria-hidden='true'></i></button></a>
+						<a class="export" href='/' title="Export List"><button><i style='color: #FFA500;' class='fa fa-download' aria-hidden='true'></i></button></a>
+						<a class="import" href='import.html' title="Import List"><button><i style='color: #8B0000;' class='fa fa-upload' aria-hidden='true'></i></button></a>
+						<a href='channels.html' title="Add Channel"><button><i class='fa fa-plus' aria-hidden='true'></i></button></a>
+					</div>
+				</div>
+				
+				<div class="row">
+					<div class="col-md-12">
+						<table id="datatable" class="table table-striped table-bordered" style="width:100%">
+							<thead>
+								<tr>
+									<th>ID</th>
+									<th id="th-name">Name (Group)</th>
+									<th style='text-align: center;'>CPU</th>
+									<th style='text-align: center;'>MEM</th>
+									<th style='text-align: center;'>Uptime</th>
+									<th style='text-align: center;'>Bitrate</th>
+									<th style='text-align: center;'>Clients</th>
+									<th style='text-align: center;'>Info</th>
+									<th style='text-align: center;'>Action</th>
+									<th style='text-align: center;'>Delete</th>
+
+
+								</tr>
+							</thead>
+								
+							<tbody class="channelsData">
+								
+							</tbody>
+
+
+						</table>
+					</div>
+				</div>
+				
+				
+		<?inc-footer.html?>
+	   
+	
+		<script>
+			var getUrlParameter = function getUrlParameter(sParam) {
+				var sPageURL = window.location.search.substring(1),
+					sURLVariables = sPageURL.split('&'),
+					sParameterName,
+					i;
+			
+				for (i = 0; i < sURLVariables.length; i++) {
+					sParameterName = sURLVariables[i].split('=');
+			
+					if (sParameterName[0] === sParam) {
+						return sParameterName[1] === undefined ? true : decodeURIComponent(sParameterName[1]);
+					}
+				}
+			};
+			
+
+			
+			var p0 = getUrlParameter('p0');
+			if (p0) { }	else { p0 = -1; }
+			
+			var groupId = -1;
+			
+			var color = ["FFF", "EEE", "FFC", "CFC", "DDD", "FF8", "F0FFFF", "FCC"];
+				
+
+			$.ajax({
+				type: 'POST',
+				url: '/',
+				data: {
+					'cmd': 'chP',
+					'p0': p0
+				},
+				dataType: 'json',
+				success: function(data) {
+					// console.log(data);
+					$('#tm').text(data.header.tm);
+					$('#net').text(data.header.net);
+					$('#mem').text(data.header.mem);
+					$('#cpu').text(data.header.cpu);
+					
+					$('#group-in-title').text(data.grName);
+					
+					groupId = data.grId;
+					if (data.grId > 0) {
+						$('#th-name').text("Name");
+					}
+					
+					$('a.export').attr("href", "?chExp="+groupId);
+					
+					var channelsData = data.channels;
+					// console.log(data);
+					var result = "";
+					for(var i=0; i<channelsData.length; i++) {
+						var row = channelsData[i];
+						var btn = (row.st == 0) ? "<i style='color: #008000;' class='fa fa-play' aria-hidden='true'></i>" : "<i style='color: #FF0000;' class='fa fa-stop' aria-hidden='true'></i>";
+						var btnCmd = (row.st == 0) ? "On" : "Off";
+						var moreInfoStyle = (row.st == 0) ? " style='display: none'" : "";
+						
+						// add custom attribute "st" and store status in it
+						result += "<tr st="+row.st+" id='data"+row.id+"' class='data' data-info='info"+row.id+"' style='background: #"+color[row.st]+"'>";
+						result += "<td style='text-align: center; padding: 1px; margin: 0;' id='id"+row.id+"'><div style='margin-top: 3px; margin-right: 20px;'>"+row.id+"</div></td>";
+						
+						result += "<td style='padding: 1px; margin: 0;' id='ch"+row.id+"'><div style='margin-top: 3px;'><a href='channels.html?p0="+row.id+"' class='settings'>"+row.name;
+						if (row.gr && data.grId > 0) {
+							result += "</a></div>";
+						}if (row.gr && data.grId < 0) { result += "</a> <span style='font-size:12px;color: #808080;'>("+row.gr+")</span></div>"; }
+						
+						result += "</td>";
+						
+						result += "<td style='text-align: center; padding: 1px; margin: 0;' id='cpu"+row.id+"'><div style='margin-top: 3px; margin-right: 15px;'>"+row.cpu+"</div></td>";
+						result += "<td style='text-align: center; padding: 1px; margin: 0;' id='mem"+row.id+"'><div style='margin-top: 3px; margin-right: 15px;'>"+row.mem+"</div></td>";
+						result += "<td style='text-align: center; padding: 1px; margin: 0;' id='ut"+row.id+"'><div style='margin-top: 3px; margin-right: 15px;'>"+row.ut+"</div></td>";
+						result += "<td style='text-align: center; padding: 1px; margin: 0;' id='br"+row.id+"'><div style='margin-top: 3px; margin-right: 15px;'>"+row.br+"</div></td>";
+						result += "<td style='text-align: center; padding: 1px; margin: 0;' id='cl"+row.id+"'><div style='margin-top: 3px; margin-right: 15px;'>"+row.cl+"</div></td>";
+						result += "<td style='text-align: center; padding: 2px; margin: 0;' id='mi"+row.id+"'><button class='moreinfo' title='Channel Info'"+moreInfoStyle+" data-toggle='popover' data-content='"+row.txt+"'><i style='color: #1E90FF;' class='fa fa-info' aria-hidden='true'></i></button></td>";
+						result += "<td style='text-align: center; padding: 2px; margin: 0;' id='on"+row.id+"'><a class='startstop' href='cmd=ch"+btnCmd+"&p0="+row.id+"' title='"+btnCmd+"'><button>"+btn+"</button></a></td>";
+						result += "<td style='text-align: center; padding: 2px; margin: 0;' id='de"+row.id+"'><a class='del' href='cmd=chDel&p0="+row.id+"' title='Delete'><button><i style='color: #FF0000;' class='fa fa-trash' aria-hidden='true'></i></button></a></td>";
+						result += "</tr>";
+
+						//result += "<tr class='inf' id='info"+row.id+"' style='background: #"+color[row.st]+"'>";
+						//result += "<td id='txt"+row.id+"' colspan='100'>"+row.txt+"</td>";
+						//result += "</tr>";
+					}
+					
+
+
+					$('tbody.channelsData').html(result);
+					
+
+					$(document).ready(function(){
+                   $('[data-toggle="popover"]').popover({
+                      placement : 'left',
+					  html : true,
+					  container : 'body'
+                   });
+                });
+	
+
+					$('#datatable').DataTable({	                         					
+                       "bPaginate": false,
+                       "bLengthChange": true,
+                       "bFilter": true,
+                       "bInfo": true,
+                       "bAutoWidth": true,
+					   "language": {
+                       search: "_INPUT_",
+                       searchPlaceholder: "Search...",
+					   "emptyTable": "No Channels",
+					   "infoEmpty": "No Channels",
+                       "infoFiltered": "(filtered from _MAX_ Channels)",
+					   "zeroRecords": "No Channels found",
+                       "sInfo": "Channels: _TOTAL_",
+					   "sInfoEmpty": "Channels: 0"
+					   },
+						"dom": '<"pull-left"f><"pull-right"l>tip'
+
+	                   });
+					   
+					   $('div.dataTables_filter input').css('width', 300);
+					   $('div.dataTables_filter input').css('margin-left', -1);
+
+					   
+                     // var n = document.createElement('script');
+                    // n.setAttribute('language', 'JavaScript');
+                    // n.setAttribute('src', 'https://debug.datatables.net/debug.js');
+                    // document.body.appendChild(n);
+    				//table.destroy();
+
+				},
+				complete: function (data) {
+					setTimeout(doAjax, interval);
+				}
+			});
+			
+
+		
+			var interval = 300;
+			function doAjax() {
+				$.ajax({
+					type: 'POST',
+					url: '/',
+					data: {
+						'cmd': 'chR',
+						'p0': p0
+					},
+					dataType: 'json',
+					success: function(data) {
+						// console.log(data);
+						$('#tm').text(data.header.tm);
+						$('#net').text(data.header.net);
+						$('#mem').text(data.header.mem);
+						$('#cpu').text(data.header.cpu);
+						
+						//$('a.startstop').show();
+						
+						var channelsData = data.channels;
+						// console.log(data.channels);
+						var result = "";
+						for(var i=0; i<channelsData.length; i++) {
+							var row = channelsData[i];
+							
+							if (row.st == 0) {
+								$('#mi'+row.id+' a.moreinfo').hide();
+								$('#info'+row.id).hide();
+							}
+							else {
+								$('#mi'+row.id+' a.moreinfo').show();
+							}
+							
+														
+							$('#cpu'+row.id).html('<div style="margin-top: 3px; margin-right: 15px;">' + row.cpu + "</div>");
+							$('#mem'+row.id).html('<div style="margin-top: 3px; margin-right: 15px;">' + row.mem + "</div>");
+							$('#ut'+row.id).html('<div style="margin-top: 3px; margin-right: 15px;">' + row.ut + "</div>");
+							$('#br'+row.id).html('<div style="margin-top: 3px; margin-right: 15px;">' + row.br + "</div>");
+							$('#cl'+row.id).html('<div style="margin-top: 3px; margin-right: 15px;">' + row.cl + "</div>");
+							
+
+							
+							if (row.hasOwnProperty('txt')) {
+								$('#txt'+row.id).text(row.txt);
+							}
+							
+							var status = $('#data'+row.id).attr('st');
+							if( status != row.st ) {
+                                $('#data'+row.id).attr('st', row.st);
+                                $('#on'+row.id+' a').show();
+                                $('#data'+row.id).css("background-color", "#"+color[row.st]);
+                                $('#info'+row.id).css("background-color", "#"+color[row.st]);
+                                
+                                // Create here button to not disable user's click
+                                var btn = (row.st == 0) ? "<button><i style='color: #008000;' class='fa fa-play' aria-hidden='true'></i></button>" : "<button><i style='color: #FF0000;' class='fa fa-stop' aria-hidden='true'></i></button>";
+                                var btnCmd = (row.st == 0) ? "On" : "Off";
+
+                                $('#on'+row.id+' a').html(btn);
+                                $('#on'+row.id+' a').attr('href', 'cmd=ch'+btnCmd+'&p0='+row.id);
+                                $('#on'+row.id+' a').attr('title', btnCmd);
+							}
+						}
+						
+
+					  
+						
+					},
+					complete: function (data) {
+						setTimeout(doAjax, interval);
+					}
+				});
+			}
+
+			
+			$(document).ready(function(){
+				$('body').on('click', 'a.startstop', function(e) {
+					// console.log(JSON.parse('{"' + $(this).attr('href').replace(/&/g, '","').replace(/=/g,'":"') + '"}', function(key, value) { return key===""?value:decodeURIComponent(value) }));
+					e.preventDefault();
+					$.ajax({
+						type: 'POST',
+						url: '/',
+						data: JSON.parse('{"' + $(this).attr('href').replace(/&/g, '","').replace(/=/g,'":"') + '"}', function(key, value) { return key===""?value:decodeURIComponent(value) }),
+						dataType: 'json'
+					});
+					
+					$(this).hide();
+					$(this).parent().parent().css("background-color", "#ddd");
+				});
+				
+				$('body').on('click', 'a.del', function(e) {
+					e.preventDefault();
+					var conf = confirm("Are you sure you want to delete this channel?");
+					if (conf==true) {
+						$.ajax({
+							type: 'POST',
+							url: '/',
+							data: JSON.parse('{"' + $(this).attr('href').replace(/&/g, '","').replace(/=/g,'":"') + '"}', function(key, value) { return key===""?value:decodeURIComponent(value) }),
+							dataType: 'json'
+						});
+						
+						$(this).parent().parent().hide();
+					}
+				});
+				
+				$('body').on('click', 'a.moreinfo', function(e) {
+					// e.preventDefault();
+					var dr = $(this).parent().parent().attr('data-info');
+					$("#"+dr).toggle();
+				});
+				
+				$('.onAll').click(function(e) {
+					e.preventDefault();
+					var conf = confirm('Are you sure you want to play all channels?');
+					
+					if (conf==true) {
+						$.ajax({
+							type: 'POST',
+							url: '/',
+							data: {
+								'cmd': 'chOnAll',
+								'p0': groupId
+							},
+							dataType: 'json'
+						});
+					}
+				});
+				
+				$('.offAll').click(function(e) {
+					e.preventDefault();
+					var conf = confirm('Are you sure you want to stop all channels?');
+					
+					if (conf==true) {
+						$.ajax({
+							type: 'POST',
+							url: '/',
+							data: {
+								'cmd': 'chOffAll',
+								'p0': groupId
+							},
+							dataType: 'json'
+						});
+					}
+				});
+			});
+
+            $('body').on('click', function (e) {
+            $('[data-toggle="popover"]').each(function () {
+            if (!$(this).is(e.target) && $(this).has(e.target).length === 0 && $('.popover').has(e.target).length === 0) {
+            $(this).popover('hide');
+        }
+    });
+});
+
+		</script>
+
+		
+		
+	</body>
+	
+</html>

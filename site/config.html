@@ -1,0 +1,446 @@
+
+		<?inc-head.html?>
+		
+		
+	</head>
+	
+	<body>
+		
+		<section class="container-fluid header">
+			<div class="container">
+				<div class="row">
+					<div class="col-md-12">
+						
+					</div>
+				</div>
+			</div>
+		</section>
+		
+		<?inc-nav.html?>
+		
+		<section class="container-fluid status">
+			<div class="container">
+				<div class="row text-center">
+					<div class="col-md-3">
+						<b>Uptime:</b> <span id="tm">-</span>
+					</div>
+					<div class="col-md-3">
+						<b>TX/RX:</b> <span id="net">-</span>
+					</div>
+					<div class="col-md-3">
+						<b>Used MEM:</b> <span id="mem">-</span>
+					</div>
+					<div class="col-md-3">
+						<b>CPU:</b> <span id="cpu">-</span>
+					</div>
+				</div>
+
+			</div>
+		</section>
+		
+		<section class="container-fluid content">
+			<div class="container">
+				<div class="row">
+					<div class="col-md-12">
+					</div>
+				</div>
+				<br />
+															
+				
+				<div class="row">				
+					<div class="col-md-8 col-md-offset-2">
+					
+					
+				
+					
+					
+						<div class="panel-group" id="accordion">
+
+  						<div class="panel panel-default">
+   						 <div class="panel-heading">
+   						   <h4 class="panel-title">
+    						    <a data-toggle="collapse" data-parent="#accordion" href="#collapse1">
+            						     General Configuration</a>
+    						  </h4>
+  						  </div>
+   						 <div id="collapse1" class="panel-collapse collapse in">
+  						    <div class="panel-body">
+							
+							
+	
+						<form id="form1" action="/config.html" method="POST">
+						
+						<div id="msg1" style="display: none;" class="alert alert-success" role="alert">
+                                General configuration saved....please restart.
+                                    </div>
+						
+						<input type="hidden" name="cmd" value="cfPanelS" />
+
+							<div class="form-group form-inline">
+								<label style="width: 100%;" for="logFilesLifeTime">Log Size:</label>
+								<button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Log files older then specified days will be deleted after starting Repanel"><i class="fa fa-info"></i></button>
+								<input type="number" class="form-control" id="logFilesLifeTime" name="logFilesLifeTime" value="" />
+							</div>
+							
+							<div class="form-group form-inline">
+								<label style="width: 100%;" for="refreshTimeout">Refresh Timeout:</label>
+						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Timeout (msec) to refresh realtime data from Repanel"><i class="fa fa-info"></i></button>								
+								<input type="number" class="form-control" id="refreshTimeout" name="refreshTimeout" value="" />
+							</div>
+							
+							<div class="form-group form-inline">
+								<label style="width: 100%;" for="wport">Web Port:</label>
+						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Web Interface Port"><i class="fa fa-info"></i></button>																
+								<input type="number" class="form-control" id="wport" name="port" value="" />
+							</div>
+
+							<div class="form-group form-inline">
+								<label style="width: 100%;" for="interface">Network Interface:</label>
+						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Specify network interface to check TX/RX"><i class="fa fa-info"></i></button>																								
+								<input type="text" class="form-control" id="interface" name="interface" value="" />
+							</div>
+							
+							<div class="form-group form-inline">
+								<label style="width: 100%;" for="timeToKillProcess">Time To Kill Process:</label>
+						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Timeout (msec) waiting after terminate signal is sended to the process"><i class="fa fa-info"></i></button>																								
+								<input type="number" class="form-control" id="timeToKillProcess" name="timeToKillProcess" value="" />
+							</div>
+							
+							
+							<div class="form-group form-inline">
+								<label style="width: 100%;" for="fastKillProcess">Fast Kill Process:</label>
+						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Processes will be killed instantly instead of waiting to terminate, 1 to enable 0 to disable"><i class="fa fa-info"></i></button>																								
+								<input type="number" class="form-control" id="fastKillProcess" name="fastKillProcess" value="" />
+							</div>
+														
+							<button type="submit" class="btn btn-primary center-block">Save</button>
+							
+						</form>
+
+							
+							
+							
+
+							
+							
+							</div>
+   						 </div>
+  						</div>
+  						<div class="panel panel-default">
+    						<div class="panel-heading">
+    						  <h4 class="panel-title">
+    						    <a data-toggle="collapse" data-parent="#accordion" href="#collapse2">
+               						  Stream Configuration</a>
+     						 </h4>
+    						</div>
+    						<div id="collapse2" class="panel-collapse collapse">
+     						 <div class="panel-body">
+							 
+							 
+
+						<form id="form2" action="/config.html" method="POST">
+						
+						<div id="msg2" style="display: none;" class="alert alert-success" role="alert">
+                                Stream configuration saved....please restart.
+                                    </div>
+						
+						<input type="hidden" name="cmd" value="cfStreamS" />
+
+							<div class="form-group form-inline">
+								<label style="width: 100%;" for="restreamerName">FFMPEG Name:</label>
+						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="This is path to the restreamer software"><i class="fa fa-info"></i></button>																								
+								<input type="text" class="form-control" id="restreamerName" name="restreamerName" value="" />
+								
+							</div>
+							
+							<div class="form-group form-inline">
+								<label style="width: 100%;" for="restreamerDefaultCmd">FFMPEG Default Profile:</label>
+						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="This will be the default command when creating a new channel"><i class="fa fa-info"></i></button>																																
+								<input type="text" class="form-control" id="restreamerDefaultCmd" name="restreamerDefaultCmd" value="" />
+							</div>
+							
+							<div class="form-group form-inline">
+								<label style="width: 100%;" for="ipM3u">M3U IP:</label>
+						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Specify IP for export m3u channels list"><i class="fa fa-info"></i></button>																																
+								<input type="text" class="form-control" id="ipM3u" name="ipM3u" value="" />
+							</div>
+
+
+							<div class="form-group form-inline">
+								<label style="width: 100%;" for="sport">Stream Port:</label>
+						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Output port for restream channels"><i class="fa fa-info"></i></button>																																								
+								<input type="number" class="form-control" id="sport" name="port" value="" />
+							</div>
+							
+							<div class="form-group form-inline">
+								<label style="width: 100%;" for="delayStart">Delay Start:</label>
+						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Delay start between streams in miliseconds, If delay is < 0, streams will NOT start (for debug purposes) Default"><i class="fa fa-info"></i></button>																																																
+								<input type="number" class="form-control" id="delayStart" name="delayStart" value="" />
+							</div>
+							
+							<div class="form-group form-inline">
+								<label style="width: 100%;" for="noStreamTimeout">No Stream Timeout:</label>
+						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Timeout for switching to back source"><i class="fa fa-info"></i></button>																																																								
+								<input type="number" class="form-control" id="noStreamTimeout" name="noStreamTimeout" value="" />
+							</div>
+
+							<div class="form-group form-inline">
+								<label style="width: 100%;" for="bufferingStreamTimeout">Buffering Stream Timeout:</label>
+						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="That it the period of time (msec), when the streaming is trying to start"><i class="fa fa-info"></i></button>																																																																
+								<input type="number" class="form-control" id="bufferingStreamTimeout" name="bufferingStreamTimeout" value="" />
+							</div>
+							
+							<div class="form-group form-inline">
+								<label style="width: 100%;" for="timeToKill">Time To Kill:</label>
+						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Timeout (msec) waiting after terminate signal is sended to the stream process"><i class="fa fa-info"></i></button>																																																																
+								<input type="number" class="form-control" id="timeToKill" name="timeToKill" value="" />
+							</div>
+
+							
+							<button type="submit" class="btn btn-primary center-block">Save</button>
+							
+						</form>
+
+							 
+							 
+							 
+							 </div>
+   						 </div>
+  						</div>
+   						 </div>
+
+	
+						
+					</div>
+				</div>
+			</div>
+		</section>
+		
+				<?inc-footer.html?>
+
+				
+				
+								<script>
+								
+								
+                      $(document).ready(function() {
+                      $("body").tooltip({ selector: '[data-toggle=tooltip]' });
+                             });
+																
+							$(document).ready(function(){
+								$("#form1").validate({
+								rules: {
+										"refreshTimeout": "required",
+										"timeToKillProcess": "required",
+										"fastKillProcess": "required",
+										"logFilesLifeTime": "required",
+										"port": "required"
+
+									},
+									messages: {
+										"refreshTimeout": "",
+										"timeToKillProcess": "",
+										"fastKillProcess": "",
+										"logFilesLifeTime": "",
+										"port": ""
+									},
+									submitHandler: function(form) {
+													
+
+										 $.ajax({
+                                           url: "/", 
+                                           type: "POST",             
+                                           data: $("#form1").serialize(),
+                                           cache: false,             
+                                           processData: false,      
+                                           success: function(data) {
+                                           $('#msg1').show();
+                                           }
+                                        });
+                                       return false;
+										
+										
+										//form.submit();
+										
+										}
+								});
+							});
+							
+							
+							
+							
+					$(document).ready(function(){
+								$("#form2").validate({
+								rules: {
+										"restreamerName": "required",
+										"restreamerDefaultCmd": "required",
+										"ipM3u": "required",
+										"port": "required",
+										"delayStart": "required",
+										"noStreamTimeout": "required",
+										"bufferingStreamTimeout": "required",
+										"timeToKill": "required"
+									},
+									messages: {
+										"restreamerName": "",
+										"restreamerDefaultCmd": "",
+										"ipM3u": "",
+										"port": "",
+										"delayStart": "",
+										"noStreamTimeout": "",
+										"bufferingStreamTimeout": "",
+										"timeToKill": ""
+									},
+									submitHandler: function(form) {
+													
+										$('#restreamerName').val(encodeURIComponent($('#restreamerName').val()));
+										$('#restreamerDefaultCmd').val(encodeURIComponent($('#restreamerDefaultCmd').val()));
+										$('#ipM3u').val(encodeURIComponent($('#ipM3u').val()));
+
+										 $.ajax({
+                                           url: "/", 
+                                           type: "POST",             
+                                           data: $("#form2").serialize(),
+                                           cache: false,             
+                                           processData: false,      
+                                           success: function(data) {
+                                           $('#msg2').show();
+                                           }
+                                        });
+                                       return false;
+										
+										
+										///form.submit();
+										
+										}
+								});
+							});
+							
+							
+						</script>
+<script>
+
+
+						
+			$.ajax({
+				type: 'POST',
+				url: '/',
+				data: {
+					'cmd': 'cfPanelG',
+					'refreshTimeout': 'refreshTimeout',
+					'timeToKillProcess': 'timeToKillProcess',
+					'fastKillProcess': 'fastKillProcess',
+					'logFilesLifeTime': 'logFilesLifeTime',
+					'port': 'port',
+					'interface': 'interface'
+					
+				},
+				dataType: 'json',
+				success: function(data) {
+					// console.log(data);
+					$('#tm').text(data.header.tm);
+					$('#net').text(data.header.net);
+					$('#mem').text(data.header.mem);
+					$('#cpu').text(data.header.cpu);
+					
+					var configData = data.config;
+		        
+				
+					$("#refreshTimeout").val(configData.refreshTimeout);
+					$("#timeToKillProcess").val(configData.timeToKillProcess);
+					$("#fastKillProcess").val(configData.fastKillProcess);
+					$("#logFilesLifeTime").val(configData.logFilesLifeTime);
+					$("#wport").val(configData.port);
+					$("#interface").val(configData.interface);
+
+
+					
+				},
+				complete: function (data) {
+					setTimeout(doAjax, interval);
+				}
+			});
+
+
+
+
+			$.ajax({
+				type: 'POST',
+				url: '/',
+				data: {
+					'cmd': 'cfStreamG',
+					'restreamerName': 'restreamerName',
+					'restreamerDefaultCmd': 'restreamerDefaultCmd',
+					'ipM3u': 'ipM3u',
+					'port': 'port',
+					'delayStart': 'delayStart',
+					'noStreamTimeout': 'noStreamTimeout',
+					'bufferingStreamTimeout': 'bufferingStreamTimeout',
+					'timeToKill': 'timeToKill'
+
+				},
+				dataType: 'json',
+				success: function(data) {
+					// console.log(data);
+					$('#tm').text(data.header.tm);
+					$('#net').text(data.header.net);
+					$('#mem').text(data.header.mem);
+					$('#cpu').text(data.header.cpu);
+					
+					var configData2 = data.config;
+		        
+				$("#restreamerName").val(configData2.restreamerName);
+				$("#restreamerDefaultCmd").val(configData2.restreamerDefaultCmd);
+				$("#ipM3u").val(configData2.ipM3u);
+				$("#sport").val(configData2.port);
+				$("#delayStart").val(configData2.delayStart);
+				$("#noStreamTimeout").val(configData2.noStreamTimeout);
+				$("#bufferingStreamTimeout").val(configData2.bufferingStreamTimeout);
+				$("#timeToKill").val(configData2.timeToKill);
+
+
+					
+				},
+				complete: function (data) {
+					setTimeout(doAjax, interval);
+				}
+			});
+
+
+
+
+
+
+
+
+
+
+			
+			var interval = 1000;			
+			function doAjax() {
+				$.ajax({
+					type: 'POST',
+					url: '/',
+					data: {
+						'cmd': 'getH'
+					},
+					dataType: 'json',
+					success: function(data) {
+						// console.log(data);
+						$('#tm').text(data.header.tm);
+						$('#net').text(data.header.net);
+						$('#mem').text(data.header.mem);
+						$('#cpu').text(data.header.cpu);
+						
+					},
+					complete: function (data) {
+						setTimeout(doAjax, interval);
+					}
+				});
+			}
+			
+		</script>
+		
+	</body>
+	
+</html>
