@@ -37,8 +37,10 @@ void Manager::printHelp()
                  "   {$}cls{@}: Clear screen\n"
                  "   {$}conf [1..4][reset]{@}: Prints config: 1-channels, 2-groups, 3-panel, 4-streams.\n"
                  "                              reset will overwrite current config with the default one\n"
+#ifdef QT_DEBUG
                  "   {$}deflate [dir]{@}: Unpack compressed web code into specified directory or in "
                  "                             'site' directory if not specified\n"
+#endif
                  "   {$}exit{@}: Stops this server\n"
                  "   {$}game <id>{@}: Start a game with specified id, or list available games\n"
                  "   {$}import [ovr] [path to m3u]{@}: Import m3u input channels list. if \"ovr\" is the\n"
@@ -415,6 +417,7 @@ void Manager::onCommand(QString str)
     }
     MANAGER_COMMAND_ELSEIF(deflate)
     {
+#ifdef QT_DEBUG
         QString dir = argCount ? argStr[0] : "site";
 
         if( !mServerPanel->site()->dumpAll(dir) ) {
@@ -422,6 +425,7 @@ void Manager::onCommand(QString str)
         } else {
             gLog.info(0, STR1("Site dumped into dir:%1", dir) );
         }
+#endif
     }
     MANAGER_COMMAND_ELSEIF(?)
     {
