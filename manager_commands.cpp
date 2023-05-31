@@ -37,15 +37,19 @@ void Manager::printHelp()
                  "   {$}cls{@}: Clear screen\n"
                  "   {$}conf [1..4][reset]{@}: Prints config: 1-channels, 2-groups, 3-panel, 4-streams.\n"
                  "                              reset will overwrite current config with the default one\n"
-#ifdef QT_DEBUG
+// #ifdef QT_DEBUG
                  "   {$}deflate [dir]{@}: Unpack compressed web code into specified directory or in "
                  "                             'site' directory if not specified\n"
-#endif
+// #endif
                  "   {$}exit{@}: Stops this server\n"
                  "   {$}game <id>{@}: Start a game with specified id, or list available games\n"
                  "   {$}import [ovr] [path to m3u]{@}: Import m3u input channels list. if \"ovr\" is the\n"
                  "                               first argument - current channels list will \n"
                  "                               be overwritten\n"
+// #ifdef QT_DEBUG
+                 "   {$}inflate [dir]{@}: Inflate site from specified directory into fat file 'site.comp'.\n"
+                 "                               Restart repanel to load the site from this file.\n"
+// #endif
                  "   {$}head{@}: Show/hide header\n"
                  "   {$}help{@}: Print this help\n"
                  "   {$}kick [clientId]{@}: Disconnect client with specified id \n"
@@ -417,16 +421,29 @@ void Manager::onCommand(QString str)
     }
     MANAGER_COMMAND_ELSEIF(deflate)
     {
-#ifdef QT_DEBUG
-        QString dir = argCount ? argStr[0] : "site";
+// #ifdef QT_DEBUG
+        QString dir = argCount ? argStr[0] : SITE_DIR;
 
-        if( !mServerPanel->site()->dumpAll(dir) ) {
-            gLog.error( 0, STR1("Error dumping site into dir:%1", dir) );
+        if( !mServerPanel->site()->dumpFAT(dir) ) {
+            gLog.error( 0, STR1("Error dumping site into dir '%1'", dir) );
         } else {
             gLog.info(0, STR1("Site dumped into dir:%1", dir) );
         }
-#endif
+// #endif
     }
+    MANAGER_COMMAND_ELSEIF(inflate)
+    {
+// #ifdef QT_DEBUG
+        QString dir = argCount ? argStr[0] : SITE_DIR;
+
+        if( !mServerPanel->site()->loadFAT(dir, SITE_FILE) ) {
+            gLog.error( 0, STR1("Error loading site from dir '%1'. Fat file not generated!", dir) );
+        } else {
+            gLog.info(0, STR1("Site loaded from:%1", dir) );
+        }
+// #endif
+    }
+
     MANAGER_COMMAND_ELSEIF(?)
     {
         QJSEngine engine;

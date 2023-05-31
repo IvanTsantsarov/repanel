@@ -25,7 +25,8 @@ public:
     bool init(bool useCompressed);
 
     QByteArray readFile(const QString& path, bool* isOk = nullptr);
-    bool dumpAll(const QString& destDir);
+    bool dumpFAT(const QString& destDir);
+    bool loadFAT(const QString& srcDir, const QString& fatFile);
 };
 
 class ServerPanel : public ServerHttp

@@ -105,10 +105,10 @@ void Manager::init()
     mSystemInfo->init( getNetworkInterface(), refreshTimeout);
 
     // check for registration
-    QByteArray licenseStr = gPanelConfig.String("ls").toLatin1();
-    QByteArray secret = (mMac + "3YpS^cpSxNhAMYBfnHq5#^MgeeW45&nK2qW-D7&rNz2rK@W-YhZZT7-vyvKB%GvrhQQgBFE%YFAcY2aHR&_CU95m=LREMXHY?sTn=A2XMyUN*@bWuuT!q#kY^r^z3ZL3").toLatin1();
-    QByteArray encodedSecret = QCryptographicHash::hash( secret, QCryptographicHash::Md5 ).toHex();
-    mIsRegistered = licenseStr == encodedSecret;
+    //QByteArray licenseStr = gPanelConfig.String("ls").toLatin1();
+    //QByteArray secret = (mMac + "3YpS^cpSxNhAMYBfnHq5#^MgeeW45&nK2qW-D7&rNz2rK@W-YhZZT7-vyvKB%GvrhQQgBFE%YFAcY2aHR&_CU95m=LREMXHY?sTn=A2XMyUN*@bWuuT!q#kY^r^z3ZL3").toLatin1();
+    //QByteArray encodedSecret = QCryptographicHash::hash( secret, QCryptographicHash::Md5 ).toHex();
+    mIsRegistered = true; // licenseStr == encodedSecret;
 
 
     if( !gStreamConfig.Bool("disable") ) {

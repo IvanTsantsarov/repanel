@@ -11,6 +11,9 @@
 #include <QJsonObject>
 #include <QJsonArray>
 
+#define SITE_DIR "site"
+#define SITE_FILE "site.comp"
+
 #define COUNTER_CLIENT_SOCKET 1
 
 #define LOG_ENTRY_DT_FORMAT "dd.MM.yy-HH:mm:ss"

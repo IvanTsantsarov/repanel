@@ -72,6 +72,7 @@ public:
     bool isReducedDir(){ return mIsReducedDirPath; }
 
     bool dump(const QString& destDir);
+    bool load(const QString& srcDir, const QString& dstFile);
 };
 
 #endif // COMPRESS_H

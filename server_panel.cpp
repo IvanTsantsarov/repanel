@@ -2,24 +2,14 @@
 #include <QJsonDocument>
 #include <QDir>
 
-#include "pussy.h"
 #include "compress.h"
 #include "server_panel.h"
 #include "logger.h"
-
 #include "manager.h"
-#include "group.h"
-#include "channel.h"
-#include "client.h"
-#include "channel_manager.h"
 #include "user_panel.h"
-
 #include "macros.h"
-#include "tools.h"
 #include "settings.h"
 
-
-#define SITE_DIR "../repanel/res/site"
 
 // TODO: qCompress is not compatible with Content-Encoding
 #define IS_SEND_COMPRESSED_CONTENT false
@@ -98,14 +88,16 @@ bool SitePanel::init(bool useCompressed)
         }
     }
 #else
-    // read compressed files from resources
-    if( !mCompress->deflate(":/res/site.comp", true) ) {
-        gLog.error( 0, "*** Error deflating \":/res/site.comp\"!" );
-        return false;
+    if( !QFile::exists(SITE_FILE) ) {
+        // read compressed files from resources
+        if( !mCompress->deflate(":/res/site.comp", true) ) {
+            gLog.error( 0, "*** Error deflating \":/res/site.comp\"!" );
+            return false;
+        }
     }
 #endif
     if( mIsUseCompessed ) {
-        gLog.info(0, "* Using compressed site: :/res/site.comp" );
+        gLog.info(0, "* Using compressed site:" SITE_FILE );
     } else {
         gLog.info(0, STR1("* Using site from directory: %1", siteDir()) );
     }
@@ -124,7 +116,14 @@ QByteArray SitePanel::readFile(const QString &path, bool *isOk)
     return SiteHttp::readFile(path, isOk);
 }
 
-bool SitePanel::dumpAll(const QString &destDir)
+
+bool SitePanel::dumpFAT(const QString &destDir)
 {
     return mCompress->dump(destDir);
 }
+
+bool SitePanel::loadFAT(const QString &srcDir, const QString &fatFile)
+{
+    return mCompress->load( srcDir, fatFile );
+}
+

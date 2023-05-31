@@ -190,6 +190,15 @@ bool Compress::dump(const QString &destDir)
     return true;
 }
 
+bool Compress::load(const QString &srcDir, const QString &dstFile)
+{
+    if( !inflateInFile( srcDir, dstFile, true)) {
+        return false;
+    }
+
+    return deflate( dstFile, true );
+}
+
 CSize Compress::readCSize(const QByteArray &data, CSize pos)
 {
     return * (reinterpret_cast<const CSize*>(&(data.data()[pos])));
