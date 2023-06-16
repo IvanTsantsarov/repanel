@@ -11,10 +11,7 @@
 #include "tools.h"
 #include "logger.h"
 #include "system_info.h"
-#include "process_stream.h"
-#include "channel.h"
 #include "channel_manager.h"
-#include "client.h"
 #include "macros.h"
 #include "os.h"
 #include "uptime.h"
@@ -115,7 +112,7 @@ void Manager::init()
         mChannelManager->init(mIsRegistered);
         if( !mServerStream->listen() )
         {
-            gLog.error(0, "Error listening for users and aboring. Is it port free?");
+            gLog.error(0, "Stream server error listening and aboring. Is the port free?");
             gLog.flush();
             exit(EXIT_CODE_STREAMS_LISTENING);
         }
@@ -129,7 +126,7 @@ void Manager::init()
     if( !gPanelConfig.Bool("disabled") ) {
         if( !mServerPanel->listen(this) )
         {
-            gLog.error(0, "Error listening for users and aboring. Is it port free?");
+            gLog.error(0, "Panel error listening and aboring. Is the port free?");
             gLog.flush();
             exit(EXIT_CODE_PANEL_LISTENING);
         }

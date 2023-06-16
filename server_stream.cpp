@@ -7,7 +7,6 @@
 #include "logger.h"
 #include "client.h"
 #include "settings.h"
-#include "channel.h"
 #include "channel_manager.h"
 #include "tools.h"
 #include "macros.h"

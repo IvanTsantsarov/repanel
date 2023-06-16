@@ -56,7 +56,7 @@ void Manager::printHelp()
                  "   {$}pwd{@}: Print current directory.\n"
                  "   {$}r{@}: Repeat last command\n"
                  "   {$}pussy{@}: Yet another sweety\n"
-                 "   {$}restart [all]{@}: Restart this server. If 'all' specified - restart the machine"
+                 "   {$}restart [all]{@}: Restart this server. If 'all' specified - restart the machine\n"
                  "   {$}retest{@}: export streams file for retest in file\n"
                  "   {$}stream [id]{@}: Print stream info\n"
                  "   {$}user add [name] [pass]{@}: Add user with specified name and password\n"
