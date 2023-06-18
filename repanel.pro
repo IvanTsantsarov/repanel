@@ -1,7 +1,6 @@
 QT -= gui
 QT += network qml
 
-
 CONFIG += c++11 console
 CONFIG -= app_bundle
 
@@ -11,6 +10,11 @@ CONFIG -= app_bundle
 # deprecated API in order to know how to port your code away from it.
 #DEFINES += QT_DEPRECATED_WARNINGS
 #DEFINES += OVERWRITE_SETTINGS
+
+equals(QT_MAJOR_VERSION, 5){
+   DEFINES += QT_OLD
+}
+
 
 # You can also make your code fail to compile if it uses deprecated APIs.
 # In order to do so, uncomment the following line.

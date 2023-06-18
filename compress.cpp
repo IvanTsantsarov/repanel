@@ -170,8 +170,14 @@ bool Compress::dump(const QString &destDir)
     rootDir.cd(destDir);
 
     for( FAT::const_key_value_iterator it = mFat.constKeyValueBegin(); it != mFat.constKeyValueEnd(); ++ it ) {
+#ifdef QT_OLD
+        const QString& path = (*it).first;
+        const Desc& desc = (*it).second;
+#else
         const QString& path = it->first;
         const Desc& desc = it->second;
+#endif
+
 
         QFileInfo fi(path);
         QString dirPath = fi.dir().path();

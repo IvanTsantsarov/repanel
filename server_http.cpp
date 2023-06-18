@@ -256,7 +256,7 @@ ServerHttp::~ServerHttp()
     mConnections.clear();
 }
 
-bool ServerHttp::listen(Settings *settings)
+bool ServerHttp::listen(Settings *settings, const QString& defaultIP)
 {
     Q_ASSERT(settings);
 
@@ -267,7 +267,11 @@ bool ServerHttp::listen(Settings *settings)
     int port = settings->Int("port");
 
     if( addr.isNull() ) {
-        addr = QHostAddress::Any;
+        if( defaultIP.isEmpty() ) {
+            addr = QHostAddress::Any;
+        }else {
+            addr = QHostAddress(defaultIP);
+        }
     }
 
     if( port <= 0 ) {
@@ -908,6 +912,10 @@ SessionHttp::SessionHttp(const QHostAddress &_addr,
     if( _uuid.isEmpty() ) {
         mUuid = QUuid::createUuid();
     } else {
-        mUuid = QUuid::fromString(_uuid);
+#ifdef QT_OLD
+    mUuid = _uuid;
+#else
+    mUuid = QUuid::fromString(_uuid);
+#endif
     }
 }

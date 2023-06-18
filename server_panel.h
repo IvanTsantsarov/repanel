@@ -45,7 +45,7 @@ public:
     Manager* manager(){ return mManager; };
     SitePanel* site(){ return mSite; }
 
-    bool listen(Manager* _manager);
+    bool listen(Manager* _manager, const QString &defaultIP);
 
     UserHttp* createNewUser(const SessionHttp& _session);
 };

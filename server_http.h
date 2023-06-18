@@ -253,7 +253,7 @@ public:
     explicit ServerHttp(QObject *parent = nullptr);
     ~ServerHttp();
 
-    bool listen(Settings* settings);
+    bool listen(Settings* settings, const QString &defaultIP);
     static void responseJson(ResponseHttp &response, const QJsonObject &json);
     static void responseData(ResponseHttp &response, const QByteArray &data);
 

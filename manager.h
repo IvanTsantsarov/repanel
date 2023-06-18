@@ -37,8 +37,9 @@ class Manager : public QObject
     QTimer mTimerUpdate, mTimerOutput;
     QString mLastCommand = "help";
 
-    QString mMac;
+    QString mMac, mDefaultIP;
     QString getNetworkInterface();
+
 
     Game* mGame = nullptr;
 
@@ -62,6 +63,7 @@ public:
 
     bool isRegistered(){ return mIsRegistered; }
     QString getMac() { return mMac; }
+    QString getDefaultIp(){ return mDefaultIP; }
 
 signals:
 

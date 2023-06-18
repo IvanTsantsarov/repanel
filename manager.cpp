@@ -4,6 +4,7 @@
 #include <QCryptographicHash>
 
 #include "manager.h"
+#include "process.h"
 #include "version.h"
 #include "server_panel.h"
 #include "server_stream.h"
@@ -85,7 +86,7 @@ void Manager::init()
 
     int usersCount = UserPanel::userInit();
     gLog.answer( STR1("* Loaded %1 users", usersCount) );
-
+    gLog.answer( STR2( "Qt version is:%1(%2)", QT_VERSION_STR, QT_VERSION ) );
     gLog.answer( "*************************************************");
     gLog.answer( STR1("Current directory is:\n%1", QDir::current().path()));
     gLog.answer( "*************************************************");
@@ -124,9 +125,9 @@ void Manager::init()
 
 
     if( !gPanelConfig.Bool("disabled") ) {
-        if( !mServerPanel->listen(this) )
+        if( !mServerPanel->listen(this, getDefaultIp()) )
         {
-            gLog.error(0, "Panel error listening and aboring. Is the port free?");
+            gLog.error(0, "Panel HTTP server error listening and aboring. Is the port free?");
             gLog.flush();
             exit(EXIT_CODE_PANEL_LISTENING);
         }
@@ -162,6 +163,7 @@ QString Manager::getNetworkInterface()
                 }
 
                 if( ip != "0.0.0.0" && ip != "127.0.0.1") {
+                    mDefaultIP = ip;
                     ifaceName = iface.humanReadableName();
                     mMac = iface.hardwareAddress().toLatin1().toUpper();
                     gLog.info(0, STR2("Auto network i-face choosen: %1 (%2)", ifaceName, ip) );
@@ -236,7 +238,12 @@ void Manager::onUpdate()
         if( ch < 48 || ch > 122 ) {
             mStdOut->write("Invalid character.\n");
         }else {
-            ba.removeLast();
+#ifdef QT_OLD
+    ba.remove(ba.length() - 1, 1);
+#else
+    ba.removeLast();
+#endif
+
             onCommand( QString::fromUtf8( ba ) );
         }
     }
