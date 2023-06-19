@@ -26,7 +26,7 @@ void Manager::printHelp()
     QString helpStr( "Usage:repanel [command]\n"
                  "Commands:\n"
                  "~~~~~~~~~\n"
-                 "   {$}groups{@}: Print all groups\n"
+                 "   {$}cd [dir]{@}: Change current directory.\n"
                  "   {$}channel [id] [on/off/del]{@}: Prints channel info with specified id.\n"
                  "                              if switch it ON or OFF or DELETES it and\n"
                  "                              save the channels config file\n"
@@ -38,11 +38,12 @@ void Manager::printHelp()
                  "   {$}conf [1..4][reset]{@}: Prints config: 1-channels, 2-groups, 3-panel, 4-streams.\n"
                  "                              reset will overwrite current config with the default one\n"
 // #ifdef QT_DEBUG
-                 "   {$}deflate [dir]{@}: Unpack compressed web code into specified directory or in "
+                 "   {$}deflate [dir]{@}: Unpack compressed web code into specified directory or in\n"
                  "                             'site' directory if not specified\n"
 // #endif
                  "   {$}exit{@}: Stops this server\n"
                  "   {$}game <id>{@}: Start a game with specified id, or list available games\n"
+                 "   {$}groups{@}: Print all groups\n"
                  "   {$}import [ovr] [path to m3u]{@}: Import m3u input channels list. if \"ovr\" is the\n"
                  "                               first argument - current channels list will \n"
                  "                               be overwritten\n"
@@ -53,6 +54,7 @@ void Manager::printHelp()
                  "   {$}head{@}: Show/hide header\n"
                  "   {$}help{@}: Print this help\n"
                  "   {$}kick [clientId]{@}: Disconnect client with specified id \n"
+                 "   {$}ls [n|s|t|d]{@}: List current directory. Sort by Name (t), Size (s), Type (t), Date (d). \n"
                  "   {$}pwd{@}: Print current directory.\n"
                  "   {$}r{@}: Repeat last command\n"
                  "   {$}pussy{@}: Yet another sweety\n"
@@ -355,7 +357,21 @@ void Manager::onCommand(QString str)
             path = argStr[0];
         }
 
-        if( !mChannelManager->importM3u(path, isOverwrite) ) {
+        bool isOk = true;
+
+        if( !QFile::exists(path)) {
+            gLog.answer( STR1("File %1 doesn't exists!", path) );
+            return;
+        }
+
+        QString data = Tools::fileReadAll(path, &isOk);
+
+        if( !isOk) {
+            gLog.answer( STR1("Error reading %1!", path) );
+            return;
+        }
+
+        if( !mChannelManager->importM3u(data, isOverwrite) ) {
             gLog.error( 0, STR1("Error importing %1", path) );
         }
 
@@ -442,6 +458,75 @@ void Manager::onCommand(QString str)
             gLog.info(0, STR1("Site loaded from:%1", dir) );
         }
 // #endif
+    }
+    MANAGER_COMMAND_ELSEIF(cd)
+    {
+        if( argStr[0].isEmpty()) {
+            gLog.answer("Directory name must be specified!");
+            return;
+        }
+
+        QDir::setCurrent(argStr[0]);
+        gLog.answer(STR1( "Dir changed to:%1", QDir::currentPath() ));
+    }
+
+    MANAGER_COMMAND_ELSEIF(ls)
+    {
+        QDir::SortFlags sort = QDir::Unsorted;
+
+        if( !argStr[0].isEmpty()) {
+
+            if( "n" == argStr[0] ) {
+                sort = QDir::Name;
+            }else
+            if( "t" == argStr[0] ) {
+                sort = QDir::Type;
+            }else
+            if( "s" == argStr[0] ) {
+                sort = QDir::Size;
+            }else
+            if( "d" == argStr[0] ) {
+                sort = QDir::Time;
+            }else {
+                gLog.answer("Wrong sorting flag.");
+                return;
+            }
+        }
+
+
+        QFileInfoList list = QDir::current().entryInfoList(QStringList(),
+                                                           QDir::AllEntries | QDir::NoDotAndDotDot,
+                                                           QDir::DirsFirst | sort );
+
+
+
+        foreach( const QFileInfo& fi, list) {
+            QString name = fi.suffix().isEmpty() ? fi.baseName()
+                                                 : STR2("%1.%2", fi.baseName(), fi.suffix());
+
+            if( fi.isDir() ) {
+                gLog.print( STR1("[%1]", name ), Logger::Color::FG_BLUE_BR );
+            }else {
+
+                gLog.print( Tools::ebibytesString(fi.size()), Logger::Color::FG_BLUE_BR, Logger::Color::BG_DEFAULT, false );
+                gLog.setLinePos(11);
+
+                if( fi.isExecutable() ) {
+                    gLog.print( name, Logger::Color::FG_GREEN_BR );
+                }else
+                if( fi.isHidden() ) {
+                    gLog.print( name, Logger::Color::FG_BLACK_BR );
+                }else
+                if( fi.isSymLink() ) {
+                    gLog.print( STR1("@%1", name ), Logger::Color::FG_CYAN );
+                }
+                else{
+                    gLog.print( name, Logger::Color::FG_WHITE );
+                }
+            }
+        }
+
+        gLog.answer(STR1("Found %1 items in the directory.", list.size()) );
     }
 
     MANAGER_COMMAND_ELSEIF(?)

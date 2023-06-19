@@ -144,7 +144,7 @@ public:
     QString mHeader;
     int mCuLine = 1;
     bool mIsShowHeader = false;
-    void printHeader();
+    bool printHeader();
 
     QMutex mMutex;
 
@@ -166,6 +166,8 @@ public:
     void cuSave();
     void cuLoad();
     void cuRegion(int top, int bottom);
+
+    void setLinePos(int pos);
 
 public:
 

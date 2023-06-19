@@ -270,28 +270,38 @@ void Logger::cleanLogs()
 void Logger::print(const QString& txt, Logger::Color fg, Logger::Color bg, bool isNewLine)
 {
     if( !mIsModern ) {
-        std::cout << txt.toUtf8().data() << "\n";
+        if( isNewLine ) {
+            std::cout << txt.toUtf8().data() << "\n";
+        }else {
+            std::cout << txt.toUtf8().data();
+        }
         return;
     }
 
-    cuPos(mCuLine, 1);
+    if( mIsLastNewLine ) {
+        cuPos(mCuLine, 1);
+    }
+
     cuColor(fg, bg);
-    if( !mIsLastNewLine && isNewLine ) cuPrint("\n\r");
     cuPrint(txt);
-    if( isNewLine ) cuPrint("\n\r");
+
+    if( isNewLine ) {
+        cuPrint("\n\r");
+    }
 
     printHeader();
 
     mCuLine += txt.count('\n');
+
     mIsLastNewLine = isNewLine;
 
     cuColor(Color::FG_DEFAULT, Color::BG_DEFAULT);
 }
 
-void Logger::printHeader()
+bool Logger::printHeader()
 {
     if( !mIsShowHeader) {
-        return;
+        return false;
     }
 
     cuSave();
@@ -301,6 +311,8 @@ void Logger::printHeader()
     cuPrint(mHeader);
     cuColor();
     cuLoad();
+
+    return true;
 }
 
 
@@ -549,6 +561,11 @@ void Logger::cuRegion(int top, int bottom)
 {
     if( !mIsModern ) return;
     cuInternal( QString(CU_CMD "%1;%2r").arg(top).arg(bottom) );
+}
+
+void Logger::setLinePos(int pos)
+{
+    cuPos(mCuLine, pos);
 }
 
 void Logger::onUpdate()
