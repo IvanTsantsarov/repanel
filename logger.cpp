@@ -470,7 +470,9 @@ void Logger::cuInternal(const QString& str, bool isPrint)
     QMutexLocker locker(&mMutex);
 
     if( isPrint ) {
-        QTextStream(stdout) << mCuCmd;
+        QTextStream ts(stdout);
+        ts << mCuCmd;
+        ts.flush();
         mCuCmd.clear();
     } else  {
         mCuCmd.append(str);

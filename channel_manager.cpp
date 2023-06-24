@@ -34,6 +34,7 @@ void ChannelManager::init(bool isRegistered)
         restreamerPath = STR1("/usr/bin/%1", restreamerName);
         if( !Tools::fileExists(restreamerPath) ) {
             gLog.error(0, STR1("*** Restreamer \"%1\" not exist! Aborting...", mRestreamerPath) );
+            gLog.flush();
             exit(EXIT_CODE_RESTREAMER_TOOL);
         }
     }

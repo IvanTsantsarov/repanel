@@ -111,6 +111,7 @@ void Manager::init()
 
     if( !gStreamConfig.Bool("disable") ) {
         mChannelManager->init(mIsRegistered);
+
         if( !mServerStream->listen() )
         {
             gLog.error(0, "Stream server error listening and aboring. Is the port free?");
