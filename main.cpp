@@ -3,6 +3,10 @@
 #include <QDebug>
 #include <QSettings>
 #include <iostream>
+#include <QCommandLineParser>
+#include <initializer_list>
+#include <signal.h>
+#include <unistd.h>
 
 #include "macros.h"
 #include "os.h"
@@ -13,6 +17,14 @@
 
 #include "manager.h"
 #include "exit_codes.h"
+
+#ifndef QT_DEBUG
+#include "console_reader.h"
+ConsoleReader gConsoleReader(false);
+ConsoleReader* gConsoleReaderPtr = &gConsoleReader;
+#endif
+
+
 
 #define VERSION_FILE "version"
 
@@ -62,11 +74,6 @@ void gQtMessageOutput(QtMsgType type, const QMessageLogContext &context, const Q
     std::cout << outStr.toUtf8().data();
 }
 
-#include <QCommandLineParser>
-
-#include <initializer_list>
-#include <signal.h>
-#include <unistd.h>
 
 void ignoreUnixSignals(std::initializer_list<int> ignoreSignals) {
     // all these signals will be ignored.
@@ -115,8 +122,10 @@ int main(int argc, char *argv[])
 
             QCoreApplication app(argc, argv);
 
+#ifndef QT_DEBUG
+            gConsoleReader.start();
+#endif
             catchUnixSignals({SIGQUIT, SIGINT, SIGTERM, SIGHUP, SIGPIPE});
-
             app.setApplicationName(NAME_LOW);
             app.setApplicationVersion(VERSION);
 

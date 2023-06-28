@@ -1166,3 +1166,14 @@ int newLinesCount = list.count();
 if( newLinesCount > 1) {
     gLog.warning(0, STR1("** Repanel started %1 times. ", newLinesCount) );
 }
+
+
+
+bool isChannelStreaming = false;
+
+foreach( Channel* ch, mChannels) {
+    if( ch->isStreaming() ) {
+        isChannelStreaming = true;
+        break;
+    }
+}

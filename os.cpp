@@ -70,6 +70,7 @@ void OS::init()
 
 void OS::chmod(QString path, QString mode, bool isRoot)
 {
+    Q_UNUSED(isRoot);
     runShellCmd( QString("chmod %1 %2").arg(mode).arg(path));
 }
 

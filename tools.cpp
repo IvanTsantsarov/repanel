@@ -185,6 +185,61 @@ QStringList Tools::grep(const QString &where, const QString& what)
     return list;
 }
 
+QStringList Tools::extractBetween(const QString &str, char left, char right)
+{
+    QStringList result;
+    int start = str.indexOf(left);
+    while(0 <= start) {
+        start ++;
+        int end = str.indexOf(right, start);
+        if( 0 > end ) {
+            return result;
+        }
+
+        result.append(str.mid(start, end - start));
+        end ++;
+        start = str.indexOf(left, end);
+    }
+
+    return result;
+}
+
+int Tools::similarity(const QString &str1, const QString &str2)
+{
+    int result = 0;
+
+    int len1 = str1.length();
+    int len2 = str2.length();
+
+    if( len1 <= 0 || len2 <= 0) {
+        return 0;
+    }
+
+    int bulls = 0;
+    int cows = 0;
+
+    int lenS, lenB;
+    if( len1 < len2 ) {
+        lenS = len1;
+        lenB = len2;
+    }else {
+        lenS = len2;
+        lenB = len1;
+    }
+
+    for( int i = 0; i < lenS; i++) {
+        if( str1[i] == str2[i]) {
+            bulls ++;
+        }else
+        if( str2.indexOf(str1[i]) >= 0 ) {
+            cows ++;
+        }
+    }
+
+    result = 100 * (bulls + cows/2) / lenB;
+    return result;
+}
+
 
 
 

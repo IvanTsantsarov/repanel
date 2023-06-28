@@ -1,6 +1,5 @@
 #include <QCoreApplication>
 #include <QDir>
-#include <QJSEngine>
 
 #include "retest/common_defs.h"
 #include "manager.h"
@@ -14,61 +13,59 @@
 #include "client.h"
 #include "user_panel.h"
 #include "system_info.h"
-#include "pussy.h"
 #include "tools.h"
 #include "server_panel.h"
-#include "games/game.h"
 
 #define TERM_ARGS_COUNT 5
 
+const QString Manager::gCommandsText =
+        "Usage:repanel [command]\n"
+                         "Commands:\n"
+                         "~~~~~~~~~\n"
+                         "   {$}cd [dir]{@}: Change current directory.\n"
+                         "   {$}channel [id] [on/off/del]{@}: Prints channel info with specified id.\n"
+                         "                              if switch it ON or OFF or DELETES it and\n"
+                         "                              save the channels config file\n"
+                         "   {$}channels [groupId]/[save]{@}: Prints channels from specified group id or\n"
+                         "                              saves all channels\n"
+                         "   {$}client [id]{@}: Prints client info for specified id\n"
+                         "   {$}clients [channelId]{@}: Prints all clients from specified channel with an id\n"
+                         "   {$}cls{@}: Clear screen\n"
+                         "   {$}conf [1..4][reset]{@}: Prints config: 1-channels, 2-groups, 3-panel, 4-streams.\n"
+                         "                              reset will overwrite current config with the default one\n"
+        // #ifdef QT_DEBUG
+                         "   {$}deflate [dir]{@}: Unpack compressed web code into specified directory or in\n"
+                         "                             'site' directory if not specified\n"
+        // #endif
+                         "   {$}exit{@}: Stops this server\n"
+                         "   {$}groups{@}: Print all groups\n"
+                         "   {$}import [ovr] [path to m3u]{@}: Import m3u input channels list. if \"ovr\" is the\n"
+                         "                               first argument - current channels list will \n"
+                         "                               be overwritten\n"
+        // #ifdef QT_DEBUG
+                         "   {$}inflate [dir]{@}: Inflate site from specified directory into fat file 'site.comp'.\n"
+                         "                               Restart repanel to load the site from this file.\n"
+        // #endif
+                         "   {$}head{@}: Show/hide header\n"
+                         "   {$}help{@}: Print this help\n"
+                         "   {$}kick [clientId]{@}: Disconnect client with specified id \n"
+                         "   {$}ls [n|s|t|d]{@}: List current directory. Sort by Name (t), Size (s), Type (t), Date (d). \n"
+                         "   {$}pwd{@}: Print current directory.\n"
+                         "   {$}r{@}: Repeat last command\n"
+                         "   {$}restart [all]{@}: Restart this server. If 'all' specified - restart the machine\n"
+                         "   {$}retest{@}: export streams file for retest in file\n"
+                         "   {$}stream [id]{@}: Print stream info\n"
+                         "   {$}useradd [name] [pass]{@}: Add user with specified name and password\n"
+                         "   {$}userdel [name]{@}: Delete user with specified name\n"
+                         "   {$}userlogin [name] [pass]{@}: Test user login with specified name and password\n"
+                         "   {$}users{@}: Print web users info\n"
+                         "   {$}verb [0..3]{@}: Set verbose level\n"
+                         "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
+                         " * - To be announced";
+
 void Manager::printHelp()
 {
-    QString helpStr( "Usage:repanel [command]\n"
-                 "Commands:\n"
-                 "~~~~~~~~~\n"
-                 "   {$}cd [dir]{@}: Change current directory.\n"
-                 "   {$}channel [id] [on/off/del]{@}: Prints channel info with specified id.\n"
-                 "                              if switch it ON or OFF or DELETES it and\n"
-                 "                              save the channels config file\n"
-                 "   {$}channels [groupId]/[save]{@}: Prints channels from specified group id or\n"
-                 "                              saves all channels\n"
-                 "   {$}client [id]{@}: Prints client info for specified id\n"
-                 "   {$}clients [channelId]{@}: Prints all clients from specified channel with an id\n"
-                 "   {$}cls{@}: Clear screen\n"
-                 "   {$}conf [1..4][reset]{@}: Prints config: 1-channels, 2-groups, 3-panel, 4-streams.\n"
-                 "                              reset will overwrite current config with the default one\n"
-// #ifdef QT_DEBUG
-                 "   {$}deflate [dir]{@}: Unpack compressed web code into specified directory or in\n"
-                 "                             'site' directory if not specified\n"
-// #endif
-                 "   {$}exit{@}: Stops this server\n"
-                 "   {$}game <id>{@}: Start a game with specified id, or list available games\n"
-                 "   {$}groups{@}: Print all groups\n"
-                 "   {$}import [ovr] [path to m3u]{@}: Import m3u input channels list. if \"ovr\" is the\n"
-                 "                               first argument - current channels list will \n"
-                 "                               be overwritten\n"
-// #ifdef QT_DEBUG
-                 "   {$}inflate [dir]{@}: Inflate site from specified directory into fat file 'site.comp'.\n"
-                 "                               Restart repanel to load the site from this file.\n"
-// #endif
-                 "   {$}head{@}: Show/hide header\n"
-                 "   {$}help{@}: Print this help\n"
-                 "   {$}kick [clientId]{@}: Disconnect client with specified id \n"
-                 "   {$}ls [n|s|t|d]{@}: List current directory. Sort by Name (t), Size (s), Type (t), Date (d). \n"
-                 "   {$}pwd{@}: Print current directory.\n"
-                 "   {$}r{@}: Repeat last command\n"
-                 "   {$}pussy{@}: Yet another sweety\n"
-                 "   {$}restart [all]{@}: Restart this server. If 'all' specified - restart the machine\n"
-                 "   {$}retest{@}: export streams file for retest in file\n"
-                 "   {$}stream [id]{@}: Print stream info\n"
-                 "   {$}user add [name] [pass]{@}: Add user with specified name and password\n"
-                 "   {$}user del [name]{@}: Delete user with specified name\n"
-                 "   {$}user login [name] [pass]{@}: Test user login with specified name and password\n"
-                 "   {$}users{@}: Print web users info\n"
-                 "   {$}verb [0..3]{@}: Set verbose level\n"
-                 "   {$}?[expression]{@}: Evaluate java expression\n"
-                 "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
-                 " * - To be announced" );
+    QString helpStr = gCommandsText;
 
     if( !gLog.isModern() ) {
         helpStr.replace("{$}", "");
@@ -107,6 +104,30 @@ void Manager::printHelp()
 }
 
 
+void Manager::parseCommands()
+{
+    // QRegExp expDesired("(?<=\\[)(.*?)(?=\\])");
+
+    QString txt = gCommandsText;
+    int start = txt.indexOf("{$}");
+    while( 0 <= start ) {
+        start += 3;
+        int end = txt.indexOf("{@}", start);
+        QString cmdStr = txt.mid(start, end - start);
+        end += 4;
+        start = txt.indexOf("{$}", end);
+        QString help = txt.mid(end, 0 > start ? -1 : start - end );
+        help.remove('\n');
+        Cmd cmd;
+        cmd.mHelp = help.trimmed();
+        cmd.mParamsDesired = Tools::extractBetween(cmdStr, '[', ']');
+        cmd.mParamsMandatory = Tools::extractBetween(cmdStr, '<', '>');
+        int spacePos = cmdStr.indexOf(' ');
+        QString cmdPure = 0 <= spacePos ? cmdStr.mid(0, spacePos) : cmdStr;
+        mCommands[cmdPure] = cmd;
+    }
+}
+
 #define MANAGER_COMMAND_IF(__cmd__) if( cmd == #__cmd__) {
 #define MANAGER_COMMAND_ELSEIF(__cmd__) } else if( #__cmd__ == cmd ) {
 #define MANAGER_COMMAND_ELSEIF2(__cmd__, __arg__) } else if( #__cmd__ == cmd &&  #__arg__ == argStr[0]) {
@@ -121,16 +142,8 @@ void Manager::onCommand(QString str)
         return;
     }
 
-    if( mGame ) {
-        if( !mGame->update(str) ) {
-            delete mGame;
-            mGame = nullptr;
-            return;
-        }
 
-        return;
-    }
-
+    bool isValidCommand = true;
 
     str = str.toLower();
 
@@ -311,30 +324,16 @@ void Manager::onCommand(QString str)
         gLog.answer(STR1("%1 restored to default", configName));
 
     MANAGER_COMMAND_ELSEIF(exit)
-        qApp->quit();
-    MANAGER_COMMAND_ELSEIF(game)
-        if( !mGame ) {
+        gLog.answer("Bye!");
+#ifndef QT_DEBUG
+        gConsoleReaderPtr->bye();
+        while( gConsoleReaderPtr->isRunning() );
+#endif
+        for( auto i = 0; i < 100; i ++ )
+            qApp->processEvents();
 
-            if( argCount ) {
-                mGame = Game::gamesRun(argInt[0]);
-            } else {
-                Game::gamesInfo();
-            }
-        } else if( mGame->isPaused() ) {
-            if( argCount ) {
-                if( "resume" == argStr[0] ) {
-                    mGame->pause(false);
-                    gLog.answer("Game resumed.");
-                    return;
-                } else {
-                    gLog.answer("Wrong argument");
-                }
-            } else {
-                Game::gamesInfo();
-            }
-        }
-    MANAGER_COMMAND_ELSEIF(quit)
-            qApp->quit();
+        qApp->quit();
+
     MANAGER_COMMAND_ELSEIF(import)
         if( argStr[0].isEmpty() ) {
             gLog.answer("Error: path is empty");
@@ -389,8 +388,6 @@ void Manager::onCommand(QString str)
             gLog.answer(QDir::currentPath());
     MANAGER_COMMAND_ELSEIF(net)
         gLog.answer( mSystemInfo->stringNetwork() );
-    MANAGER_COMMAND_ELSEIF(pussy)
-        gLog.answer(gPussy.get() );
     MANAGER_COMMAND_ELSEIF2(restart, all)
         gOS.restart();
     MANAGER_COMMAND_ELSEIF(restart)
@@ -407,14 +404,14 @@ void Manager::onCommand(QString str)
         }
 
 
-    MANAGER_COMMAND_ELSEIF2(user,add)
+    MANAGER_COMMAND_ELSEIF(useradd)
         if( !UserPanel::userAdd(argStr[1].toUtf8(), Tools::hash(argStr[2].toUtf8())) ) {
             gLog.error(0, STR2("User NOT added:%1 %2", argStr[1], argStr[2]));
         } else {
             gLog.info(0, STR1("User added:%1", argStr[1]) );
         }
 
-    MANAGER_COMMAND_ELSEIF2(user,del)
+    MANAGER_COMMAND_ELSEIF(userdel)
 
         if( !UserPanel::userDel( argStr[1].toUtf8())) {
             gLog.error(0, STR2("User NOT deleted: %1", cmd, argStr[1]));
@@ -422,7 +419,7 @@ void Manager::onCommand(QString str)
             gLog.info(0, STR1("User deleted:%1", argStr[1]) );
         }
 
-    MANAGER_COMMAND_ELSEIF2(user,login)
+    MANAGER_COMMAND_ELSEIF(userlogin)
             if( !UserPanel::userLogin(argStr[1].toUtf8(), Tools::hash(argStr[2].toUtf8())) ) {
                 gLog.error( 0, STR1("Login incorrect %1", argStr[1]) );
             }else {
@@ -529,13 +526,30 @@ void Manager::onCommand(QString str)
         gLog.answer(STR1("Found %1 items in the directory.", list.size()) );
     }
 
-    MANAGER_COMMAND_ELSEIF(?)
-    {
-        QJSEngine engine;
-        gLog.answer(engine.evaluate(argStr[0]).toString());
-    }
     MANAGER_COMMAND_ELSE
         gLog.answer( QString("Unknown command: %1").arg(cmd) );
+
+        QStringList cmds = mCommands.keys();
+        QString desiredCmd;
+        int similar = 0;
+        foreach( QString c, cmds) {
+            int s = Tools::similarity(c, cmd);
+            if( s > similar) {
+                similar = s;
+                desiredCmd = c;
+            }
+        }
+
+        if( similar > 50 ) {
+            gLog.answer( QString("Do you mean '%1'?").arg(desiredCmd) );
+        }
+
+        isValidCommand = false;
+    }
+
+    if( isValidCommand ) {
+        mCommandsUsed.append(str);
+        mCommandsUsedIndex = -1;
     }
 }
 

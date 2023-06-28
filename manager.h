@@ -7,6 +7,8 @@
 #include <QTimer>
 #include <QMap>
 
+#include "console_reader.h"
+
 class QFile;
 class ServerPanel;
 class ServerStream;
@@ -40,10 +42,34 @@ class Manager : public QObject
     QString mMac, mDefaultIP;
     QString getNetworkInterface();
 
-
-    Game* mGame = nullptr;
-
     bool mIsRegistered = false;
+
+    const static QString gCommandsText;
+
+    typedef struct {
+        QStringList mParamsDesired;
+        QStringList mParamsMandatory;
+        QString mHelp;
+        QString getWholeCmd(const QString& cmdPure) {
+            QString result = cmdPure;
+
+            foreach( QString p, mParamsMandatory) {
+                result.append( QString(" <%1>").arg(p) );
+            }
+
+            foreach( QString p, mParamsDesired) {
+                result.append( QString(" [%1]").arg(p) );
+            }
+
+            return result;
+        }
+    }Cmd;
+
+    QMap<QString, Cmd> mCommands;
+    QStringList mCommandsUsed;
+    int mCommandsUsedIndex = -1;
+
+    void parseCommands();
 public:
     explicit Manager(QObject *parent = nullptr);
     ~Manager();
@@ -65,10 +91,13 @@ public:
     QString getMac() { return mMac; }
     QString getDefaultIp(){ return mDefaultIP; }
 
-signals:
-
+private slots:
+#ifndef QT_DEBUG
+    void keyPressed(ConsoleReader::Key key);
+#endif
 public slots:
     void onUpdate();
+
 
 };
 

@@ -666,6 +666,7 @@ bool RequestHttp::parse(const QByteArray &data)
                 break;
             case ParseStage::Error:
                 return false;
+            default: break;
             }
 
             mParseLine.clear();

@@ -571,15 +571,6 @@ void ChannelManager::update()
         removeClient(cl);
     }
 
-    bool isChannelStreaming = false;
-
-    foreach( Channel* ch, mChannels) {
-        if( ch->isStreaming() ) {
-            isChannelStreaming = true;
-            break;
-        }
-    }
-
     if( mIsReloadChannels && !mClients.count() && mChannels.isEmpty() ) {
         // clear channels requests
         foreach( ChannelReq* chReq, mChannelsRequest) {

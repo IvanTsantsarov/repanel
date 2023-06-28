@@ -18,7 +18,6 @@
 #include "uptime.h"
 #include "user_panel.h"
 #include "exit_codes.h"
-#include "games/game.h"
 
 
 #define UPDATE_TIMEOUT 500
@@ -41,6 +40,7 @@ Manager::Manager(QObject *parent) : QObject(parent)
 
     connect( &mTimerUpdate, SIGNAL(timeout()), this, SLOT(onUpdate()) );
     mTimerUpdate.start(UPDATE_TIMEOUT);
+
 }
 
 Manager::~Manager()
@@ -68,6 +68,8 @@ Manager::~Manager()
 
 void Manager::init()
 {
+    parseCommands();
+
     gOS.init();
 
     Process::setFastKill(gPanelConfig.Bool("fastKillProcess"));
@@ -139,7 +141,9 @@ void Manager::init()
 
     gLog.cleanLogs();
 
-    Game::gamesInit();
+#ifndef QT_DEBUG
+    connect(gConsoleReaderPtr, SIGNAL(keyPressed(ConsoleReader::Key)), this, SLOT(keyPressed(ConsoleReader::Key)) );
+#endif
 
     gLog.print("Loaded. Type \"help\" to see all commands...", Logger::Color::FG_CYAN);
 }
@@ -232,6 +236,7 @@ void Manager::onUpdate()
 {
     // this muset be replaces with ready read signal
 
+#ifdef QT_DEBUG
     // check for command
     QByteArray ba = mStdOut->readAll();
     if( ba.length() ) {
@@ -240,19 +245,71 @@ void Manager::onUpdate()
             mStdOut->write("Invalid character.\n");
         }else {
 #ifdef QT_OLD
-    ba.remove(ba.length() - 1, 1);
+            ba.remove(ba.length() - 1, 1);
 #else
-    ba.removeLast();
+            ba.removeLast();
 #endif
-
             onCommand( QString::fromUtf8( ba ) );
         }
     }
+#endif
 
     mChannelManager->update();
     gLog.setHeader(header(true));
 }
 
+#ifndef QT_DEBUG
+void Manager::keyPressed(ConsoleReader::Key key)
+{
+    switch(key) {
+        case ConsoleReader::Enter:
+            onCommand( gConsoleReaderPtr->read() );
+        break;
+
+        case ConsoleReader::Up:
+            // gLog.answer("Up");
+            if( mCommandsUsedIndex < 0) {
+                mCommandsUsedIndex = mCommandsUsed.length() - 1;
+            }else {
+                mCommandsUsedIndex --;
+                if( mCommandsUsedIndex < 0 ) {
+                    mCommandsUsedIndex = 0;
+                }
+            }
+
+            if( mCommandsUsedIndex >= 0 ) {
+                gConsoleReaderPtr->replace(mCommandsUsed[mCommandsUsedIndex]);
+            }
+        break;
+        case ConsoleReader::Down:
+            // gLog.answer("Down");
+            if( mCommandsUsedIndex >= 0 ) {
+                mCommandsUsedIndex ++;
+                if( mCommandsUsedIndex >= mCommandsUsed.count()) {
+                    mCommandsUsedIndex = mCommandsUsed.count() - 1;
+                }
+
+                if( mCommandsUsedIndex >= 0 ) {
+                    gConsoleReaderPtr->replace(mCommandsUsed[mCommandsUsedIndex]);
+                }
+            }
+
+        break;
+        case ConsoleReader::Right:
+            // gLog.answer("Right");
+        break;
+        case ConsoleReader::Left:
+            // gLog.answer("Left");
+        break;
+
+        case ConsoleReader::Escape:
+            gConsoleReaderPtr->clearLine();
+        break;
+
+        default: break;
+    }
+}
+#endif
 
 
 QString Manager::printNetworkInterfaces()

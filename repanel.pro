@@ -12,7 +12,9 @@ CONFIG -= app_bundle
 #DEFINES += OVERWRITE_SETTINGS
 
 equals(QT_MAJOR_VERSION, 5){
-   DEFINES += QT_OLD
+    DEFINES += QT_OLD
+    unix:QMAKE_CFLAGS_WARN_ON += -Wno-deprecated-copy
+    unix:QMAKE_CXXFLAGS_WARN_ON += -Wno-deprecated-copy
 }
 
 # You can also make your code fail to compile if it uses deprecated APIs.
@@ -21,6 +23,7 @@ equals(QT_MAJOR_VERSION, 5){
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    console_reader.cpp \
     main.cpp \
     logger.cpp \
     settings.cpp \
@@ -33,7 +36,6 @@ SOURCES += \
     server_stream.cpp \
     client.cpp \
     tools.cpp \
-    pussy.cpp \
     parser.cpp \
     uptime.cpp \
     channel_manager.cpp \
@@ -44,10 +46,7 @@ SOURCES += \
     server_http.cpp \  
     user_panel.cpp \
     manager_commands.cpp \
-    system_info.cpp \
-    games/game.cpp \
-    games/game_cowsbulls.cpp \
-    games/games.cpp
+    system_info.cpp
 
 
 # Default rules for deployment.
@@ -56,10 +55,10 @@ else: unix:!android: target.path = /$${TARGET}
 !isEmpty(target.path): INSTALLS += target
 
 HEADERS += \
+    console_reader.h \
     logger.h \
     settings.h \
     version.h \
-    pussy.h \
     macros.h \
     os.h \
     process.h \
@@ -84,8 +83,6 @@ HEADERS += \
     user_panel.h \
     exit_codes.h \
     system_info.h \
-    games/game.h \
-    games/game_cowsbulls.h \
     retest/common_defs.h
 
 

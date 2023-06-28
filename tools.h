@@ -58,6 +58,8 @@ public:
     }
 
     static QStringList grep(const QString& where, const QString &what);
+    static QStringList extractBetween(const QString& str, char left, char right);
+    static int similarity(const QString& str1, const QString& str2 );
 
     static QString ebibytesString(quint64 val);
     static QString ebibitsString(quint64 val);
