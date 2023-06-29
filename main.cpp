@@ -18,7 +18,7 @@
 #include "manager.h"
 #include "exit_codes.h"
 
-#ifndef QT_DEBUG
+#ifdef CONSOLE_READER
 #include "console_reader.h"
 ConsoleReader gConsoleReader(false);
 ConsoleReader* gConsoleReaderPtr = &gConsoleReader;
@@ -113,7 +113,6 @@ void catchUnixSignals(std::initializer_list<int> quitSignals) {
 
 int main(int argc, char *argv[])
 {
-
     int exitCode = 0;
 
     try {
@@ -122,9 +121,10 @@ int main(int argc, char *argv[])
 
             QCoreApplication app(argc, argv);
 
-#ifndef QT_DEBUG
+#ifdef CONSOLE_READER
             gConsoleReader.start();
 #endif
+
             catchUnixSignals({SIGQUIT, SIGINT, SIGTERM, SIGHUP, SIGPIPE});
             app.setApplicationName(NAME_LOW);
             app.setApplicationVersion(VERSION);

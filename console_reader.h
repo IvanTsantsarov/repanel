@@ -5,6 +5,7 @@
 #include <termios.h>
 
 #define TERMINAL_BUFFER_SIZE 1024
+#define TERMINAL_BUFFER_SIZE_BIG TERMINAL_BUFFER_SIZE * 30
 
 class ConsoleReader : public QThread
 {
@@ -25,6 +26,7 @@ public:
 private:
 
     QString mBuffer;
+    char* mBufferBig = nullptr;
 
     bool mIsMustErase = false;
     bool mIsGoodbye = false;
@@ -41,19 +43,20 @@ private:
 
     void backspace(int count = 1);
 
+
+
 signals:
     void keyPressed(ConsoleReader::Key key);
 
 public:
 
     ConsoleReader(bool isEcho);
-    ~ConsoleReader() {
-        reset();
-    }
+    ~ConsoleReader();
 
    void run();
 
    const QString& read();
+   const QString& peak();
 
    void clearLine();
    void replace(const QString& newLine);

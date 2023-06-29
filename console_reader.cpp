@@ -2,10 +2,12 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <termios.h>
+#include <termio.h>
 
 #include "console_reader.h"
 
 void ConsoleReader::init(bool isEcho){
+
     tcgetattr(0, &mOldSettings);
     mNewSettings = mOldSettings;
     mNewSettings.c_lflag |= ~ICANON; // disable buffered i/o
@@ -23,9 +25,18 @@ void ConsoleReader::backspace(int count)
 }
 
 
-ConsoleReader::ConsoleReader(bool isEcho) {
+ConsoleReader::ConsoleReader(bool isEcho)
+{
     init(isEcho);
     mBuffer.reserve(TERMINAL_BUFFER_SIZE);
+    mBufferBig = new char[TERMINAL_BUFFER_SIZE_BIG];
+    memset( mBufferBig, 0, TERMINAL_BUFFER_SIZE_BIG );
+    setbuffer(stdout, mBufferBig, TERMINAL_BUFFER_SIZE_BIG);
+}
+
+ConsoleReader::~ConsoleReader() {
+    reset();
+    delete [] mBufferBig;
 }
 
 void printValue(char key)
@@ -39,11 +50,11 @@ void ConsoleReader::run() {
 
     char combination[2] = {0};
 
+    ConsoleReader::Key k;
+    qRegisterMetaType("ConsoleReader::Key", &k );
+
     while(!mIsGoodbye)
     {
-        ConsoleReader::Key k;
-        qRegisterMetaType("ConsoleReader::Key", &k );
-
         const char key = getChar();
 
         if( mIsMustErase ) {
@@ -58,6 +69,7 @@ void ConsoleReader::run() {
         // Enter
         case 0x0D:
         case 0x0A:
+            // qDebug() << "Enter pressed";
             if( mBuffer.trimmed().isEmpty() ) {
                 continue;
             }
@@ -109,6 +121,11 @@ void ConsoleReader::run() {
 
 const QString &ConsoleReader::read() {
     mIsMustErase = true;
+    return mBuffer;
+}
+
+const QString &ConsoleReader::peak()
+{
     return mBuffer;
 }
 

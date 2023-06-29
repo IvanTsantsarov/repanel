@@ -310,3 +310,60 @@ void Tools::sleep(ulong msec)
 {
     QThread::currentThread()->msleep(msec);
 }
+
+bool Tools::saveBaMap(const QMap<QByteArray, QByteArray> &map, const QString &filePath)
+{
+    QFile f(filePath);
+    if( !f.open(QIODevice::WriteOnly)) {
+        return false;
+    }
+
+    QList<QByteArray> keys = map.keys();
+    bool isFirstLine = true;
+    foreach(QByteArray key, keys) {
+        if( isFirstLine ) {
+            isFirstLine = false;
+        } else {
+            f.write("\n");
+        }
+
+        f.write(key);
+        f.write(",");
+        f.write( map.value(key) );
+    }
+
+    return true;
+}
+
+bool Tools::loadBaMap(QMap<QByteArray, QByteArray> &map, const QString &filePath)
+{
+    bool isOk = false;
+    QByteArray fileContent = Tools::fileReadAll(filePath, &isOk);
+    if( !isOk) {
+        return false;
+    }
+
+    QList<QByteArray> rows = fileContent.split('\n');
+    foreach( QByteArray row, rows) {
+        QList<QByteArray> couple = row.split(',');
+        map.insert( couple[0], couple.count() > 1 ? couple[1] : QByteArray() );
+    }
+
+    return true;
+}
+
+QString Tools::multiply(const QString &str, int count)
+{
+    QString result;
+    result.reserve(str.length() * count);
+    for( int i = 0; i < count; i ++) {
+        result.append(str);
+    }
+
+    return result;
+}
+
+QChar Tools::fromUtf8(const QString &str)
+{
+    return str[1];
+}

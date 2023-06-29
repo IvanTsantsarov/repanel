@@ -145,7 +145,7 @@ void Manager::init()
 
     gLog.cleanLogs();
 
-#ifndef QT_DEBUG
+#ifdef CONSOLE_READER
     connect(gConsoleReaderPtr, SIGNAL(keyPressed(ConsoleReader::Key)), this, SLOT(keyPressed(ConsoleReader::Key)) );
 #endif
 
@@ -240,7 +240,7 @@ void Manager::onUpdate()
 {
     // this muset be replaces with ready read signal
 
-#ifdef QT_DEBUG
+#ifndef CONSOLE_READER
     // check for command
     QByteArray ba = mStdOut->readAll();
     if( ba.length() ) {
@@ -262,11 +262,13 @@ void Manager::onUpdate()
     gLog.setHeader(header(true));
 }
 
-#ifndef QT_DEBUG
+#ifdef CONSOLE_READER
 void Manager::keyPressed(ConsoleReader::Key key)
 {
     switch(key) {
+
         case ConsoleReader::Enter:
+            gLog.popupClean(1);
             onCommand( gConsoleReaderPtr->read() );
         break;
 
@@ -309,6 +311,27 @@ void Manager::keyPressed(ConsoleReader::Key key)
         case ConsoleReader::Escape:
             gConsoleReaderPtr->clearLine();
         break;
+
+        case ConsoleReader::Tab:
+        {
+            const QString termStr = gConsoleReaderPtr->peak();
+            for (auto cmd = mCommands.cbegin(), end = mCommands.cend(); cmd != end; ++cmd) {
+                QString key = cmd.key();
+                if( termStr.length() >= key.length() ) {
+                    continue;
+                }
+
+                if( termStr == key.mid(0, termStr.length()) ) {
+                    gConsoleReaderPtr->replace(key);
+                    Cmd cmdVal = cmd.value();
+                    gLog.popupClean();
+                    gLog.popup(cmdVal.mHelp, cmdVal.getWholeCmd(key));
+                    break;
+                }
+            }
+        }
+        break;
+
 
         default: break;
     }

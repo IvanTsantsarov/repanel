@@ -24,42 +24,42 @@ const QString Manager::gCommandsText =
                          "~~~~~~~~~\n"
                          "   {$}cd [dir]{@}: Change current directory.\n"
                          "   {$}channel [id] [on/off/del]{@}: Prints channel info with specified id.\n"
-                         "                              if switch it ON or OFF or DELETES it and\n"
-                         "                              save the channels config file\n"
+                         "                              if switch it ON or OFF or DELETES it, than it\n"
+                         "                              will save the channels config file\n"
                          "   {$}channels [groupId]/[save]{@}: Prints channels from specified group id or\n"
-                         "                              saves all channels\n"
+                         "                              saves all channels.\n"
                          "   {$}client [id]{@}: Prints client info for specified id\n"
-                         "   {$}clients [channelId]{@}: Prints all clients from specified channel with an id\n"
+                         "   {$}clients [channelId]{@}: Prints all clients from specified channel with an id.\n"
                          "   {$}cls{@}: Clear screen\n"
                          "   {$}conf [1..4][reset]{@}: Prints config: 1-channels, 2-groups, 3-panel, 4-streams.\n"
-                         "                              reset will overwrite current config with the default one\n"
+                         "                              Reset will overwrite current config with the default one.\n"
         // #ifdef QT_DEBUG
                          "   {$}deflate [dir]{@}: Unpack compressed web code into specified directory or in\n"
-                         "                             'site' directory if not specified\n"
+                         "                             'site' directory if not specified.\n"
         // #endif
-                         "   {$}exit{@}: Stops this server\n"
-                         "   {$}groups{@}: Print all groups\n"
+                         "   {$}exit{@}: Stops this server.\n"
+                         "   {$}groups{@}: Print all groups.\n"
                          "   {$}import [ovr] [path to m3u]{@}: Import m3u input channels list. if \"ovr\" is the\n"
                          "                               first argument - current channels list will \n"
-                         "                               be overwritten\n"
+                         "                               be overwritten.\n"
         // #ifdef QT_DEBUG
                          "   {$}inflate [dir]{@}: Inflate site from specified directory into fat file 'site.comp'.\n"
                          "                               Restart repanel to load the site from this file.\n"
         // #endif
-                         "   {$}head{@}: Show/hide header\n"
-                         "   {$}help{@}: Print this help\n"
-                         "   {$}kick [clientId]{@}: Disconnect client with specified id \n"
+                         "   {$}head{@}: Show/hide the header.\n"
+                         "   {$}help{@}: Print this help.\n"
+                         "   {$}kick [clientId]{@}: Disconnect client with specified id.\n"
                          "   {$}ls [n|s|t|d]{@}: List current directory. Sort by Name (t), Size (s), Type (t), Date (d). \n"
                          "   {$}pwd{@}: Print current directory.\n"
                          "   {$}r{@}: Repeat last command\n"
-                         "   {$}restart [all]{@}: Restart this server. If 'all' specified - restart the machine\n"
-                         "   {$}retest{@}: export streams file for retest in file\n"
-                         "   {$}stream [id]{@}: Print stream info\n"
-                         "   {$}useradd [name] [pass]{@}: Add user with specified name and password\n"
-                         "   {$}userdel [name]{@}: Delete user with specified name\n"
-                         "   {$}userlogin [name] [pass]{@}: Test user login with specified name and password\n"
-                         "   {$}users{@}: Print web users info\n"
-                         "   {$}verb [0..3]{@}: Set verbose level\n"
+                         "   {$}restart [all]{@}: Restart this server. If 'all' specified - restart the machine.\n"
+                         "   {$}retest{@}: export streams file for retest in file.\n"
+                         "   {$}stream [id]{@}: Print stream info.\n"
+                         "   {$}useradd [name] [pass]{@}: Add user with specified name and password.\n"
+                         "   {$}userdel [name]{@}: Delete user with specified name.\n"
+                         "   {$}userlogin [name] [pass]{@}: Test user login with specified name and password.\n"
+                         "   {$}users{@}: Print web users info.\n"
+                         "   {$}verb [0..3]{@}: Set verbose level.\n"
                          "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
                          " * - To be announced";
 
@@ -116,7 +116,7 @@ void Manager::parseCommands()
         QString cmdStr = txt.mid(start, end - start);
         end += 4;
         start = txt.indexOf("{$}", end);
-        QString help = txt.mid(end, 0 > start ? -1 : start - end );
+        QString help = txt.mid(end, 0 > start ? -1 : start - end ).trimmed();
         help.remove('\n');
         Cmd cmd;
         cmd.mHelp = help.trimmed();
@@ -325,13 +325,10 @@ void Manager::onCommand(QString str)
 
     MANAGER_COMMAND_ELSEIF(exit)
         gLog.answer("Bye!");
-#ifndef QT_DEBUG
+#ifdef CONSOLE_READER
         gConsoleReaderPtr->bye();
         while( gConsoleReaderPtr->isRunning() );
 #endif
-        for( auto i = 0; i < 100; i ++ )
-            qApp->processEvents();
-
         qApp->quit();
 
     MANAGER_COMMAND_ELSEIF(import)
@@ -471,23 +468,24 @@ void Manager::onCommand(QString str)
     {
         QDir::SortFlags sort = QDir::Unsorted;
 
-        if( !argStr[0].isEmpty()) {
+        if( argStr[0].isEmpty() ) {
+            argStr[0] = "t";
+        }
 
-            if( "n" == argStr[0] ) {
-                sort = QDir::Name;
-            }else
-            if( "t" == argStr[0] ) {
-                sort = QDir::Type;
-            }else
-            if( "s" == argStr[0] ) {
-                sort = QDir::Size;
-            }else
-            if( "d" == argStr[0] ) {
-                sort = QDir::Time;
-            }else {
-                gLog.answer("Wrong sorting flag.");
-                return;
-            }
+        if( "n" == argStr[0] ) {
+            sort = QDir::Name;
+        }else
+        if( "t" == argStr[0] ) {
+            sort = QDir::Type;
+        }else
+        if( "s" == argStr[0] ) {
+            sort = QDir::Size;
+        }else
+        if( "d" == argStr[0] ) {
+            sort = QDir::Time;
+        }else {
+            gLog.answer("Wrong sorting flag.");
+            return;
         }
 
 
@@ -502,7 +500,7 @@ void Manager::onCommand(QString str)
                                                  : STR2("%1.%2", fi.baseName(), fi.suffix());
 
             if( fi.isDir() ) {
-                gLog.print( STR1("[%1]", name ), Logger::Color::FG_BLUE_BR );
+                gLog.print( STR1("directory [%1]", name ), Logger::Color::FG_BLUE_BR );
             }else {
 
                 gLog.print( Tools::ebibytesString(fi.size()), Logger::Color::FG_BLUE_BR, Logger::Color::BG_DEFAULT, false );

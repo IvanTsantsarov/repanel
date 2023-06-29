@@ -22,6 +22,16 @@ equals(QT_MAJOR_VERSION, 5){
 # You can also select to disable deprecated APIs only up to a certain version of Qt.
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
+
+CONFIG(debug, debug|release) {
+    DESTDIR = build_repanel_dbg
+}
+
+CONFIG(release, debug|release) {
+    DESTDIR = build_repanel_rel
+    DEFINES += CONSOLE_READER
+}
+
 SOURCES += \
     console_reader.cpp \
     main.cpp \
@@ -50,9 +60,9 @@ SOURCES += \
 
 
 # Default rules for deployment.
-qnx: target.path = /tmp/$${TARGET}/bin
-else: unix:!android: target.path = /$${TARGET}
-!isEmpty(target.path): INSTALLS += target
+#qnx: target.path = /tmp/$${TARGET}/bin
+#else: unix:!android: target.path = /$${TARGET}
+#!isEmpty(target.path): INSTALLS += target
 
 HEADERS += \
     console_reader.h \

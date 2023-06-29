@@ -20,6 +20,9 @@
 #define LOG_UPDATE_TIMEOUT 200
 #define LOG_ENTRIES_MAX_COUNT 100
 
+#define LOG_WIDTH 80
+#define LOG_POPUP_WIDTH 80
+
 Logger gLog;
 
 void Logger::appendToFile(const QString &str, Type type, int verbose, int channel )
@@ -505,10 +508,21 @@ void Logger::cuColor(Logger::Color fg, Logger::Color bg )
     cuInternal( makeColorString(fg, bg ) );
 }
 
+
+
 void Logger::cuPos(int line, int column)
 {
     if( !mIsModern ) return;
     cuInternal( QString(CU_CMD "%1;%2H").arg(line).arg(column) );
+}
+
+void Logger::cuPosX(int column)
+{
+    if( !mIsModern ) return;
+    if( column <= 0 ) {
+        column = 1;
+    }
+    cuInternal( QString(CU_CMD "%1G").arg(column) );
 }
 
 void Logger::cuErase()
@@ -521,6 +535,13 @@ void Logger::cuPrint(const QString &str)
 {
     if( !mIsModern ) return;
     cuInternal(str);
+}
+
+void Logger::cuPrintHex(int val)
+{
+    QString str;
+    str.setNum(val, 16);
+    cuPrint(str);
 }
 
 void Logger::cuUp(int lines)
@@ -559,6 +580,37 @@ void Logger::cuLoad()
     cuInternal( CU_CMD "u" );
 }
 
+void Logger::cuFontBold()
+{
+    if( !mIsModern ) return;
+    cuInternal( CU_CMD "1m" );
+}
+
+void Logger::cuFontItalic()
+{
+    if( !mIsModern ) return;
+    cuInternal( CU_CMD "3m" );
+}
+
+void Logger::cuFontUnderline()
+{
+    if( !mIsModern ) return;
+    cuInternal( CU_CMD "4m" );
+}
+
+void Logger::cuFontBlink()
+{
+    if( !mIsModern ) return;
+    cuInternal( CU_CMD "6m" );
+}
+
+void Logger::cuFontReset()
+{
+    if( !mIsModern ) return;
+    cuInternal( CU_CMD "0m" );
+}
+
+
 void Logger::cuRegion(int top, int bottom)
 {
     if( !mIsModern ) return;
@@ -568,6 +620,110 @@ void Logger::cuRegion(int top, int bottom)
 void Logger::setLinePos(int pos)
 {
     cuPos(mCuLine, pos);
+}
+
+void Logger::popup(const QString &txt, QString title)
+{
+    int lineSize = LOG_POPUP_WIDTH - 2;
+    bool isTitle = !title.isEmpty();
+
+    if( isTitle ) {
+        if( title.length() > lineSize) {
+            title = title.left(lineSize);
+        }
+    }
+
+    QStringList words = txt.split(QRegExp("\\s+"), QString::SkipEmptyParts);
+    QStringList lines;
+
+
+    QString line;
+    foreach( QString word, words) {
+        if( line.length() + word.length() <= lineSize) {
+            line += " " + word;
+        }else{
+            lines.append(line);
+            line.clear();
+        }
+    }
+
+    if( !line.isEmpty() ) {
+        lines.append(line);
+    }
+
+    lineSize = 0;
+    foreach(QString line, lines) {
+        if( line.length() > lineSize ) {
+            lineSize = line.length();
+        }
+    }
+
+    cuSave();
+    cuPosX( 1 );
+    mPopupHeight = lines.count() + 2 + (isTitle ? 1 : 0);
+    cuUp(mPopupHeight);
+
+    QString borderH = Tools::multiply( u8"\u2500", lineSize );
+    QString borderUp = QString("%1%2%3").arg(u8"\u250c").arg(borderH).arg(u8"\u2510");
+    QString borderDown = QString("%1%2%3").arg(u8"\u2514").arg(borderH).arg(u8"\u2518");
+    QString borderV = u8"\u2502";
+
+    cuColor(Color::FG_YELLOW_BR);
+    cuPrint(borderUp);
+    cuDown(1);
+    cuPosX(1);
+
+    if( isTitle ) {
+        cuErase();
+        cuPrint(borderV);
+        cuPrint(title);
+        cuFontReset();
+        cuPrint(Tools::multiply(" ",lineSize - title.length()));
+        cuPrint(borderV);
+        cuDown(1);
+        cuPosX(1);
+    }
+
+
+    foreach( QString line, lines ) {
+        cuErase();
+        cuColor(Color::FG_YELLOW_BR);
+        cuPrint(borderV);
+        cuColor(Color::FG_WHITE_BR);
+        cuPrint(line);
+        cuPrint(Tools::multiply(" ",lineSize - line.length()));
+        cuColor(Color::FG_YELLOW_BR);
+        cuPrint(borderV);
+        cuDown(1);
+        cuPosX(1);
+    }
+
+    cuPrint(borderDown);
+
+    cuColor();
+    cuLoad();
+}
+
+void Logger::popupClean(int offset)
+{
+    if( !mPopupHeight ) {
+        return;
+    }
+
+    cuSave();
+    cuPosX(1);
+
+    if( offset ) {
+        cuUp(offset);
+    }
+
+    for( auto i = 0; i < mPopupHeight; i ++ ) {
+        cuUp(1);
+        cuErase();
+    }
+    cuLoad();
+
+    mPopupHeight = 0;
 }
 
 void Logger::onUpdate()

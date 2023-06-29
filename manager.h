@@ -92,7 +92,7 @@ public:
     QString getDefaultIp(){ return mDefaultIP; }
 
 private slots:
-#ifndef QT_DEBUG
+#ifdef CONSOLE_READER
     void keyPressed(ConsoleReader::Key key);
 #endif
 public slots:

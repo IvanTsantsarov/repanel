@@ -139,6 +139,7 @@ public:
     int mVerbose = 0;
 
     bool mIsLastNewLine = false;
+    int mPopupHeight = 0;
 
     QString mCuCmd;
     QString mHeader;
@@ -156,18 +157,28 @@ public:
     void cuClear();
     void cuAttr(CuAttr attr = CuAttr::OFF);
     void cuColor( Color fg = Color::FG_DEFAULT, Color bg = Color::BG_DEFAULT );
+    void cuPosX(int column);
     void cuPos(int line, int column);
     void cuErase();
     void cuPrint(const QString& str);
+    void cuPrintHex(int val);
     void cuUp( int lines);
     void cuDown( int lines);
     void cuLeft( int cols);
     void cuRight( int cols);
     void cuSave();
     void cuLoad();
+    void cuFontBold();
+    void cuFontItalic();
+    void cuFontUnderline();
+    void cuFontBlink();
+    void cuFontReset();
     void cuRegion(int top, int bottom);
 
     void setLinePos(int pos);
+
+    void popup(const QString& txt, QString title = QString() );
+    void popupClean(int offset = 0);
 
 public:
 
