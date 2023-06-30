@@ -1,6 +1,11 @@
 #!/bin/bash
 
+echo "Update script not working! Please set remote_file"
+
+: <<'END' # start block comment - remove this when site is changed - next two lines
 dir=`dirname $0`
+remote_file="<site address>"
+local_file="/repanel/repanel"
 
 case "$1" in
     start)
@@ -17,8 +22,6 @@ case "$1" in
         echo "Update done and RePanel up thank you!"
         ;;
     check)
-        remote_file="http://satarabia.com/repanel/repanel"
-        local_file="/repanel/repanel"
         modified=$(curl --silent --head $remote_file | \
              awk '/^Last-Modified/{print $0}' | \
              sed 's/^Last-Modified: //')
@@ -39,3 +42,5 @@ case "$1" in
         exit 1
         ;;
 esac
+
+END # end block comment

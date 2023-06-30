@@ -1,16 +1,6 @@
 <RCC>
     <qresource prefix="/">
         <file>res/logo.txt</file>
-        <file>res/pussy/6</file>
-        <file>res/pussy/7</file>
-        <file>res/pussy/8</file>
-        <file>res/pussy/9</file>
-        <file>res/pussy/10</file>
-        <file>res/pussy/5</file>
-        <file>res/pussy/4</file>
-        <file>res/pussy/3</file>
-        <file>res/pussy/2</file>
-        <file>res/pussy/1</file>
         <file>res/scripts/repanel.sh</file>
         <file>res/conf/channels.ini</file>
         <file>res/conf/panel.ini</file>
