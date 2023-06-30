@@ -11,6 +11,7 @@
 #include "tools.h"
 #include "macros.h"
 #include "settings.h"
+#include "version.h"
 
 #define LOG_DIR "log"
 #define LOG_EXT "txt"
@@ -19,6 +20,7 @@
 
 #define LOG_UPDATE_TIMEOUT 200
 #define LOG_ENTRIES_MAX_COUNT 100
+#define LOG_PRINT_BUFFER_SIZE (4*1024)
 
 #define LOG_WIDTH 80
 #define LOG_POPUP_WIDTH 80
@@ -62,7 +64,8 @@ void Logger::appendToFile(const QString &str, Type type, int verbose, int channe
 
 
 
-Logger::Logger()
+Logger::Logger() :
+    mStdout(stdout)
 {
     QDir dir(QDir::current());
     debug(0, STR1("Current dir is:%1", dir.absolutePath()) );
@@ -74,6 +77,9 @@ Logger::Logger()
             .arg(LOG_DIR)
             .arg(QDateTime::currentDateTime().toString("yyyy_MM_dd_HH_mm_ss"))
             .arg(LOG_EXT);
+
+
+    mCuCmd.reserve(LOG_PRINT_BUFFER_SIZE);
 
     mFile = new QFile(fileName);
     if( !mFile->open(QIODevice::WriteOnly))
@@ -308,10 +314,36 @@ bool Logger::printHeader()
     }
 
     cuSave();
-    cuPos( 1, 1 );
+    int posx = 1;
+    cuPos( 1, posx );
     cuErase();
     cuColor(Color::FG_BLACK, Color::BG_GREEN_BR);
-    cuPrint(mHeader);
+
+    QString tm = mHeader["tm"].toString();
+    QString net = mHeader["net"].toString();
+    QString cpu = mHeader["cpu"].toString();
+    QString mem = mHeader["mem"].toString();
+
+    QString all;
+    all.reserve(256);
+
+    auto addString = [=, &all](const QString& str, int bound) {
+        int len = str.length();
+        if( len < bound ) {
+            all.append(QString(bound - len, QChar(' ')));
+        }
+        all.append(str);
+    };
+
+    addString(NAME_FC, 8);
+    addString(tm, 10);
+    addString(net, 20);
+    addString("CPU:", 5);
+    addString(cpu, 3);
+    addString("MEM:", 5);
+    addString(mem, 20);
+    cuPrint(all);
+
     cuColor();
     cuLoad();
 
@@ -433,7 +465,7 @@ QString Logger::counterPrintKey(int key)
     return result;
 }
 
-void Logger::setHeader(const QString &header)
+void Logger::setHeader(const QJsonObject &header)
 {
     mHeader = header;
     printHeader();
@@ -444,7 +476,11 @@ void Logger::showHeader(bool is)
     mIsShowHeader = is;
 
     if( !mIsModern ) {
-        gLog.answer(mHeader);
+        gLog.answer( QString("%1 %2 %3 %4")
+                     .arg(mHeader["tm"].toString())
+                     .arg(mHeader["net"].toString())
+                     .arg(mHeader["cpu"].toString())
+                     .arg(mHeader["mem"].toString()) );
     }
 }
 
@@ -473,9 +509,8 @@ void Logger::cuInternal(const QString& str, bool isPrint)
     QMutexLocker locker(&mMutex);
 
     if( isPrint ) {
-        QTextStream ts(stdout);
-        ts << mCuCmd;
-        ts.flush();
+        mStdout << mCuCmd;
+        mStdout.flush();
         mCuCmd.clear();
     } else  {
         mCuCmd.append(str);

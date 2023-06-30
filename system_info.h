@@ -48,7 +48,6 @@ public:
 
     QString stringCpu();
     QString stringMem();
-    QString stringCpuMem();
 
 
 signals:

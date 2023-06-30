@@ -75,11 +75,6 @@ void SystemInfo::updateNetwork(qint64 intervalMsec)
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-QString SystemInfo::stringCpuMem()
-{
-    return QString("CPU:%1% MEM:%2").arg(Tools::double2str(mCpuPerc)).arg(stringMem());
-}
-
 QString SystemInfo::stringCpu()
 {
     return STR1("%1%", qRound(mCpuPerc));

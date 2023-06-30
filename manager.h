@@ -70,6 +70,8 @@ class Manager : public QObject
     int mCommandsUsedIndex = -1;
 
     void parseCommands();
+
+
 public:
     explicit Manager(QObject *parent = nullptr);
     ~Manager();
@@ -80,7 +82,6 @@ public:
     void printHelp();
     QString timeUp();
 
-    QString header(bool isName = false);
     QJsonObject headerJSon();
 
     ChannelManager* cm(){ return mChannelManager; }

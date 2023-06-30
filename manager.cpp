@@ -217,15 +217,6 @@ QString Manager::getNetworkInterface()
     return ifaceName;
 }
 
-QString Manager::header(bool isName)
-{
-    return QString("%1%2 %3 %4")
-            .arg(isName ? "Repanel " : "")
-            .arg(mUpTime->string())
-            .arg(mSystemInfo->stringNetwork())
-            .arg(mSystemInfo->stringCpuMem());
-}
-
 QJsonObject Manager::headerJSon()
 {
     QJsonObject json;
@@ -259,7 +250,7 @@ void Manager::onUpdate()
 #endif
 
     mChannelManager->update();
-    gLog.setHeader(header(true));
+    gLog.setHeader(headerJSon());
 }
 
 #ifdef CONSOLE_READER

@@ -2,6 +2,7 @@
 #define LOGGER_H
 
 #include <QString>
+#include <QTextStream>
 #include <QVector>
 #include <QMap>
 #include <QMutex>
@@ -141,8 +142,9 @@ public:
     bool mIsLastNewLine = false;
     int mPopupHeight = 0;
 
+    QTextStream mStdout;
     QString mCuCmd;
-    QString mHeader;
+    QJsonObject mHeader;
     int mCuLine = 1;
     bool mIsShowHeader = false;
     bool printHeader();
@@ -218,7 +220,7 @@ public:
     QString counterPrintAll();
     QString counterPrintKey(int key);
 
-    void setHeader(const QString& header);
+    void setHeader(const QJsonObject &header);
     void showHeader(bool is);
     bool isHeader(){ return mIsShowHeader; }
     bool isModern(){ return mIsModern; }
