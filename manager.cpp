@@ -320,6 +320,7 @@ void Manager::keyPressed(ConsoleReader::Key key)
 
                 if( termStr == key.mid(0, termStr.length()) ) {
 
+                    Cmd cmd = it.value();
                     mCommandsCurrrentIt = ++it;
 
                     if( mCommandsFirst.isEmpty() ) {
@@ -328,7 +329,7 @@ void Manager::keyPressed(ConsoleReader::Key key)
 
                     mCommandPart = termStr;
                     gConsoleReader.replace(key);
-                    gLog.popup(it.value().mHelp, it.value().getWholeCmd(key));
+                    gLog.popup(cmd.mHelp, cmd.getWholeCmd(key));
                     isFound = true;
                     break;
                 }
@@ -337,9 +338,10 @@ void Manager::keyPressed(ConsoleReader::Key key)
             if( !isFound ) {
                 if( !mCommandsFirst.isEmpty() ) {
                     CmdIterator it = mCommands.find(mCommandsFirst);
+                    Cmd cmd = it.value();
                     mCommandsCurrrentIt = ++it;
                     gConsoleReader.replace(mCommandsFirst);
-                    gLog.popup(it.value().mHelp, it.value().getWholeCmd(mCommandsFirst));
+                    gLog.popup(cmd.mHelp, cmd.getWholeCmd(mCommandsFirst));
                 }else {
                     gLog.popup("Command not found.");
                 }
