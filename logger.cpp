@@ -659,6 +659,8 @@ void Logger::setLinePos(int pos)
 
 void Logger::popup(const QString &txt, QString title)
 {
+    popupClean();
+
     int lineSize = LOG_POPUP_WIDTH - 2;
     bool isTitle = !title.isEmpty();
 
@@ -671,14 +673,14 @@ void Logger::popup(const QString &txt, QString title)
     QStringList words = txt.split(QRegExp("\\s+"), QString::SkipEmptyParts);
     QStringList lines;
 
-
     QString line;
     foreach( QString word, words) {
-        if( line.length() + word.length() <= lineSize) {
+        if( (line.length() + word.length() + 1) <= lineSize) {
             line += " " + word;
         }else{
             lines.append(line);
             line.clear();
+            line.append( word );
         }
     }
 

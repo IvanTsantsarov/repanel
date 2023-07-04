@@ -26,9 +26,7 @@ public:
 private:
 
     QString mBuffer;
-    char* mBufferBig = nullptr;
 
-    bool mIsMustErase = false;
     bool mIsGoodbye = false;
     bool mIsWaitingInput = false;
 
@@ -43,30 +41,32 @@ private:
 
     void backspace(int count = 1);
 
+    char getChar();
 
+    void run();
 
 signals:
     void keyPressed(ConsoleReader::Key key);
+    void textChanged();
 
 public:
 
     ConsoleReader(bool isEcho);
     ~ConsoleReader();
 
-   void run();
-
-   const QString& read();
+   QString read();
    const QString& peak();
 
    void clearLine();
    void replace(const QString& newLine);
    void place(const QString& str);
    void bye();
-   char getChar();
+
+   inline bool isWaitingInput(){ return mIsWaitingInput; }
 };
 
 
-extern ConsoleReader* gConsoleReaderPtr;
+extern ConsoleReader gConsoleReader;
 
 #endif  // CONSOLEREADER_H
 

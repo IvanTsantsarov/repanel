@@ -18,10 +18,13 @@
 
 #define TERM_ARGS_COUNT 5
 
+#define CAT_FILE_MAX_SIZE 1024*1024
+
 const QString Manager::gCommandsText =
         "Usage:repanel [command]\n"
                          "Commands:\n"
                          "~~~~~~~~~\n"
+                         "   {$}cat <file path>{@}: Prints file content.\n"
                          "   {$}cd [dir]{@}: Change current directory.\n"
                          "   {$}channel [id] [on/off/del]{@}: Prints channel info with specified id.\n"
                          "                              if switch it ON or OFF or DELETES it, than it\n"
@@ -38,6 +41,10 @@ const QString Manager::gCommandsText =
                          "                             'site' directory if not specified.\n"
         // #endif
                          "   {$}exit{@}: Stops this server.\n"
+                         "   {$}export [path to m3u] [channel id]{@}: Export channels for the specified group into\n"
+                         "                              m3u file with the specified path. If group is not specified,\n"
+                         "                              all channels from all groups will be exported. Extension to the file name\n"
+                         "                              will be added automaticaly!\n"
                          "   {$}groups{@}: Print all groups.\n"
                          "   {$}import [ovr] [path to m3u]{@}: Import m3u input channels list. if \"ovr\" is the\n"
                          "                               first argument - current channels list will \n"
@@ -119,13 +126,17 @@ void Manager::parseCommands()
         QString help = txt.mid(end, 0 > start ? -1 : start - end ).trimmed();
         help.remove('\n');
         Cmd cmd;
-        cmd.mHelp = help.trimmed();
+        QStringList helpList = help.trimmed().split(' ');
+        helpList.removeAll("");
+        cmd.mHelp = helpList.join(' ');
         cmd.mParamsDesired = Tools::extractBetween(cmdStr, '[', ']');
         cmd.mParamsMandatory = Tools::extractBetween(cmdStr, '<', '>');
         int spacePos = cmdStr.indexOf(' ');
         QString cmdPure = 0 <= spacePos ? cmdStr.mid(0, spacePos) : cmdStr;
         mCommands[cmdPure] = cmd;
     }
+
+    mCommandsCurrrentIt = mCommands.end();
 }
 
 #define MANAGER_COMMAND_IF(__cmd__) if( cmd == #__cmd__) {
@@ -326,8 +337,8 @@ void Manager::onCommand(QString str)
     MANAGER_COMMAND_ELSEIF(exit)
         gLog.answer("Bye!");
 #ifdef CONSOLE_READER
-        gConsoleReaderPtr->bye();
-        while( gConsoleReaderPtr->isRunning() );
+        gConsoleReader.bye();
+        while( gConsoleReader.isRunning() );
 #endif
         qApp->quit();
 
@@ -370,6 +381,69 @@ void Manager::onCommand(QString str)
         if( !mChannelManager->importM3u(data, isOverwrite) ) {
             gLog.error( 0, STR1("Error importing %1", path) );
         }
+    MANAGER_COMMAND_ELSEIF(export)
+
+        QString path;
+        int groupId = -1;
+        if( argStr[0].isEmpty() ) {
+            path = "export.m3u";
+        }else {
+            path = STR1( argStr[0], ".m3u" );
+        }
+
+        if( !argStr[1].isEmpty()) {
+            bool isOk = false;
+            groupId = argStr[1].toInt(&isOk);
+            if( !isOk ) {
+                gLog.answer("\"%1\" is not a valid group id!");
+                return;
+            }
+
+            Group* group = mChannelManager->group(groupId);
+            if( nullptr == group ) {
+                gLog.answer("Group with such id doesn't exist!");
+                return;
+            }
+        }
+
+        QString str = mChannelManager->exportM3u(groupId, true, false);
+
+        if( !Tools::fileWrite(path, str.toLatin1(), false) ) {
+            gLog.error(1, STR1("Writing file '%1'", path) );
+        }else {
+            gLog.answer(STR1("File %1 saved!", path));
+        }
+
+    MANAGER_COMMAND_ELSEIF(cat)
+        if( argStr[0].isEmpty() ) {
+            gLog.answer("Path to file must not be empty!");
+            return;
+        }
+
+        if( !QFile::exists(argStr[0]) ) {
+            gLog.answer("File not exists!");
+            return;
+        }
+
+        QFileInfo fi(argStr[0]);
+
+        if( fi.size() > CAT_FILE_MAX_SIZE) {
+            gLog.answer(STR2("Max allowed size is %1. File is %2.",
+                             Tools::ebibytesString(CAT_FILE_MAX_SIZE),
+                             Tools::ebibytesString(fi.size())));
+            return;
+        }
+
+        bool isOk = false;
+        QByteArray ba = Tools::fileReadAll(argStr[0], &isOk);
+        if( !isOk ) {
+            gLog.answer(STR1("Error reading file '%1'!", argStr[0]));
+            return;
+        }
+
+        QString content = QString::fromLatin1(ba);
+
+        gLog.answer(content);
 
     MANAGER_COMMAND_ELSEIF(head)
         gLog.showHeader(!gLog.isHeader());

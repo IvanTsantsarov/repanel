@@ -21,8 +21,6 @@
 
 
 #define UPDATE_TIMEOUT 500
-#define UPDATE_OUTPUT_TIMEOUT 500
-
 
 Manager::Manager(QObject *parent) : QObject(parent)
 {
@@ -146,7 +144,8 @@ void Manager::init()
     gLog.cleanLogs();
 
 #ifdef CONSOLE_READER
-    connect(gConsoleReaderPtr, SIGNAL(keyPressed(ConsoleReader::Key)), this, SLOT(keyPressed(ConsoleReader::Key)) );
+    connect(&gConsoleReader, SIGNAL(keyPressed(ConsoleReader::Key)), this, SLOT(keyPressed(ConsoleReader::Key)) );
+    connect(&gConsoleReader, SIGNAL(textChanged()), this, SLOT(onConsoleInput()) );
 #endif
 
     gLog.print("Loaded. Type \"help\" to see all commands...", Logger::Color::FG_CYAN);
@@ -259,8 +258,11 @@ void Manager::keyPressed(ConsoleReader::Key key)
     switch(key) {
 
         case ConsoleReader::Enter:
+        {
+            QString cmd = gConsoleReader.read();
             gLog.popupClean(1);
-            onCommand( gConsoleReaderPtr->read() );
+            onCommand( cmd );
+        }
         break;
 
         case ConsoleReader::Up:
@@ -275,7 +277,7 @@ void Manager::keyPressed(ConsoleReader::Key key)
             }
 
             if( mCommandsUsedIndex >= 0 ) {
-                gConsoleReaderPtr->replace(mCommandsUsed[mCommandsUsedIndex]);
+                gConsoleReader.replace(mCommandsUsed[mCommandsUsedIndex]);
             }
         break;
         case ConsoleReader::Down:
@@ -287,7 +289,7 @@ void Manager::keyPressed(ConsoleReader::Key key)
                 }
 
                 if( mCommandsUsedIndex >= 0 ) {
-                    gConsoleReaderPtr->replace(mCommandsUsed[mCommandsUsedIndex]);
+                    gConsoleReader.replace(mCommandsUsed[mCommandsUsedIndex]);
                 }
             }
 
@@ -300,24 +302,46 @@ void Manager::keyPressed(ConsoleReader::Key key)
         break;
 
         case ConsoleReader::Escape:
-            gConsoleReaderPtr->clearLine();
+            gConsoleReader.clearLine();
         break;
 
         case ConsoleReader::Tab:
         {
-            const QString termStr = gConsoleReaderPtr->peak();
-            for (auto cmd = mCommands.cbegin(), end = mCommands.cend(); cmd != end; ++cmd) {
-                QString key = cmd.key();
+            const QString termStr = mCommandPart.isEmpty() ? gConsoleReader.peak() : mCommandPart;
+
+            bool isFound = false;
+            for (CmdIterator it = mCommandPart.isEmpty() ? mCommands.begin() : mCommandsCurrrentIt,
+                             end = mCommands.end(); it != end; ++it) {
+
+                QString key = it.key();
                 if( termStr.length() >= key.length() ) {
                     continue;
                 }
 
                 if( termStr == key.mid(0, termStr.length()) ) {
-                    gConsoleReaderPtr->replace(key);
-                    Cmd cmdVal = cmd.value();
-                    gLog.popupClean();
-                    gLog.popup(cmdVal.mHelp, cmdVal.getWholeCmd(key));
+
+                    mCommandsCurrrentIt = ++it;
+
+                    if( mCommandsFirst.isEmpty() ) {
+                        mCommandsFirst = key;
+                    }
+
+                    mCommandPart = termStr;
+                    gConsoleReader.replace(key);
+                    gLog.popup(it.value().mHelp, it.value().getWholeCmd(key));
+                    isFound = true;
                     break;
+                }
+            }
+
+            if( !isFound ) {
+                if( !mCommandsFirst.isEmpty() ) {
+                    CmdIterator it = mCommands.find(mCommandsFirst);
+                    mCommandsCurrrentIt = ++it;
+                    gConsoleReader.replace(mCommandsFirst);
+                    gLog.popup(it.value().mHelp, it.value().getWholeCmd(mCommandsFirst));
+                }else {
+                    gLog.popup("Command not found.");
                 }
             }
         }
@@ -325,6 +349,23 @@ void Manager::keyPressed(ConsoleReader::Key key)
 
 
         default: break;
+    }
+}
+
+void Manager::onConsoleInput()
+{
+    mCommandsCurrrentIt = mCommands.end();
+    mCommandPart.clear();
+    mCommandsFirst.clear();
+
+    QString cmdStr = gConsoleReader.peak();
+
+    if( mCommands.contains(cmdStr) ) {
+        Cmd cmd = mCommands.find(cmdStr).value();
+        QString help = cmd.mHelp;
+        gLog.popup(help, cmd.getWholeCmd(cmdStr));
+    }else {
+        gLog.popupClean();
     }
 }
 #endif

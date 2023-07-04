@@ -21,7 +21,6 @@
 #ifdef CONSOLE_READER
 #include "console_reader.h"
 ConsoleReader gConsoleReader(false);
-ConsoleReader* gConsoleReaderPtr = &gConsoleReader;
 #endif
 
 

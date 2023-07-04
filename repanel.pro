@@ -25,6 +25,7 @@ equals(QT_MAJOR_VERSION, 5){
 
 CONFIG(debug, debug|release) {
     DESTDIR = build_repanel_dbg
+    #DEFINES += CONSOLE_READER
 }
 
 CONFIG(release, debug|release) {

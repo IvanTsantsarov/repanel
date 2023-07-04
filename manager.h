@@ -50,7 +50,7 @@ class Manager : public QObject
         QStringList mParamsDesired;
         QStringList mParamsMandatory;
         QString mHelp;
-        QString getWholeCmd(const QString& cmdPure) {
+        QString getWholeCmd(const QString& cmdPure) const {
             QString result = cmdPure;
 
             foreach( QString p, mParamsMandatory) {
@@ -66,8 +66,12 @@ class Manager : public QObject
     }Cmd;
 
     QMap<QString, Cmd> mCommands;
+    typedef QMap<QString, Cmd>::iterator CmdIterator;
     QStringList mCommandsUsed;
-    int mCommandsUsedIndex = -1;
+    int mCommandsUsedIndex;
+
+    CmdIterator mCommandsCurrrentIt;
+    QString mCommandPart, mCommandsFirst;
 
     void parseCommands();
 
@@ -95,6 +99,7 @@ public:
 private slots:
 #ifdef CONSOLE_READER
     void keyPressed(ConsoleReader::Key key);
+    void onConsoleInput();
 #endif
 public slots:
     void onUpdate();

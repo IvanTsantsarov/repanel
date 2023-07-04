@@ -13,6 +13,7 @@ void ConsoleReader::init(bool isEcho){
     mNewSettings.c_lflag |= ~ICANON; // disable buffered i/o
     mNewSettings.c_lflag &= isEcho ? ECHO : ~ECHO; // set echo mode
     tcsetattr(0, TCSANOW, &mNewSettings); // use these new terminal i/o settings now
+
 }
 
 void ConsoleReader::backspace(int count)
@@ -29,14 +30,10 @@ ConsoleReader::ConsoleReader(bool isEcho)
 {
     init(isEcho);
     mBuffer.reserve(TERMINAL_BUFFER_SIZE);
-    mBufferBig = new char[TERMINAL_BUFFER_SIZE_BIG];
-    memset( mBufferBig, 0, TERMINAL_BUFFER_SIZE_BIG );
-    setbuffer(stdout, mBufferBig, TERMINAL_BUFFER_SIZE_BIG);
 }
 
 ConsoleReader::~ConsoleReader() {
     reset();
-    delete [] mBufferBig;
 }
 
 void printValue(char key)
@@ -57,11 +54,6 @@ void ConsoleReader::run() {
     {
         const char key = getChar();
 
-        if( mIsMustErase ) {
-            mBuffer.clear();
-            mIsMustErase = false;
-        }
-
         // printValue(key);
 
         switch (key) {
@@ -76,12 +68,14 @@ void ConsoleReader::run() {
             putchar(0x0A);
             putchar(0x0D);
             emit keyPressed(Key::Enter);
+            emit textChanged();
             break;
 
         case 0x7F: // Backspace
             backspace();
             mBuffer.remove(-1, 1);
             emit keyPressed(Key::Backspace);
+            emit textChanged();
             break;
 
         case 0x09: // Tab
@@ -112,16 +106,18 @@ void ConsoleReader::run() {
 
         default:
             if( 0x20 <= key || 0x7E >= key ) {
-                mBuffer.append(key);
                 putchar(key);
+                mBuffer.append(key);
+                emit textChanged();
             }
         }
     }
 }
 
-const QString &ConsoleReader::read() {
-    mIsMustErase = true;
-    return mBuffer;
+QString ConsoleReader::read() {
+    QString result = mBuffer;
+    mBuffer.clear();
+    return result;
 }
 
 const QString &ConsoleReader::peak()
