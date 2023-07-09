@@ -70,6 +70,8 @@ public:
     double cpuUsage(qint64 *busy = nullptr);
 
     static bool processStats(qint64 pid, unsigned long long &mem, unsigned long long &cpu, int &cpu_perc);
+
+    static QString getEnvVar(const QString& name);
 };
 
 class ProcessShell : public QProcess

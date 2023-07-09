@@ -31,12 +31,27 @@ void ChannelManager::init(bool isRegistered)
         mRestreamerPath = restreamerPath;
     }else {
         mRestreamerPath = restreamerName;
-        QString path1 = STR1("/usr/bin/%1", restreamerName);
-        QString path2 = STR1("/usr/local/bin/%1", restreamerName);
-        if( !Tools::fileExists(path1) && !Tools::fileExists(path2)) {
-            gLog.error(0, STR1("*** Restreamer \"%1\" not exist! Aborting...", mRestreamerPath) );
-            gLog.flush();
-            exit(EXIT_CODE_RESTREAMER_TOOL);
+
+        QStringList paths = OS::getEnvVar("PATH").split(':');
+
+        bool isRestreamer = false;
+        foreach( QString dir, paths ) {
+            QString path = STR2("%1/%2", dir, restreamerName);
+            if( Tools::fileExists(path) ) {
+                gLog.info(1, STR1("Restreamer found in %1", path));
+                isRestreamer = true;
+                break;
+            }
+        }
+
+        if( !isRestreamer ) {
+            if( gStreamConfig.Bool("quitIfNoRestreamer")) {
+                gLog.error(0, "*** Restreamer not exist in the system path! To prevent from quiting, change quitIfNoRestreamer in stream.ini.." );
+                gLog.flush();
+                exit(EXIT_CODE_RESTREAMER_TOOL);
+            }else {
+                gLog.warning(0, STR1("Specified restreamer '%1' not found!", restreamerName));
+            }
         }
     }
 

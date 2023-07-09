@@ -192,6 +192,13 @@ bool OS::processStats(qint64 pid, unsigned long long& mem, unsigned long long& c
     return true;
 }
 
+QString OS::getEnvVar(const QString &name)
+{
+    return qgetenv(name.toLatin1());
+    // return qEnvironmentVariable(name.toLatin1());
+
+}
+
 bool OS::runShellCmd(const QString &cmd, int delayMsec, QString *out)
 {
     new ProcessShell(cmd, delayMsec, out);
