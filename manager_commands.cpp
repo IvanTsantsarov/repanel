@@ -199,7 +199,7 @@ void Manager::onCommand(QString str)
         ChannelManager::GroupList list = mChannelManager->groups();
 
         if( list.count() ) {
-            gLog.answer( QString("% froups found:").arg(list.count()) );
+            gLog.answer( QString("% groups found:").arg(list.count()) );
             foreach( Group* g, list) {
                 gLog.answer( g->info() );
             }
