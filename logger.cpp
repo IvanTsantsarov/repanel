@@ -12,6 +12,7 @@
 #include "macros.h"
 #include "settings.h"
 #include "version.h"
+#include "exit_codes.h"
 
 #define LOG_DIR "log"
 #define LOG_EXT "txt"
@@ -35,8 +36,7 @@ void Logger::appendToFile(const QString &str, Type type, int verbose, int channe
     QString typeStr = QString("%1:").arg(QChar::fromLatin1(type));
 
     QDateTime dt = QDateTime::currentDateTime();
-    QString head = QString("%1[%2,%3]")
-            .arg(LOG_ENTRY_BEGIN)
+    QString head = QString("[%1,%2]")
             .arg(dt.toString(LOG_ENTRY_DT_FORMAT))
             .arg(verbose);
 
@@ -73,7 +73,7 @@ Logger::Logger() :
     if( !dir.exists(LOG_DIR))
         dir.mkdir(LOG_DIR);
 
-    QString fileName = QString("%1/%2.%3")
+    mFilePath = QString("%1/%2.%3")
             .arg(LOG_DIR)
             .arg(QDateTime::currentDateTime().toString("yyyy_MM_dd_HH_mm_ss"))
             .arg(LOG_EXT);
@@ -81,9 +81,11 @@ Logger::Logger() :
 
     mCuCmd.reserve(LOG_PRINT_BUFFER_SIZE);
 
-    mFile = new QFile(fileName);
-    if( !mFile->open(QIODevice::WriteOnly))
-        qDebug() << "Error opening log file:" << fileName;
+    mFile = new QFile(mFilePath);
+    if( !mFile->open(QIODevice::ReadWrite | QIODevice::Text)) {
+        qDebug() << "*** Error opening log file:" << mFilePath;
+        exit(EXIT_CODE_ERROR_LOG);
+    }
 }
 
 Logger::~Logger()

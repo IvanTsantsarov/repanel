@@ -56,6 +56,12 @@ const QString Manager::gCommandsText =
                          "   {$}head{@}: Show/hide the header.\n"
                          "   {$}help{@}: Print this help.\n"
                          "   {$}kick [clientId]{@}: Disconnect client with specified id.\n"
+
+                         "   {$}log [diweac|*] [dcvlt|*] [verbose]{@}: Print current log. First param are type filter flags:\n"
+                         "                                Debug, Info, Warning, Error, Assert, Command and * for all.\n"
+                         "                                Second param is what to show from each message line:\n"
+                         "                                d-Data, c-Time, v-Verbose, l-Line number, t - Type and * - a;;.\n"
+                         "                                Last parameter is filter verbose level. Zero will show all messages.\n"
                          "   {$}ls [n|s|t|d]{@}: List current directory. Sort by Name (n), Size (s), Type (t), Date (d). \n"
                          "   {$}pwd{@}: Print current directory.\n"
                          "   {$}r{@}: Repeat last command\n"
@@ -171,28 +177,22 @@ void Manager::onCommand(QString str)
     int argInt[TERM_ARGS_COUNT] = { 0 };
     int argCount = 0;
 
-    if( str[0] == '?' ) {
-        // evaluate script
-        cmd = "?";
-        argStr[0] = str.mid(1);
-        argCount = 1;
-    } else {
-        // ordinary command
-        ls = str.split(" ");
-        cmd = ls.first();
+    // parse command and args
+    ls = str.split(" ");
+    cmd = ls.first();
 
-        gLog.cmd( str );
+    gLog.cmd( str );
 
-        argCount = ls.count() - 1;
-        if( argCount > TERM_ARGS_COUNT ) {
-            argCount = TERM_ARGS_COUNT;
-        }
-
-        for( int i = 0; i < argCount; i ++ ) {
-                argStr[i] = ls[i+1];
-                argInt[i] = argStr[i].toInt();
-        }
+    argCount = ls.count() - 1;
+    if( argCount > TERM_ARGS_COUNT ) {
+        argCount = TERM_ARGS_COUNT;
     }
+
+    for( int i = 0; i < argCount; i ++ ) {
+            argStr[i] = ls[i+1];
+            argInt[i] = argStr[i].toInt();
+    }
+
 
 
     MANAGER_COMMAND_IF(groups)
@@ -301,7 +301,7 @@ void Manager::onCommand(QString str)
             gGroupsConfig.restore(true);
             gPanelConfig.restore(true);
             gStreamConfig.restore(true);
-            gLog.answer("All configs restored to default");
+            gLog.answer("All configs restored to default.");
             return;
         }
 
@@ -595,9 +595,117 @@ void Manager::onCommand(QString str)
             }
         }
 
-        gLog.answer(STR1("Found %1 items in the directory.", list.size()) );
+        gLog.print( STR1("Found %1 items in the directory.", list.size()), Logger::Color::FG_WHITE );
     }
+    MANAGER_COMMAND_ELSEIF(log)
+    {
+        unsigned int flags = 0;
 
+        if( argStr->isEmpty() ) {
+            flags = Logger::FLAG_WARN | Logger::FLAG_ERRO;
+        }else
+        if( argStr[0] == "*") {
+            flags = Logger::FLAG_ALL;
+        }else {
+            if( argStr[0].indexOf('d') >= 0 ) flags |= Logger::FLAG_DEBG;
+            if( argStr[0].indexOf('i') >= 0 ) flags |= Logger::FLAG_INFO;
+            if( argStr[0].indexOf('w') >= 0 ) flags |= Logger::FLAG_WARN;
+            if( argStr[0].indexOf('e') >= 0 ) flags |= Logger::FLAG_ERRO;
+            if( argStr[0].indexOf('a') >= 0 ) flags |= Logger::FLAG_ASSE;
+            if( argStr[0].indexOf('c') >= 0 ) flags |= Logger::FLAG_COMD;
+        }
+
+        bool isDate, isTime, isVerbose, isLineNum, isType;
+        isDate = isTime = isVerbose = isLineNum = isType = false;
+
+        if( !argStr[1].isEmpty() ) {
+            if( argStr[1] == "*" ) {
+                isDate = isTime = isVerbose = isLineNum = isType = true;
+            }else {
+                isDate = argStr[1].indexOf('d') >= 0;
+                isTime = argStr[1].indexOf('c') >= 0;
+                isVerbose = argStr[1].indexOf('v') >= 0;
+                isLineNum = argStr[1].indexOf('l') >= 0;
+                isType = argStr[1].indexOf('t') >= 0;
+            }
+
+        }else {
+            isTime = isLineNum = isType = true;
+        }
+
+        int verb = 0;
+
+        if( !argStr[2].isEmpty() ) {
+            verb = argInt[2];
+        }
+
+        gLog.flush();
+        QFile* f = gLog.file();
+        f->reset();
+        QString line = f->readLine();
+        int lineNum = 1;
+        while( !line.isEmpty() ) {
+            char charType = line[21].toLatin1();
+            Logger::Type type = (Logger::Type) charType;
+            Logger::TypeFlag flag = Logger::typeToFlag(type);
+
+            if( flag & flags ) {
+                int v = line[19].toLatin1() - '0';
+                if( v <= verb) {
+                    QString date = line.mid(1, 8);
+                    QString time = line.mid(10, 8);
+                    QString txt = line.mid(23);
+                    txt.remove('\n');
+
+                    bool isOdd = lineNum % 2;
+
+                    if( isLineNum ) {
+                        gLog.print( STR1("%1 ",lineNum), isOdd ? Logger::Color::FG_WHITE_BR : Logger::Color::FG_WHITE, Logger::Color::BG_DEFAULT, false );
+                    }
+
+
+                    if( isTime ) {
+                        gLog.print( time, isOdd ? Logger::Color::FG_WHITE_BR : Logger::Color::FG_WHITE, Logger::Color::BG_DEFAULT, false );
+                    }
+
+                    if( isDate ) {
+                        gLog.print( date, isOdd ? Logger::Color::FG_WHITE_BR : Logger::Color::FG_WHITE, Logger::Color::BG_DEFAULT, false );
+                    }
+
+                    if( isVerbose ) {
+                        gLog.print( STR1(" (%1)",v), isOdd ? Logger::Color::FG_WHITE_BR : Logger::Color::FG_WHITE, Logger::Color::BG_DEFAULT, false );
+                    }
+
+                    if( isType ) {
+                        gLog.print( STR1(" %1:", QString(charType)), isOdd ? Logger::Color::FG_WHITE_BR : Logger::Color::FG_WHITE, Logger::Color::BG_DEFAULT, false );
+                    }
+
+
+                    Logger::Color col;
+
+                    switch(type) {
+                    case Logger::Type::DEBG : col = isOdd ? Logger::Color::FG_CYAN_BR : Logger::Color::FG_CYAN; break;
+                    case Logger::Type::WARN : col = isOdd ? Logger::Color::FG_YELLOW_BR : Logger::Color::FG_YELLOW; break;
+                    case Logger::Type::ERRO : col = isOdd ? Logger::Color::FG_RED_BR : Logger::Color::FG_RED; break;
+                    case Logger::Type::ASSE : col = isOdd ? Logger::Color::FG_MAGENTA_BR : Logger::Color::FG_MAGENTA; break;
+                    case Logger::Type::COMD : col = isOdd ? Logger::Color::FG_GREEN_BR : Logger::Color::FG_GREEN; break;
+                    default:
+                        col = isOdd ? Logger::Color::FG_WHITE_BR : Logger::Color::FG_WHITE;
+                        break;
+                    }
+
+                    gLog.print( txt, col );
+                    lineNum ++;
+                }
+            }
+
+
+            // gLog.print(line);
+            line = f->readLine();
+        }
+
+        gLog.answer(STR1("Found %1 log messages", lineNum-1));
+    }
     MANAGER_COMMAND_ELSE
         gLog.answer( QString("Unknown command: %1").arg(cmd) );
 

@@ -92,6 +92,34 @@ public:
         COMD = '>'
     };
 
+    enum TypeFlag
+    {
+        FLAG_NONE = 0,
+        FLAG_DEBG = 0x1,
+        FLAG_INFO = 0x2,
+        FLAG_WARN = 0x4,
+        FLAG_ERRO = 0x8,
+        FLAG_ASSE = 0x10,
+        FLAG_COMD = 0x20,
+        FLAG_ALL = 0x3F
+
+    };
+
+    static TypeFlag typeToFlag(Type t) {
+        TypeFlag f;
+        switch(t) {
+        case Type::NONE : f = TypeFlag::FLAG_NONE; break;
+        case Type::DEBG : f = TypeFlag::FLAG_DEBG; break;
+        case Type::INFO : f = TypeFlag::FLAG_INFO; break;
+        case Type::WARN : f = TypeFlag::FLAG_WARN; break;
+        case Type::ERRO : f = TypeFlag::FLAG_ERRO; break;
+        case Type::ASSE : f = TypeFlag::FLAG_ASSE; break;
+        case Type::COMD : f = TypeFlag::FLAG_COMD; break;
+        }
+
+        return f;
+    }
+
     struct Entry{
         QDateTime mDt;
         QString mMsg;
@@ -123,6 +151,7 @@ public:
     bool mIsModern = true;
 
     QFile* mFile = nullptr;
+    QString mFilePath;
 
     struct CounterDesc
     {
@@ -236,6 +265,9 @@ public:
     QJsonArray getJson(int& tick, const int verbose, const int channel = -1);
 
     QString makeColorString(Logger::Color fg, Color bg = Color::BG_DEFAULT);
+
+    QString filePath(){ return mFilePath; }
+    QFile* file(){ return mFile; }
 
 
 private slots:
