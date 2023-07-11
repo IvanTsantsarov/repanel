@@ -177,6 +177,7 @@ public:
     int mCuLine = 1;
     bool mIsShowHeader = false;
     bool printHeader();
+    Color mHeaderColor = Color::BG_GREEN_BR;
 
     QMutex mMutex;
 
@@ -253,6 +254,7 @@ public:
     void showHeader(bool is);
     bool isHeader(){ return mIsShowHeader; }
     bool isModern(){ return mIsModern; }
+    void setHeaderColor( Color col){ mHeaderColor = col; }
 
     void flush();
 

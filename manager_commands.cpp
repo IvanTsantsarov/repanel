@@ -1,5 +1,6 @@
 #include <QCoreApplication>
 #include <QDir>
+#include <unistd.h>
 
 #include "retest/common_defs.h"
 #include "manager.h"
@@ -53,11 +54,13 @@ const QString Manager::gCommandsText =
                          "   {$}inflate [dir]{@}: Inflate site from specified directory into fat file 'site.comp'.\n"
                          "                               Restart repanel to load the site from this file.\n"
         // #endif
-                         "   {$}head{@}: Show/hide the header.\n"
+                         "   {$}head [c|m|r|g|b|w|*]{@}: Show/hide the header if 2nd parameter is empty.\n"
+                         "                               2nd parameter is the color of the head's background.\n"
+                         "                               \"*\" randomizes the color.\n"
                          "   {$}help{@}: Print this help.\n"
                          "   {$}kick [clientId]{@}: Disconnect client with specified id.\n"
 
-                         "   {$}log [diweac|*] [dcvlt|*] [verbose]{@}: Print current log. First param are type filter flags:\n"
+                         "   {$}log [diweac|*] [dcvlt|*] [verbose level]{@}: Print current log. First param are type filter flags:\n"
                          "                                Debug, Info, Warning, Error, Assert, Command and * for all.\n"
                          "                                Second param is what to show from each message line:\n"
                          "                                d-Data, c-Time, v-Verbose, l-Line number, t - Type and * - a;;.\n"
@@ -73,8 +76,7 @@ const QString Manager::gCommandsText =
                          "   {$}userlogin [name] [pass]{@}: Test user login with specified name and password.\n"
                          "   {$}users{@}: Print web users info.\n"
                          "   {$}verb [0..3]{@}: Set verbose level.\n"
-                         "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
-                         " * - To be announced";
+                         "   {$}who{@}: Prints current user name.\n";
 
 void Manager::printHelp()
 {
@@ -445,8 +447,30 @@ void Manager::onCommand(QString str)
 
         gLog.answer(content);
 
-    MANAGER_COMMAND_ELSEIF(head)
-        gLog.showHeader(!gLog.isHeader());
+    MANAGER_COMMAND_ELSEIF(head) {
+        if( argStr[0].isEmpty() ) {
+            gLog.showHeader(!gLog.isHeader());
+            return;
+        }
+
+        Logger::Color col;
+        if( argStr[0] == "y" ) { col = Logger::Color::BG_YELLOW_BR; }else
+        if( argStr[0] == "c" ) { col = Logger::Color::BG_CYAN_BR; }else
+        if( argStr[0] == "m" ) { col = Logger::Color::BG_MAGENTA_BR; }else
+        if( argStr[0] == "r" ) { col = Logger::Color::BG_RED_BR; }else
+        if( argStr[0] == "g" ) { col = Logger::Color::BG_GREEN_BR; }else
+        if( argStr[0] == "b" ) { col = Logger::Color::BG_BLUE_BR; }else
+        if( argStr[0] == "w" ) { col = Logger::Color::BG_WHITE_BR; }else
+        if( argStr[0] == "*" ) { col = (Logger::Color)(((int)Logger::Color::BG_RED_BR) +
+                                                       qRound(Tools::rnd(0.0f, 1.0f) * 7.0f) );}
+        else {
+            gLog.answer(STR1(" \'%1' is invalid color value.", argStr[0]));
+            return;
+        }
+
+        gLog.setHeaderColor(col);
+
+    }
     MANAGER_COMMAND_ELSEIF(help)
         printHelp();
     MANAGER_COMMAND_ELSEIF(kick)
@@ -705,6 +729,11 @@ void Manager::onCommand(QString str)
         }
 
         gLog.answer(STR1("Found %1 log messages", lineNum-1));
+    }
+    MANAGER_COMMAND_ELSEIF(who)
+    {
+        std::string username = getlogin();
+        gLog.answer(QString::fromStdString(username));
     }
     MANAGER_COMMAND_ELSE
         gLog.answer( QString("Unknown command: %1").arg(cmd) );

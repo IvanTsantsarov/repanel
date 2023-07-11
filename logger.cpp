@@ -319,7 +319,7 @@ bool Logger::printHeader()
     int posx = 1;
     cuPos( 1, posx );
     cuErase();
-    cuColor(Color::FG_BLACK, Color::BG_GREEN_BR);
+    cuColor(Color::FG_BLACK, mHeaderColor);
 
     QString tm = mHeader["tm"].toString();
     QString net = mHeader["net"].toString();
