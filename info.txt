@@ -26,3 +26,5 @@ sshfs ijh@195.230.27.46:/home/ijh/repanel ./repanel_remote -p 22046
 ~~~~~~~~~~~
 connect.sh
 ~~~~~~~~~~~
+#!/bin/bash
+ssh ijh@195.230.27.46 -p 22046
