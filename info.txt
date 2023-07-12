@@ -15,3 +15,14 @@ tar:
 https://en.wikipedia.org/wiki/Tar_(computing)
 
 qCompress(..)
+
+
+~~~~~~~~~~~
+mount.sh
+~~~~~~~~~~~
+#!/bin/bash
+sshfs ijh@195.230.27.46:/home/ijh/repanel ./repanel_remote -p 22046
+
+~~~~~~~~~~~
+connect.sh
+~~~~~~~~~~~
