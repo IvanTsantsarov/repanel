@@ -91,6 +91,7 @@ Logger::Logger() :
 Logger::~Logger()
 {
     mFile->close();
+    mFile->deleteLater();
 
     QString msg = counterPrintAll();
 

@@ -70,7 +70,6 @@ const QString Manager::gCommandsText =
                          "   {$}r{@}: Repeat last command\n"
                          "   {$}restart [all]{@}: Restart this server. If 'all' specified - restart the machine.\n"
                          "   {$}retest{@}: export streams file for retest in file.\n"
-                         "   {$}stream [id]{@}: Print stream info.\n"
                          "   {$}useradd [name] [pass]{@}: Add user with specified name and password.\n"
                          "   {$}userdel [name]{@}: Delete user with specified name.\n"
                          "   {$}userlogin [name] [pass]{@}: Test user login with specified name and password.\n"
