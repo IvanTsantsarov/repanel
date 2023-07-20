@@ -256,30 +256,26 @@ ServerHttp::~ServerHttp()
     mConnections.clear();
 }
 
-bool ServerHttp::listen(Settings *settings, const QString& defaultIP)
+bool ServerHttp::listen(Settings *settings)
 {
     Q_ASSERT(settings);
 
     mServer = new QTcpServer(this);
     connect( mServer, SIGNAL(newConnection()), this, SLOT(onNewConnection()) );
 
-    QHostAddress addr = QHostAddress(settings->String("host"));
-    int port = settings->Int("port");
+   QHostAddress addr = QHostAddress(settings->String("host"));
+   int port = settings->Int("port");
 
-    if( addr.isNull() ) {
-        if( defaultIP.isEmpty() ) {
-            addr = QHostAddress::Any;
-        }else {
-            addr = QHostAddress(defaultIP);
-        }
-    }
+   if( addr.isNull() ) {
+       addr = QHostAddress::Any;
+   }
 
-    if( port <= 0 ) {
-        port = 80;
-    }
+   if( port <= 0 ) {
+       port = 80;
+   }
 
-    gLog.info(0, QString("Http server listening on ip: %1:%2").arg(addr.toString()).arg(port) );
-    return mServer->listen( addr, static_cast<quint16>(port) );
+   gLog.info(0, QString("Http server listening on ip: %1:%2").arg(addr.toString()).arg(port) );
+   return mServer->listen( addr, static_cast<quint16>(port) );
 }
 
 UserHttp *ServerHttp::getUser(const QByteArray& uuid)

@@ -41,10 +41,10 @@ bool ServerPanel::init()
     }
 }
 
-bool ServerPanel::listen(Manager* _manager, const QString& defaultIP)
+bool ServerPanel::listen(Manager* _manager)
 {
     mManager = _manager;
-    return ServerHttp::listen( &gPanelConfig, defaultIP );
+    return ServerHttp::listen( &gPanelConfig);
 }
 
 UserHttp *ServerPanel::createNewUser(const SessionHttp& _session)

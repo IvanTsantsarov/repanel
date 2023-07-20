@@ -126,7 +126,7 @@ void Manager::init()
 
 
     if( !gPanelConfig.Bool("disabled") ) {
-        if( !mServerPanel->listen(this, getDefaultIp()) )
+        if( !mServerPanel->listen(this) )
         {
             gLog.error(0, "Panel HTTP server error listening and aboring. Is the port free?");
             gLog.flush();
