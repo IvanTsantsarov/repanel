@@ -112,7 +112,12 @@ ConnectionHttp::ConnectionHttp(ServerHttp *server, QTcpSocket *socket)
 
     connect(mSocket, SIGNAL(readyRead()), this, SLOT(onSocketData()) );
     connect(mSocket, SIGNAL(disconnected()), this, SLOT(onSocketDisconnected()));
+
+#ifdef QT_OLD
+   connect(mSocket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(onSocketError(QAbstractSocket::SocketError)) );
+#else
     connect(mSocket, SIGNAL(errorOccurred(QAbstractSocket::SocketError)), this, SLOT(onSocketError(QAbstractSocket::SocketError)) );
+#endif
 }
 
 void ConnectionHttp::onSocketData()
@@ -217,7 +222,13 @@ void ConnectionHttp::onSocketDisconnected()
 {
     disconnect(mSocket, SIGNAL(readyRead()), this, SLOT(onSocketData()) );
     disconnect(mSocket, SIGNAL(disconnected()), this, SLOT(onSocketDisconnected()));
+
+#ifdef QT_OLD
+    disconnect(mSocket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(onSocketError(QAbstractSocket::SocketError)) );
+#else
     disconnect(mSocket, SIGNAL(errorOccurred(QAbstractSocket::SocketError)), this, SLOT(onSocketError(QAbstractSocket::SocketError)) );
+#endif
+
 
     mServer->SocketDisconnected(this);
 
