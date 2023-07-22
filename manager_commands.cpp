@@ -735,6 +735,92 @@ void Manager::onCommand(QString str)
         char* username = getlogin();
         gLog.answer(QString::fromLatin1(username));
     }
+    //////////////////////////////////////////////////////////////////////////
+    // Command for disection of the resources in the executable file
+    // disect /home/ijh/repanel_momo/repanel_momo 5d900 bdd12
+    //////////////////////////////////////////////////////////////////////////
+    MANAGER_COMMAND_ELSEIF(disect)
+    {
+
+        QString path = argStr[0];
+
+        if( path.isEmpty()) {
+            gLog.answer("Use 'readelf -S repanel' to find 'qt_resource_data' and use like:\ndisect <file path> <offset in hex> <size in hex>.");
+            return;
+        }
+
+
+        QString offsetStr = argStr[1];
+        QString szStr = argStr[2];
+
+/*
+        QString readelfStr;
+        if( !gOS.runShellCmd( STR1("readelf -s %1", path), 0, &readelfStr) ) {
+            gLog.answer("Error running readelf. Is it installed?");
+            return;
+        }
+
+*/
+
+        bool isOk = false;
+
+        uint32_t offset = offsetStr.toInt(&isOk, 16);
+        if( !isOk) {
+            gLog.answer("Offset is not a valid hexadecimal value.");
+            return;
+        }
+
+        uint32_t segmentSize = szStr.toInt(&isOk, 16);
+        if( !isOk) {
+            gLog.answer("Size is not a valid hexadecimal value.");
+            return;
+        }
+
+        if( !Tools::fileExists(path)) {
+            gLog.answer(STR1("Cannot find file %1", path));
+            return;
+        }
+
+
+        QFile srcFile(path);
+
+        if( !srcFile.open(QIODevice::ReadOnly) ) {
+            gLog.answer(STR1("Error opening file %1", path));
+            return;
+        }
+
+        if( !srcFile.seek(offset)) {
+            gLog.answer(STR1("Error going on position 0x%1", offset));
+            return;
+        }
+
+        QByteArray src = srcFile.read(segmentSize);
+
+        int index = 0;
+        uint32_t pos = 0;
+        while(pos < src.size()) {
+
+            QByteArray ba = src.mid(pos, 4);
+
+            uint32_t ba0 = (uint8_t)ba[0];
+            uint32_t ba1 = (uint8_t)ba[1];
+            uint32_t ba2 = (uint8_t)ba[2];
+            uint32_t ba3 = (uint8_t)ba[3];
+            uint32_t chunkSize = ba0 << 24 | ba1 << 16 | ba2 << 8 | ba3;
+
+            pos += 4;
+            QByteArray chunk = src.mid(pos, chunkSize);
+            QString dstFileName = STR1("%1.bin", index++);
+            if( !Tools::fileWrite(dstFileName, chunk) ) {
+                gLog.answer(STR1("Error writing file %1", dstFileName));
+                return;
+            }
+            pos += chunkSize;
+        }
+
+        gLog.answer( STR1("Created %1 bin files.", index) );
+
+    }
     MANAGER_COMMAND_ELSE
         gLog.answer( QString("Unknown command: %1").arg(cmd) );
 

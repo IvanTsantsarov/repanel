@@ -36,6 +36,7 @@ class ProcessStream : public Process
     void analyzeOutputBufferInfo();
 
     void streamStopped();
+    QList<QString> mStderr;
 
 public:
 
@@ -65,6 +66,8 @@ public:
     qreal outputQ(){ return mOutputQ;}
 
     Status status() { return mStatus; }
+
+    QString stderrString(const QString &delimeter);
 
     bool isNotStreaming(){ return Status::NotStreaming == mStatus; }
     bool isStarting(){ return Status::Starting == mStatus; }

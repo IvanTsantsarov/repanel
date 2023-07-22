@@ -43,7 +43,7 @@ QString Tools::printSocketOptions(QAbstractSocket *s)
     TOOLS_SOCKET_OPTION(s, MulticastTtlOption)
     TOOLS_SOCKET_OPTION(s, MulticastLoopbackOption)
     TOOLS_SOCKET_OPTION(s, TypeOfServiceOption)
-#if !QT_OLD_VERSION
+#if !QT_4
     TOOLS_SOCKET_OPTION(s, SendBufferSizeSocketOption)
     TOOLS_SOCKET_OPTION(s, ReceiveBufferSizeSocketOption)
     TOOLS_SOCKET_OPTION(s, PathMtuSocketOption)

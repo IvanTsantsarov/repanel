@@ -113,7 +113,7 @@ ConnectionHttp::ConnectionHttp(ServerHttp *server, QTcpSocket *socket)
     connect(mSocket, SIGNAL(readyRead()), this, SLOT(onSocketData()) );
     connect(mSocket, SIGNAL(disconnected()), this, SLOT(onSocketDisconnected()));
 
-#ifdef QT_OLD
+#ifdef QT_5
    connect(mSocket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(onSocketError(QAbstractSocket::SocketError)) );
 #else
     connect(mSocket, SIGNAL(errorOccurred(QAbstractSocket::SocketError)), this, SLOT(onSocketError(QAbstractSocket::SocketError)) );
@@ -223,7 +223,7 @@ void ConnectionHttp::onSocketDisconnected()
     disconnect(mSocket, SIGNAL(readyRead()), this, SLOT(onSocketData()) );
     disconnect(mSocket, SIGNAL(disconnected()), this, SLOT(onSocketDisconnected()));
 
-#ifdef QT_OLD
+#ifdef QT_5
     disconnect(mSocket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(onSocketError(QAbstractSocket::SocketError)) );
 #else
     disconnect(mSocket, SIGNAL(errorOccurred(QAbstractSocket::SocketError)), this, SLOT(onSocketError(QAbstractSocket::SocketError)) );
@@ -920,7 +920,7 @@ SessionHttp::SessionHttp(const QHostAddress &_addr,
     if( _uuid.isEmpty() ) {
         mUuid = QUuid::createUuid();
     } else {
-#ifdef QT_OLD
+#ifdef QT_5
     mUuid = _uuid;
 #else
     mUuid = QUuid::fromString(_uuid);

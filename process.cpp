@@ -36,7 +36,7 @@ Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject
 
     connect( mProcess, SIGNAL(started()), this, SLOT(onStarted()) );
 
-#ifndef QT_OLD_VERSION
+#ifndef QT_4
     connect( mProcess, SIGNAL(terminate()), this, SLOT(onTerminate()) );
     connect( mProcess, SIGNAL(kill()), this, SLOT(onKill()) );
 #endif
@@ -51,7 +51,7 @@ Process::Process(const QString& cmd, uint restartTimout, int delayStart, QObject
         onFinished( exitCode, exitStatus );
     });
 
-#if QT_OLD_VERSION
+#if QT_4
     connect(mProcess, static_cast<void(QProcess::*)(QProcess::ProcessError)>(&QProcess::error),
 #else
     connect(mProcess, static_cast<void(QProcess::*)(QProcess::ProcessError)>(&QProcess::errorOccurred),

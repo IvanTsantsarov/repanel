@@ -29,6 +29,7 @@ class Channel : public UnitId
 
     ProcessStream* mStream = nullptr;
     ProcessStream* mStreamBk = nullptr; // back stream if mStream doesn't work
+    ProcessStream* mCurrentStream = nullptr; // mStream or mStreamBk
     void createStreams();
     void deleteStreams();
     bool mHasStreams = false;
@@ -86,6 +87,7 @@ public:
     QString path(){ return QString("/%1").arg(mId); }
 
     ProcessStream* activeStream();
+    ProcessStream* currentStream() { return mCurrentStream; }
 
     bool isAboutToStart();
     bool isStarting();

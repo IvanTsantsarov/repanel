@@ -290,10 +290,11 @@ void Logger::print(const QString& txt, Logger::Color fg, Logger::Color bg, bool 
         return;
     }
 
-    if( mIsLastNewLine ) {
+/*
+    if( mIsLastNewLine) {
         cuPos(mCuLine, 1);
     }
-
+*/
     cuColor(fg, bg);
     cuPrint(txt);
 

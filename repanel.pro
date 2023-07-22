@@ -12,7 +12,6 @@ CONFIG -= app_bundle
 #DEFINES += OVERWRITE_SETTINGS
 
 equals(QT_MAJOR_VERSION, 5){
-    DEFINES += QT_OLD
     unix:QMAKE_CFLAGS_WARN_ON += -Wno-deprecated-copy
     unix:QMAKE_CXXFLAGS_WARN_ON += -Wno-deprecated-copy
 }

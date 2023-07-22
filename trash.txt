@@ -645,7 +645,7 @@ User-Agen"
 
 
 
-#if !QT_OLD_VERSION
+#if !QT_4
     int maxSize = mSocket->socketOption(QAbstractSocket::SendBufferSizeSocketOption).toInt();
 
     if( dataSize > maxSize  ) {

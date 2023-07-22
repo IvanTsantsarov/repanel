@@ -165,6 +165,8 @@ ProcessStream *Channel::activeStream()
     return nullptr;
 }
 
+
+
 bool Channel::isAboutToStart()
 {
     return mStream->isAboutToStart() || mStreamBk->isAboutToStart();
@@ -214,6 +216,8 @@ void Channel::fromJSon(QJsonObject& json)
 QJsonObject Channel::toJSon(JsonMode mode)
 {
     QJsonObject json = UnitId::toJSon(mode);
+    ProcessStream* stream = activeStream();
+
 
     switch(mode) {
     case JsonMode::Page: { // On loading Page (request param = chP)
@@ -224,7 +228,12 @@ QJsonObject Channel::toJSon(JsonMode mode)
     [[clang::fallthrough]];
     case JsonMode::Info:
 
-        json["txt"] = mStream->inputInfo();
+        if( stream ) {
+            json["txt"] = stream->inputInfo();
+        }else {
+            json["txt"] = mCurrentStream ? mCurrentStream->stderrString(HTML_BREAK) : "<no stream>";
+        }
+
         if( mode == JsonMode::Info ) {
             json["gr"] = mGroup;
             json["enabled"] = mIsEnabled;
@@ -233,8 +242,6 @@ QJsonObject Channel::toJSon(JsonMode mode)
     [[clang::fallthrough]];
     case JsonMode::Refresh: {
         // On realtime (refresh) (request param = chR)
-
-        ProcessStream* stream = activeStream();
 
         if( mStream->outputBitrateSuffix() != "kbits/s" ) {
             json["br"] = QString( "%1%2").arg(stream ? stream->outputBitrate() : 0.0, 0, 'f', 1).arg(mStream->outputBitrateSuffix());
@@ -373,10 +380,10 @@ void Channel::setStatus(Channel::Status s)
 
 void Channel::startDelayed(bool isMainStream)
 {
-    ProcessStream* stream = isMainStream ? mStream : mStreamBk;
+    mCurrentStream = isMainStream ? mStream : mStreamBk;
     mStatus = isMainStream ? Status::AboutToStart : Status::AboutToStartBk;
     int delay = mManager->calculateStartDelay(this);
-    stream->start(delay);
+    mCurrentStream->start(delay);
     gLog.debug(0, STR2("%1 start delayed %2", isMainStream ? "Main stream" : "Back stream", delay) );
 
 }

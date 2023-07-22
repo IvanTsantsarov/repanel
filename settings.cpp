@@ -42,7 +42,7 @@ void Settings::restore(bool isOverwrite)
     if( !file.exists() ) {
         gLog.warning(0, QString("Settings (config) file not exists: %1").arg(file.fileName()));
     } else {
-#if QT_OLD_VERSION
+#if QT_4
         QFile::setPermissions(mName,
              QFileDevice::WriteOwner|
              QFileDevice::WriteUser |

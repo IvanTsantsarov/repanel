@@ -6,6 +6,9 @@
 #include "settings.h"
 #include "process_stream.h"
 
+
+#define MAX_STDERR_ROWS 3
+
 QRegularExpression ProcessStream::mInputInfoRegExp("Stream #[0-9]:[0-9]");
 
 ProcessStream::ProcessStream(const QString &terminalCmd, Channel *channel) :
@@ -38,6 +41,16 @@ QString ProcessStream::describe()
     return QString("%1 Channel=%2 (%3)").arg(Process::describe()).arg(mChanel->id()).arg(mChanel->name());
 }
 
+QString ProcessStream::stderrString(const QString& delimeter)
+{
+    QString result;
+    foreach( QString row, mStderr) {
+        result.append(row);
+        result.append(delimeter);
+    }
+    return result;
+}
+
 void ProcessStream::terminate(bool noRestart, uint )
 {
     mStatus = Status::Stopped;
@@ -47,6 +60,11 @@ void ProcessStream::terminate(bool noRestart, uint )
 void ProcessStream::onErrout(const QString &data)
 {
     // gLog.debug(0, data); // trash
+
+    mStderr.append(data);
+    if( mStderr.count() > MAX_STDERR_ROWS ) {
+        mStderr.removeFirst();
+    }
 
     Parser p(data);
 
@@ -111,7 +129,7 @@ void ProcessStream::analyzeOutputBufferInfo()
     bool isFirstLine = true;
     while( p.goTo(mInputInfoRegExp)) {
         if( !isFirstLine ) {
-            mInputInfo.append("<br/>");
+            mInputInfo.append(HTML_BREAK);
         } else {
             isFirstLine = false;
         }
@@ -126,7 +144,7 @@ void ProcessStream::analyzeOutputBufferInfo()
 
 void ProcessStream::onStdoutBin(const QByteArray &data)
 {
-#ifdef QT_OLD
+#ifdef QT_5
     QMutexLocker locker(QMutex);
 #else
     QMutexLocker<QMutex> locker(QMutex);

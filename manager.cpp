@@ -149,6 +149,7 @@ void Manager::init()
 #endif
 
     gLog.print("Loaded. Type \"help\" to see all commands...", Logger::Color::FG_CYAN);
+    gLog.print("\n\n\n\r"); // TODO - this must be fixed. Try command "ls" when started
 }
 
 QString Manager::getNetworkInterface()
@@ -238,7 +239,7 @@ void Manager::onUpdate()
         if( ch < 48 || ch > 122 ) {
             mStdOut->write("Invalid character.\n");
         }else {
-#ifdef QT_OLD
+#ifdef QT_5
             ba.remove(ba.length() - 1, 1);
 #else
             ba.removeLast();

@@ -51,7 +51,7 @@ void gQtMessageOutput(QtMsgType type, const QMessageLogContext &context, const Q
         prefix = "F";
         break;
 
-#if !QT_OLD_VERSION
+#if !QT_4
     case QtInfoMsg:
         prefix = "Info";
         break;
