@@ -818,8 +818,7 @@ QJsonObject UserHttp::toJson()
 /// Site
 //////////////////////////////////////////////////////////////////////////////////
 
-SiteHttp::SiteHttp(const QString &_dir, bool isSendCompressed) :
-    mDir(_dir),
+SiteHttp::SiteHttp(bool isSendCompressed) :
     mIsSendCompressed( isSendCompressed)
 {
 
@@ -906,7 +905,7 @@ bool SiteHttp::includeFile(QByteArray& text, const QString& srcPath , int &level
 
 QByteArray SiteHttp::readFile(const QString &path, bool* isOk )
 {
-    QString endPath = QString("%1%2").arg(mDir).arg(path);
+    QString endPath = QString("%1%2").arg(SITE_DIR).arg(path);
     return Tools::fileReadAll(endPath, isOk);
 }
 

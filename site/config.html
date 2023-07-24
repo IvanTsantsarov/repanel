@@ -71,46 +71,65 @@
 						<form id="form1" action="/config.html" method="POST">
 						
 						<div id="msg1" style="display: none;" class="alert alert-success" role="alert">
-                                General configuration saved....please restart.
+                                <strong>Success!</strong> General configuration saved....please restart!
                                     </div>
 						
 						<input type="hidden" name="cmd" value="cfPanelS" />
-
+						
+				    <div class="form-group row">
+					    <div class="col-sm-6">	
 							<div class="form-group form-inline">
 								<label style="width: 100%;" for="logFilesLifeTime">Log Size:</label>
 								<button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Log files older then specified days will be deleted after starting Repanel"><i class="fa fa-info"></i></button>
 								<input type="number" class="form-control" id="logFilesLifeTime" name="logFilesLifeTime" value="" />
 							</div>
-							
+							</div>
+					    <div class="col-sm-6">
 							<div class="form-group form-inline">
 								<label style="width: 100%;" for="refreshTimeout">Refresh Timeout:</label>
 						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Timeout (msec) to refresh realtime data from Repanel"><i class="fa fa-info"></i></button>								
 								<input type="number" class="form-control" id="refreshTimeout" name="refreshTimeout" value="" />
 							</div>
-							
+							</div>
+							</div>
+
+				    <div class="form-group row">
+					    <div class="col-sm-6">								
 							<div class="form-group form-inline">
 								<label style="width: 100%;" for="wport">Web Port:</label>
 						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Web Interface Port"><i class="fa fa-info"></i></button>																
 								<input type="number" class="form-control" id="wport" name="port" value="" />
 							</div>
-
+							</div>
+					    <div class="col-sm-6">
 							<div class="form-group form-inline">
 								<label style="width: 100%;" for="interface">Network Interface:</label>
 						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Specify network interface to check TX/RX"><i class="fa fa-info"></i></button>																								
 								<input type="text" class="form-control" id="interface" name="interface" value="" />
 							</div>
-							
+							</div>
+							</div>							
+				    <div class="form-group row">
+					    <div class="col-sm-6">								
 							<div class="form-group form-inline">
 								<label style="width: 100%;" for="timeToKillProcess">Time To Kill Process:</label>
 						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Timeout (msec) waiting after terminate signal is sended to the process"><i class="fa fa-info"></i></button>																								
 								<input type="number" class="form-control" id="timeToKillProcess" name="timeToKillProcess" value="" />
 							</div>
-							
-							
+							</div>
+					    <div class="col-sm-6">														
 							<div class="form-group form-inline">
 								<label style="width: 100%;" for="fastKillProcess">Fast Kill Process:</label>
 						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Processes will be killed instantly instead of waiting to terminate, 1 to enable 0 to disable"><i class="fa fa-info"></i></button>																								
 								<input type="number" class="form-control" id="fastKillProcess" name="fastKillProcess" value="" />
+							</div>
+							</div>
+							</div>	
+							
+							<div class="form-group form-inline">
+								<label style="width: 100%;" for="LicenseKey">License Key:</label>
+						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="License Key in order to use this product"><i class="fa fa-info"></i></button>																								
+								<input type="text" style="width:80%;" class="form-control" id="ls" name="ls" value="" />
 							</div>
 														
 							<button type="submit" class="btn btn-primary center-block">Save</button>
@@ -141,63 +160,96 @@
 						<form id="form2" action="/config.html" method="POST">
 						
 						<div id="msg2" style="display: none;" class="alert alert-success" role="alert">
-                                Stream configuration saved....please restart.
+                                <strong>Success!</strong> Stream configuration saved....please restart!
                                     </div>
 						
 						<input type="hidden" name="cmd" value="cfStreamS" />
-
-							<div class="form-group form-inline">
-								<label style="width: 100%;" for="restreamerName">FFMPEG Name:</label>
-						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="This is path to the restreamer software"><i class="fa fa-info"></i></button>																								
-								<input type="text" class="form-control" id="restreamerName" name="restreamerName" value="" />
-								
-							</div>
+						
 							
 							<div class="form-group form-inline">
 								<label style="width: 100%;" for="restreamerDefaultCmd">FFMPEG Default Profile:</label>
 						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="This will be the default command when creating a new channel"><i class="fa fa-info"></i></button>																																
-								<input type="text" class="form-control" id="restreamerDefaultCmd" name="restreamerDefaultCmd" value="" />
+								<input type="text" style="width: 80%;" class="form-control" id="restreamerDefaultCmd" name="restreamerDefaultCmd" value="" />
+							</div>						
+						
+				    <div class="form-group row">
+					    <div class="col-sm-6">	
+							<div class="form-group form-inline">
+								<label style="width: 100%;" for="restreamerName">FFMPEG Name:</label>
+						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="This is path to the restreamer software"><i class="fa fa-info"></i></button>																								
+								<input type="text" class="form-control" id="restreamerName" name="restreamerName" value="" />								
 							</div>
-							
+							</div>
+					    <div class="col-sm-6">	
 							<div class="form-group form-inline">
 								<label style="width: 100%;" for="ipM3u">M3U IP:</label>
 						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Specify IP for export m3u channels list"><i class="fa fa-info"></i></button>																																
 								<input type="text" class="form-control" id="ipM3u" name="ipM3u" value="" />
+							</div>						
+							</div>
 							</div>
 
-
-							<div class="form-group form-inline">
+				    <div class="form-group row">
+					    <div class="col-sm-6">	
+						<div class="form-group form-inline">
 								<label style="width: 100%;" for="sport">Stream Port:</label>
 						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Output port for restream channels"><i class="fa fa-info"></i></button>																																								
 								<input type="number" class="form-control" id="sport" name="port" value="" />
 							</div>
-							
+							</div>
+					    <div class="col-sm-6">								
 							<div class="form-group form-inline">
 								<label style="width: 100%;" for="delayStart">Delay Start:</label>
 						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Delay start between streams in miliseconds, If delay is < 0, streams will NOT start (for debug purposes) Default"><i class="fa fa-info"></i></button>																																																
 								<input type="number" class="form-control" id="delayStart" name="delayStart" value="" />
 							</div>
-							
+							</div>
+							</div>
+
+				    <div class="form-group row">
+					    <div class="col-sm-6">								
 							<div class="form-group form-inline">
 								<label style="width: 100%;" for="noStreamTimeout">No Stream Timeout:</label>
 						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Timeout for switching to back source"><i class="fa fa-info"></i></button>																																																								
 								<input type="number" class="form-control" id="noStreamTimeout" name="noStreamTimeout" value="" />
 							</div>
-
+							</div>
+					    <div class="col-sm-6">								
 							<div class="form-group form-inline">
 								<label style="width: 100%;" for="bufferingStreamTimeout">Buffering Stream Timeout:</label>
 						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="That it the period of time (msec), when the streaming is trying to start"><i class="fa fa-info"></i></button>																																																																
 								<input type="number" class="form-control" id="bufferingStreamTimeout" name="bufferingStreamTimeout" value="" />
 							</div>
+							</div>
+							</div>
 							
+				    <div class="form-group row">
+					    <div class="col-sm-6">							
 							<div class="form-group form-inline">
 								<label style="width: 100%;" for="timeToKill">Time To Kill:</label>
 						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Timeout (msec) waiting after terminate signal is sended to the stream process"><i class="fa fa-info"></i></button>																																																																
 								<input type="number" class="form-control" id="timeToKill" name="timeToKill" value="" />
 							</div>
+							</div>
+					    <div class="col-sm-6">							
+							<div class="form-group form-inline">
+								<label style="width: 100%;" for="waitBytes">Wait Bytes:</label>
+						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Wait bytes to receiving buffer to client, Dont change value if you dont know what you are doing"><i class="fa fa-info"></i></button>																																																																
+								<input type="number" class="form-control" id="waitBytes" name="waitBytes" value="" />
+							</div>
+							</div>
+							</div>
 
+							<div class="form-group form-inline">
+								<label style="width: 100%;" for="maxMem">Max Memory Usage:</label>
+						      <button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Max memory usage per stream, Stream will be restart if memory usage higher than this value"><i class="fa fa-info"></i></button>																																																																
+								<input type="number" class="form-control" id="maxMem" name="maxMem" value="" />
+							</div>
+							</div>
 							
 							<button type="submit" class="btn btn-primary center-block">Save</button>
+							
+							<br>
 							
 						</form>
 
@@ -234,7 +286,8 @@
 										"timeToKillProcess": "required",
 										"fastKillProcess": "required",
 										"logFilesLifeTime": "required",
-										"port": "required"
+										"port": "required",
+										"ls": "required"
 
 									},
 									messages: {
@@ -242,7 +295,8 @@
 										"timeToKillProcess": "",
 										"fastKillProcess": "",
 										"logFilesLifeTime": "",
-										"port": ""
+										"port": "",
+										"ls": ""
 									},
 									submitHandler: function(form) {
 													
@@ -279,7 +333,9 @@
 										"delayStart": "required",
 										"noStreamTimeout": "required",
 										"bufferingStreamTimeout": "required",
-										"timeToKill": "required"
+										"timeToKill": "required",
+										"waitBytes": "required",
+										"maxMem": "required"
 									},
 									messages: {
 										"restreamerName": "",
@@ -289,7 +345,9 @@
 										"delayStart": "",
 										"noStreamTimeout": "",
 										"bufferingStreamTimeout": "",
-										"timeToKill": ""
+										"timeToKill": "",
+										"waitBytes": "",
+										"maxMem": ""
 									},
 									submitHandler: function(form) {
 													
@@ -332,7 +390,8 @@
 					'fastKillProcess': 'fastKillProcess',
 					'logFilesLifeTime': 'logFilesLifeTime',
 					'port': 'port',
-					'interface': 'interface'
+					'interface': 'interface',
+					'ls': 'ls',
 					
 				},
 				dataType: 'json',
@@ -352,6 +411,7 @@
 					$("#logFilesLifeTime").val(configData.logFilesLifeTime);
 					$("#wport").val(configData.port);
 					$("#interface").val(configData.interface);
+					$("#ls").val(configData.ls);
 
 
 					
@@ -376,7 +436,10 @@
 					'delayStart': 'delayStart',
 					'noStreamTimeout': 'noStreamTimeout',
 					'bufferingStreamTimeout': 'bufferingStreamTimeout',
-					'timeToKill': 'timeToKill'
+					'timeToKill': 'timeToKill',
+					'waitBytes': 'waitBytes',
+					'maxMem': 'maxMem'
+					
 
 				},
 				dataType: 'json',
@@ -397,6 +460,8 @@
 				$("#noStreamTimeout").val(configData2.noStreamTimeout);
 				$("#bufferingStreamTimeout").val(configData2.bufferingStreamTimeout);
 				$("#timeToKill").val(configData2.timeToKill);
+				$("#waitBytes").val(configData2.waitBytes);
+				$("#maxMem").val(configData2.maxMem);
 
 
 					

@@ -261,6 +261,8 @@ QJsonObject Channel::toJSon(JsonMode mode)
 
         json["ut"] = stream && stream->isStreaming() ? mUpTime->string() : "";
 
+        json["args"] = mCmd;
+
         if( mode != JsonMode::Info ) {
             break;
         }
@@ -269,11 +271,9 @@ QJsonObject Channel::toJSon(JsonMode mode)
     [[clang::fallthrough]];
     case JsonMode::Set:
 
-        json["args"] = mCmd;
         json["src"] = mSource;
         json["srcBk"] = mSourceBack;
         json["gr"] = mGroup;
-
         break;
     }
 

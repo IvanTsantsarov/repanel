@@ -245,6 +245,9 @@ QJsonArray Logger::getJson(const QDateTime &after, const QDateTime &before, cons
 
 QJsonArray Logger::getJson(int &tick, const int verbose, const int channel)
 {
+
+    // channel = -1;
+
     QJsonArray arr;
 
     foreach( const Entry& e, mEntries ) {
@@ -252,9 +255,13 @@ QJsonArray Logger::getJson(int &tick, const int verbose, const int channel)
             continue;
         }
 
+        // TODO:must be a box in the log window to select for wich channel
+        // to perform this commented check
+        /*
         if( (-1 != channel) && (channel != e.mChannel) ) {
             continue;
         }
+        */
 
         arr.append(e.toJson());
         tick = e.mTick;

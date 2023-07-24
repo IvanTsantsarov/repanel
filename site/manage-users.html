@@ -1,15 +1,7 @@
 
 		
 		<?inc-head.html?>
-		
-<script type="text/javascript" src="https://cdn.datatables.net/r/bs-3.3.5/jqc-1.11.3,dt-1.10.8/datatables.min.js"></script>
-<style type="text/css">
-.pull-left{float:left!important;}
-.pull-right{float:right!important;}
-.dataTables_info{display: block;  font-weight: bold;}
-</style>
 
-		
 	</head>
 	
 	<body>
@@ -51,7 +43,7 @@
 					<div class="col-md-8">
 					</div>
 					<div class="col-md-4 text-right">
-						<a href='/users.html' style="display: none;" id="add" title="add"><button><i class='fa fa-plus' aria-hidden='true'></i></button></a>
+						<a href='/users.html' style="display: none;" id="add" title="Add User"><button><i class='fa fa-plus' aria-hidden='true'></i></button></a>
 					</div>
 				</div>
 				<br />
@@ -65,8 +57,9 @@
 						<table id="datatable" class="table table-striped table-bordered" style="width:100%">
 							<thead>
 								<tr>
-									<th>Name</th>
-									<th>Actions</th>
+									<th style="width:10%;">ID</th>
+									<th style="width:80%;">Name</th>
+									<th style="width:10%;">Actions</th>
 								</tr>
 							</thead>
 								
@@ -133,13 +126,13 @@
             $('#msg').hide();
 			} else { 
             $('#msg').show();
-			$('#msg').text(msg);
+			$('#msg').html('<strong>Success!</strong> '+msg+'!');
 			}
 			if (!error) {
             $('#msg-error').hide();
 			} else { 
             $('#msg-error').show();
-			$('#msg-error').text(msg);
+			$('#msg-error').html('<strong>Error!</strong> '+msg+'!');
 			}
 
 						
@@ -163,13 +156,14 @@
 
 						var usersData = data.users;
 						
-						var result = "";
+						var result = "";						
 						for(var i=0; i<usersData.length; i++) {
 							var row = usersData[i];
 
 							result += "<tr id='data"+row.name+"' class='data' data-info='info"+row.name+"'>";
+							result += "<td id='id"+row.name+"'>"+i+"</td>";
 							result += "<td id='name"+row.name+"'><a href='users.html?p0="+row.name+"' class='settings'>"+row.name+"</a></td>";
-							result += "<td id='del"+row.name+"' style='width: 30px;'><a class='del' href='cmd=usDel&name="+row.name+"' title='Delete'><button style='display:block;' id='button-"+row.name+"'><i style='color: #FF0000;' class='fa fa-trash' aria-hidden='true'></i></button></a></td>";
+							result += "<td id='del"+row.name+"'><a class='del' onClick='return confirm_delete()' href='?cmd=usDel&name="+row.name+"' title='Delete'><button id='button-"+row.name+"'><i style='color: #FF0000;' class='fa fa-trash' aria-hidden='true'></i></button></a></td>";
 							result += "</tr>";
 						}
 								   
@@ -193,14 +187,24 @@
                        "sInfo": "Users: _TOTAL_",
 					   "sInfoEmpty": "Users: 0"
 					   },
-						"dom": '<"pull-left"f><"pull-right"l>tip'
-
+						"dom": '<"pull-left"f><"pull-right"l>tip',
+						"columnDefs": [
+			           {
+                        "targets": '_all',
+				        "className": "text-center",
+                        "createdCell": function (td, cellData, rowData, row, col) {
+                        $(td).css('padding', '2px')
+					    $(td).css('font-size', '15px')
+                      }
+                      }
+                      ],
 	                   });
 					   
 					   $('div.dataTables_filter input').css('width', 300);
 					   $('div.dataTables_filter input').css('margin-left', -1);						
 						
 						$('#button-admin').hide();
+						$('#idadmin').text('0');
 
 					   
 					},
@@ -235,26 +239,11 @@
 			}						
 						
 						
-						
+function confirm_delete() {
+  return confirm('Are you sure you want to delete this user?');
+}						
 			
-			$(document).ready(function(){
-				doAjax();
-				
-				$('body').on('click', 'a.del', function(e) {
-					e.preventDefault();
-					var conf = confirm("Are you sure you want to delete this user?");
-					if (conf==true) {
-						$.ajax({
-							type: 'POST',
-							url: '/',
-							data: JSON.parse('{"' + $(this).attr('href').replace(/&/g, '","').replace(/=/g,'":"') + '"}', function(key, value) { return key===""?value:decodeURIComponent(value) }),
-							dataType: 'json'
-						});
-					
-						$(this).parent().parent().hide();
-					}
-				});
-				});
+
 			
 
 		</script>

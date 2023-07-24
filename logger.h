@@ -12,8 +12,8 @@
 #include <QJsonObject>
 #include <QJsonArray>
 
-#define SITE_DIR "site"
-#define SITE_FILE "site.comp"
+//#define SITE_DIR "site"
+//#define SITE_FILE "site.comp"
 
 #define COUNTER_CLIENT_SOCKET 1
 

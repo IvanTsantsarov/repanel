@@ -17,5 +17,7 @@
 #define MapBA QMap<QByteArray, QByteArray>
 #define ListBA QList<QByteArray>
 
+#define SITE_DIR "../../repanel/site"
+#define SITE_FILE "../../repanel/res/site.comp"
 
 #endif // MACROS_H

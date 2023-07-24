@@ -2,18 +2,43 @@
 
 <html>
 	<head>
-		
+	    <script>
+        function CssOrScriptFallBack(el) {
+            if (el instanceof HTMLScriptElement || el instanceof HTMLLinkElement) {
+                let Url = el.getAttribute('data-fallback');
+                if (Url) {
+                    let attr = el instanceof HTMLScriptElement ? 'src' : 'href';
+                    el.setAttribute(attr, Url);
+                }
+            }
+        }
+    </script>
+	
+	    <meta name="robots" content="noindex,nofollow">
 		<meta http-equiv="content-type" content="text/html; charset=utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<script src="js/jquery-1.12.4.min.js"></script>
-		<link rel="stylesheet" href="css/bootstrap.min.css" />
-		<script src="js/bootstrap.min.js"></script>
-		<link rel="stylesheet" href="css/bootsnav.css" />
+		<script src="js/jquery-1.12.4.min.js"></script>	
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" onerror='CssOrScriptFallBack(this);' data-fallback="css/font-awesome.min.css" />
 		<script src="js/bootsnav.js"></script>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
-	    <script type="text/javascript" src="js/jquery.validate.min.js"></script>
+		<link rel="stylesheet" href="css/bootsnav.css" />
 		<link rel="stylesheet" href="css/styles.css" />	
+		<link rel="stylesheet" type="text/css" href="css/datatables.min.css" />
+        <script type="text/javascript" src="js/datatables.min.js"></script>
+		<script src="js/bootstrap-select.min.js"></script>
+        <link rel="stylesheet" href="css/bootstrap-select.min.css">
+	   	<script type="text/javascript" src="js/jquery.validate.min.js"></script>
 	    <script type="text/javascript" src="js/md5.js"></script>
-		<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/r/bs-3.3.5/jq-2.1.4,dt-1.10.8/datatables.min.css"/>
+	    <script type="text/javascript" src="js/xml2json.js"></script>
 
+<style type="text/css">
+.popover {
+max-width: 100%;
+font-size: 12px;
+}
+.pull-left{float:left!important;}
+.pull-right{float:right!important;}
+.dataTables_info{display: block;  font-weight: bold;}
+</style>		
+		
 		<title>Repanel Streamer</title>
+					

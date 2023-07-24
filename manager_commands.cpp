@@ -797,7 +797,7 @@ void Manager::onCommand(QString str)
         QByteArray src = srcFile.read(segmentSize);
 
         int index = 0;
-        uint32_t pos = 0;
+        int pos = 0;
         while(pos < src.size()) {
 
             QByteArray ba = src.mid(pos, 4);

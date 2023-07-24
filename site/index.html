@@ -2,22 +2,6 @@
 
 	<?inc-head.html?>
 		
-
- 
-		<script type="text/javascript" src="https://cdn.datatables.net/r/bs-3.3.5/jqc-1.11.3,dt-1.10.8/datatables.min.js"></script>
-
-
-
-				
-<style type="text/css">
-.popover {
-max-width: 100%;
-font-size: 12px;
-}
-.pull-left{float:left!important;}
-.pull-right{float:right!important;}
-.dataTables_info{display: block;  font-weight: bold;}
-</style>
 		
 	</head>
 	
@@ -39,7 +23,7 @@ font-size: 12px;
 				<div class="row text-center">
 					<div class="col-md-3">
 						<b>Uptime:</b> <span id="tm">-</span>
-					</div>
+					</div>				
 					<div class="col-md-3">
 						<b>TX/RX:</b> <span id="net">-</span>
 					</div>
@@ -52,7 +36,9 @@ font-size: 12px;
 				</div>
 			</div>
 		</section>
-		
+	
+	<div id="gpuData" class="row" style="display:flex;justify-content:center;max-width:100%;"></div>		
+	
 		<section class="container-fluid content">
 			<div class="container">
 				<div class="row">
@@ -62,6 +48,7 @@ font-size: 12px;
 					<div class="col-md-4 text-right">
 						<a class="onAll" href='/' title="Play All Channels"><button><i style='color: #008000;' class='fa fa-play' aria-hidden='true'></i></button></a>
 						<a class="offAll" href='/' title="Stop All Channels"><button><i style='color: #FF0000;' class='fa fa-stop' aria-hidden='true'></i></button></a>
+						<a class="restAll" href='/' title="Restart All Channels"><button><i style='color: #6C3483;' class='fa fa-refresh' aria-hidden='true'></i></button></a>
 						<a class="export" href='/' title="Export List"><button><i style='color: #FFA500;' class='fa fa-download' aria-hidden='true'></i></button></a>
 						<a class="import" href='import.html' title="Import List"><button><i style='color: #8B0000;' class='fa fa-upload' aria-hidden='true'></i></button></a>
 						<a href='channels.html' title="Add Channel"><button><i class='fa fa-plus' aria-hidden='true'></i></button></a>
@@ -73,16 +60,18 @@ font-size: 12px;
 						<table id="datatable" class="table table-striped table-bordered" style="width:100%">
 							<thead>
 								<tr>
-									<th>ID</th>
-									<th id="th-name">Name (Group)</th>
-									<th style='text-align: center;'>CPU</th>
-									<th style='text-align: center;'>MEM</th>
-									<th style='text-align: center;'>Uptime</th>
-									<th style='text-align: center;'>Bitrate</th>
-									<th style='text-align: center;'>Clients</th>
-									<th style='text-align: center;'>Info</th>
-									<th style='text-align: center;'>Action</th>
-									<th style='text-align: center;'>Delete</th>
+									<th style="text-align:center;">ID</th>
+									<th style="text-align:center;" id="th-name">Name (Group)</th>
+									<th style="text-align:center;">Profile</th>
+									<th style="text-align:center;">CPU</th>
+									<th style="text-align:center;">MEM</th>
+									<th style="text-align:center;">Uptime</th>
+									<th style="text-align:center;">Bitrate</th>
+									<th style="text-align:center;">QT</th>
+									<th style="text-align:center;">FPS</th>
+									<th style="text-align:center;">Speed</th>
+									<th style="text-align:center;">Con</th>
+									<th style="text-align:center;">Action</th>
 
 
 								</tr>
@@ -102,6 +91,7 @@ font-size: 12px;
 	   
 	
 		<script>
+		sessionStorage.clear();
 			var getUrlParameter = function getUrlParameter(sParam) {
 				var sPageURL = window.location.search.substring(1),
 					sURLVariables = sPageURL.split('&'),
@@ -117,7 +107,62 @@ font-size: 12px;
 				}
 			};
 			
+				
 
+			
+          setInterval(function () {
+              $.ajax({
+                  url: '/?cmd=getNvH',
+				  dataType: 'json',
+				success: function(data) {				
+				var gpuJson= $.xml2json(data.nvheader.nv);
+					//console.log(gpuJson);
+					//console.log(data.nvheader.nv);
+					
+					if (gpuJson) {
+					var cuda = gpuJson.nvidia_smi_log.cuda_version;
+					var driver = gpuJson.nvidia_smi_log.driver_version;
+					var gpuData = gpuJson.nvidia_smi_log.gpu;
+					}
+					
+                   if (Array.isArray(gpuData)) {
+				   
+					var result = "";
+					for(var i=0; i<gpuData.length; i++) {
+						var row = gpuData[i];					
+						var usedMem = parseInt(parseInt(row.fb_memory_usage.used) / parseInt(row.fb_memory_usage.total) * 100);
+					    if (Array.isArray(row.processes.process_info)) {var procNum = row.processes.process_info.length;} else {procNum=0;}
+
+						result += '<div class="col-sm-3" style="font-size:12px;background-color:#fff;color:#000;padding:5px;margin:5px;border:1px solid grey;border-radius:5px;max-width:20%;">';
+		                result += '<strong>'+row.product_name+'</strong> <span class="label label-default">'+procNum+'</span><br>';
+ 		                result += '<span id="cuda">CUDA: '+cuda+'</span> <span id="driver">Driver: '+driver+'</span> <span id="gpu_util">GPU: '+row.utilization.gpu_util.replace(/\s/g,'')+'</span> <br>';
+ 		                result += '<span id="fan">FAN: '+row.fan_speed.replace(/\s/g,'')+'</span> <span id="power">Power: '+row.power_readings.power_draw.replace(/\s/g,'')+'</span> <span id="gpu_temp">Temp: '+row.temperature.gpu_temp.replace(/\s/g,'')+'</span><br>';
+ 		           		result += '<span id="memory_util">MEM: '+row.utilization.memory_util.replace(/\s/g,'')+'</span> <span id="encoder_util">Encode: '+row.utilization.encoder_util.replace(/\s/g,'')+'</span> <span id="decoder_util">Decode: '+row.utilization.decoder_util.replace(/\s/g,'')+'</span><br>';
+		                result += '<span><strong>RAM USAGE:</strong> '+row.fb_memory_usage.used.replace(/\s/g,'')+' / '+row.fb_memory_usage.total.replace(/\s/g,'')+'</span><div class="progress"><div class="progress-bar progress-bar-striped progress-bar-success" role="progressbar" aria-valuenow="'+usedMem+'" aria-valuemin="0" aria-valuemax="100" style="width:'+usedMem+'%;">'+usedMem+'%</div></div>';
+		                result += '</div>';					
+					 
+					 }
+					 
+					} else if (gpuJson) {
+					var result = "";
+						var row = gpuData;					
+						var usedMem = parseInt(parseInt(row.fb_memory_usage.used) / parseInt(row.fb_memory_usage.total) * 100);
+					    if (Array.isArray(row.processes.process_info)) {var procNum = row.processes.process_info.length;} else {procNum=0;}
+
+						result += '<div class="col-sm-3" style="font-size:12px;background-color:#fff;color:#000;padding:5px;margin:5px;border:1px solid grey;border-radius:5px;max-width:20%;">';
+		                result += '<strong>'+row.product_name+'</strong> <span class="label label-default">'+procNum+'</span><br>';
+ 		                result += '<span id="cuda">CUDA: '+cuda+'</span> <span id="driver">Driver: '+driver+'</span> <span id="gpu_util">GPU: '+row.utilization.gpu_util.replace(/\s/g,'')+'</span> <br>';
+ 		                result += '<span id="fan">FAN: '+row.fan_speed.replace(/\s/g,'')+'</span> <span id="power">Power: '+row.power_readings.power_draw.replace(/\s/g,'')+'</span> <span id="gpu_temp">Temp: '+row.temperature.gpu_temp.replace(/\s/g,'')+'</span><br>';
+ 		           		result += '<span id="memory_util">MEM: '+row.utilization.memory_util.replace(/\s/g,'')+'</span> <span id="encoder_util">Encode: '+row.utilization.encoder_util.replace(/\s/g,'')+'</span> <span id="decoder_util">Decode: '+row.utilization.decoder_util.replace(/\s/g,'')+'</span><br>';
+		                result += '<span><strong>RAM USAGE:</strong> '+row.fb_memory_usage.used.replace(/\s/g,'')+' / '+row.fb_memory_usage.total.replace(/\s/g,'')+'</span><div class="progress"><div class="progress-bar progress-bar-striped progress-bar-success" role="progressbar" aria-valuenow="'+usedMem+'" aria-valuemin="0" aria-valuemax="100" style="width:'+usedMem+'%;">'+usedMem+'%</div></div>';
+		                result += '</div>';						 
+				   }
+						
+					$('#gpuData').html(result);
+                  }
+				  				
+              });
+          }, 1000);			
 			
 			var p0 = getUrlParameter('p0');
 			if (p0) { }	else { p0 = -1; }
@@ -126,6 +171,7 @@ font-size: 12px;
 			
 			var color = ["FFF", "EEE", "FFC", "CFC", "DDD", "FF8", "F0FFFF", "FCC"];
 				
+			var grcolor = ["FFF", "EC7063", "BB8FCE", "85C1E9", "EB984E", "73C6B6", "F4D03F", "34495E"];
 
 			$.ajax({
 				type: 'POST',
@@ -154,42 +200,65 @@ font-size: 12px;
 					var channelsData = data.channels;
 					// console.log(data);
 					var result = "";
+					var stop = 0;
+					var offline = 0;
+					var gpu_num = "";
+					var gpu_code = "";
+					
 					for(var i=0; i<channelsData.length; i++) {
-						var row = channelsData[i];
+						var row = channelsData[i];					
+						if (row.st == 6){ var st = 3; } else { var st = row.st; }
+					    stop += (row.st == 0);
+					    offline += (row.st == 7 );
+                        grid = $("#"+row.gr.replace(/\s/g, '')).data("info");	
 						var btn = (row.st == 0) ? "<i style='color: #008000;' class='fa fa-play' aria-hidden='true'></i>" : "<i style='color: #FF0000;' class='fa fa-stop' aria-hidden='true'></i>";
 						var btnCmd = (row.st == 0) ? "On" : "Off";
 						var moreInfoStyle = (row.st == 0) ? " style='display: none'" : "";
 						
 						// add custom attribute "st" and store status in it
-						result += "<tr st="+row.st+" id='data"+row.id+"' class='data' data-info='info"+row.id+"' style='background: #"+color[row.st]+"'>";
+						result += "<tr data-child-id='"+row.id+"' data-child-value='"+row.log+"' st="+row.st+" id='data"+row.id+"' class='data' data-info='info"+row.id+"' style='background: #"+color[row.st]+"'>";
+						
 						result += "<td style='text-align: center; padding: 1px; margin: 0;' id='id"+row.id+"'><div style='margin-top: 3px; margin-right: 20px;'>"+row.id+"</div></td>";
 						
-						result += "<td style='padding: 1px; margin: 0;' id='ch"+row.id+"'><div style='margin-top: 3px;'><a href='channels.html?p0="+row.id+"' class='settings'>"+row.name;
+						result += "<td style='padding: 1px; margin: 0;' id='ch"+row.id+"'><div style='margin-top: 3px;'><a href='channels.html?p0="+row.id+"' class='settings'>"+row.name+" <span style='display:none;'>status_"+st+"</span>";
 						if (row.gr && data.grId > 0) {
 							result += "</a></div>";
 						}if (row.gr && data.grId < 0) { result += "</a> <span style='font-size:12px;color: #808080;'>("+row.gr+")</span></div>"; }
 						
 						result += "</td>";
 						
+						if (row.args.includes('-hwaccel_device 0')) { gpu_num = "<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>GPU 0</span>";}
+						else if (row.args.includes('-hwaccel_device 1')) { gpu_num = "<span class='label label-default' style='font-size:10px;background-color:#BB8FCE;color:#FFFFFF;'>GPU 1</span>";}
+						else if (row.args.includes('-hwaccel_device 2')) { gpu_num = "<span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>GPU 2</span>";}
+						else if (row.args.includes('-hwaccel_device 3')) { gpu_num = "<span class='label label-default' style='font-size:10px;background-color:#EB984E;color:#FFFFFF;'>GPU 3</span>";}
+						else if (row.args.includes('-hwaccel_device 4')) { gpu_num = "<span class='label label-default' style='font-size:10px;background-color:#73C6B6;color:#FFFFFF;'>GPU 4</span>";}
+						else if (row.args.includes('-hwaccel_device 5')) { gpu_num = "<span class='label label-default' style='font-size:10px;background-color:#F4D03F;color:#FFFFFF;'>GPU 5</span>";}
+						else if (!row.args.includes('-hwaccel_device')) { gpu_num = "";}
+
+						if (row.args.includes('h264_nvenc')) { gpu_code = "<span class='label label-warning' style='font-size:10px;color:#FFFFFF;'>H264</span>";} 
+						else if (row.args.includes('hevc_nvenc')){ gpu_code = "<span class='label label-danger' style='font-size:10px;color:#FFFFFF;'>H265</span>";} 
+						else if (row.args.includes('libx264 ')){ gpu_code = "<span class='label label-info' style='font-size:10px;color:#FFFFFF;'>CPU</span>";} 
+						else if (row.args.includes('-c copy') || row.args.includes('-c:v copy')){ gpu_code = "<span class='label label-success' style='font-size:10px;color:#FFFFFF;'>Restream</span>";} 
+						
+						result += "<td style='text-align: center; padding: 1px; margin: 0;' id='pro"+row.id+"'><div style='margin-top: 3px; margin-right: 15px;'>"+gpu_code+" "+gpu_num+"</div></td>";
 						result += "<td style='text-align: center; padding: 1px; margin: 0;' id='cpu"+row.id+"'><div style='margin-top: 3px; margin-right: 15px;'>"+row.cpu+"</div></td>";
 						result += "<td style='text-align: center; padding: 1px; margin: 0;' id='mem"+row.id+"'><div style='margin-top: 3px; margin-right: 15px;'>"+row.mem+"</div></td>";
 						result += "<td style='text-align: center; padding: 1px; margin: 0;' id='ut"+row.id+"'><div style='margin-top: 3px; margin-right: 15px;'>"+row.ut+"</div></td>";
 						result += "<td style='text-align: center; padding: 1px; margin: 0;' id='br"+row.id+"'><div style='margin-top: 3px; margin-right: 15px;'>"+row.br+"</div></td>";
-						result += "<td style='text-align: center; padding: 1px; margin: 0;' id='cl"+row.id+"'><div style='margin-top: 3px; margin-right: 15px;'>"+row.cl+"</div></td>";
-						result += "<td style='text-align: center; padding: 2px; margin: 0;' id='mi"+row.id+"'><button class='moreinfo' title='Channel Info'"+moreInfoStyle+" data-toggle='popover' data-content='"+row.txt+"'><i style='color: #1E90FF;' class='fa fa-info' aria-hidden='true'></i></button></td>";
-						result += "<td style='text-align: center; padding: 2px; margin: 0;' id='on"+row.id+"'><a class='startstop' href='cmd=ch"+btnCmd+"&p0="+row.id+"' title='"+btnCmd+"'><button>"+btn+"</button></a></td>";
-						result += "<td style='text-align: center; padding: 2px; margin: 0;' id='de"+row.id+"'><a class='del' href='cmd=chDel&p0="+row.id+"' title='Delete'><button><i style='color: #FF0000;' class='fa fa-trash' aria-hidden='true'></i></button></a></td>";
+						result += "<td style='text-align: center; padding: 1px; margin: 0;' id='qt"+row.id+"'><div style='margin-top: 3px; margin-right: 15px;'>"+row.qt+"</div></td>";
+						result += "<td style='text-align: center; padding: 1px; margin: 0;' id='fps"+row.id+"'><div style='margin-top: 3px; margin-right: 15px;'>"+row.fps+"</div></td>";
+						result += "<td style='text-align: center; padding: 1px; margin: 0;' id='sp"+row.id+"'><div style='margin-top: 3px; margin-right: 15px;'>"+row.sp+"</div></td>";
+						result += "<td style='text-align: center; padding: 1px; margin: 0;' id='cl"+row.id+"'><div style='margin-top: 3px; margin-right: 15px;'>"+row.cl+"</div></td> ";
+						result += "<td style='text-align: center; padding: 2px; margin: 0;' id='mi"+row.id+"'><button class='moreinfo' title='Channel Info'"+moreInfoStyle+" data-toggle='popover' data-content='<strong>Input #1:</strong> "+row.src+"<br><strong>Input #2:</strong> "+row.srcBk+"<br>"+row.txt+"'><i style='color: #1E90FF;' class='fa fa-info' aria-hidden='true'></i></button> ";
+						result += "<span style='text-align: center; padding: 2px; margin: 0;' id='on"+row.id+"'><a class='startstop' href='cmd=ch"+btnCmd+"&p0="+row.id+"' title='"+btnCmd+"'><button>"+btn+"</button></a></span> ";
+						result += "<a class='log' title='Channel Log'><button><i style='color: #FFA500;' class='fa fa-file-text-o' aria-hidden='true'></i></button></a> ";
+						result += "<a class='del' href='cmd=chDel&p0="+row.id+"' title='Delete'><button><i style='color: #FF0000;' class='fa fa-trash' aria-hidden='true'></i></button></a></td>";
 						result += "</tr>";
 
-						//result += "<tr class='inf' id='info"+row.id+"' style='background: #"+color[row.st]+"'>";
-						//result += "<td id='txt"+row.id+"' colspan='100'>"+row.txt+"</td>";
-						//result += "</tr>";
 					}
 					
-
-
 					$('tbody.channelsData').html(result);
-					
+
 
 					$(document).ready(function(){
                    $('[data-toggle="popover"]').popover({
@@ -200,7 +269,7 @@ font-size: 12px;
                 });
 	
 
-					$('#datatable').DataTable({	                         					
+                  var table = $('#datatable').DataTable( {
                        "bPaginate": false,
                        "bLengthChange": true,
                        "bFilter": true,
@@ -222,7 +291,31 @@ font-size: 12px;
 					   
 					   $('div.dataTables_filter input').css('width', 300);
 					   $('div.dataTables_filter input').css('margin-left', -1);
+                       $("div.dataTables_filter").append('&nbsp;&nbsp;<a style="outline:none;text-decoration:none;cursor:pointer;" onClick="dtSearch(\'-1\');"><span class="label label-primary" style="font-size:15px"><i class="fa fa-tv"></i>  Total: <span id="total">'+channelsData.length+'</span></span></a>&nbsp;&nbsp;<a style="outline:none;text-decoration:none;cursor:pointer;" onClick="dtSearch(\'3\');"><span class="label label-success" style="font-size:15px"><i class="fa fa-tv"></i>  Online: <span id="online">'+(channelsData.length - offline - stop)+'</span></span></a>&nbsp;&nbsp;<a style="outline:none;text-decoration:none;cursor:pointer;" onClick="dtSearch(\'7\');"><span class="label label-danger" style="font-size:15px"><i class="fa fa-tv"></i>  Offline: <span id="offline">'+offline+'</span></span></a>&nbsp;&nbsp;<a style="outline:none;text-decoration:none;cursor:pointer;" onClick="dtSearch(\'0\');"><span class="label label-default" style="font-size:15px"><i class="fa fa-tv"></i>  Stopped: <span id="stop">'+stop+'</span></span></a>');
 
+              
+			  ///ADD CHILD ROW			  
+			  function format(id, value) {
+               return '<div id="log'+ id +'" style="background-color:#000;color:#00FF00;height:200px;overflow-y:scroll;">' + value + '</div>';
+              }
+			  
+             // Add event listener for opening and closing details
+             $('#datatable').on('click', '.log', function () {
+			 
+             var tr = $(this).closest('tr');
+             var row = table.row(tr);
+
+              if (row.child.isShown()) {
+              // This row is already open - close it
+              row.child.hide();
+              tr.removeClass('shown');
+              } else {
+              // Open this row
+              row.child(format(tr.data('child-id'), tr.data('child-value'))).show();
+              tr.addClass('shown');
+             }
+          });
+					   
 					   
                      // var n = document.createElement('script');
                     // n.setAttribute('language', 'JavaScript');
@@ -236,8 +329,15 @@ font-size: 12px;
 				}
 			});
 			
+function dtSearch(q) {
 
-		
+if (q == -1){
+$('#datatable').DataTable().search( '' ).draw();
+} else {
+$('#datatable').DataTable().search( 'status_'+q ).draw();
+$('input[type=search]').val('');
+ }
+}		
 			var interval = 300;
 			function doAjax() {
 				$.ajax({
@@ -260,8 +360,12 @@ font-size: 12px;
 						var channelsData = data.channels;
 						// console.log(data.channels);
 						var result = "";
+					    var stop = 0;
+					    var offline = 0;						
 						for(var i=0; i<channelsData.length; i++) {
 							var row = channelsData[i];
+					        stop += (row.st == 0);
+					        offline += (row.st == 7 );							
 							
 							if (row.st == 0) {
 								$('#mi'+row.id+' a.moreinfo').hide();
@@ -276,10 +380,19 @@ font-size: 12px;
 							$('#mem'+row.id).html('<div style="margin-top: 3px; margin-right: 15px;">' + row.mem + "</div>");
 							$('#ut'+row.id).html('<div style="margin-top: 3px; margin-right: 15px;">' + row.ut + "</div>");
 							$('#br'+row.id).html('<div style="margin-top: 3px; margin-right: 15px;">' + row.br + "</div>");
+							$('#qt'+row.id).html('<div style="margin-top: 3px; margin-right: 15px;">' + row.qt + "</div>");
+							$('#fps'+row.id).html('<div style="margin-top: 3px; margin-right: 15px;">' + row.fps + "</div>");
+							$('#sp'+row.id).html('<div style="margin-top: 3px; margin-right: 15px;">' + row.sp + "</div>");							
 							$('#cl'+row.id).html('<div style="margin-top: 3px; margin-right: 15px;">' + row.cl + "</div>");
 							
-
+							$("#log"+row.id).append("<br><span>" + row.log + "</span>");
+                            $("#log"+row.id).animate({scrollTop: $("#log"+row.id).prop('scrollHeight')}, 0);
 							
+							$('#total').text(channelsData.length);
+							$('#online').text((channelsData.length - offline - stop));
+							$('#offline').text(offline);
+							$('#stop').text(stop);
+					
 							if (row.hasOwnProperty('txt')) {
 								$('#txt'+row.id).text(row.txt);
 							}
@@ -324,7 +437,7 @@ font-size: 12px;
 					});
 					
 					$(this).hide();
-					$(this).parent().parent().css("background-color", "#ddd");
+					$(this).parent().parent().parent().css("background-color", "#ddd");
 				});
 				
 				$('body').on('click', 'a.del', function(e) {
@@ -347,6 +460,24 @@ font-size: 12px;
 					var dr = $(this).parent().parent().attr('data-info');
 					$("#"+dr).toggle();
 				});
+				
+				$('.restAll').click(function(e) {
+					e.preventDefault();
+					var conf = confirm('Are you sure you want to restart all channels?');
+					
+					if (conf==true) {
+						$.ajax({
+							type: 'POST',
+							url: '/',
+							data: {
+								'cmd': 'chRestAll',
+								'p0': groupId
+							},
+							dataType: 'json'
+						});
+					}
+				});
+				
 				
 				$('.onAll').click(function(e) {
 					e.preventDefault();

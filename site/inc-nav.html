@@ -46,6 +46,7 @@
 							<li id="changePass" style="display: none;"><a href="/users.html">Change Password</a></li>
 								<li><a href="log.html">LOG</a></li>
 								<li><a href="config.html" class="dropdown-toggle" data-toggle="dropdown" >Config</a></li>
+								<li><a href="whitelist.html" class="dropdown-toggle" data-toggle="dropdown" >Whitelist</a></li>
 								 <li class="dropdown">
                                         <a href="#" class="dropdown-toggle" data-toggle="dropdown" >Backup</a>
                                         <ul class="dropdown-menu">
@@ -75,7 +76,7 @@
 					var groupsData = data.groups;
 					
 					$.each(groupsData, function (i, opt) {						
-						 $('#groups-dropdown').append('<li><a href="/?p0='+opt.id+'">'+opt.name+'</a>');
+						 $('#groups-dropdown').append('<li id="'+opt.name.replace(/\s/g, '')+'" data-info="'+opt.id+'"><a href="/?p0='+opt.id+'">'+opt.name+'</a>');
 					});
 				}
 			});
@@ -105,7 +106,6 @@
 						
 					},
 					complete: function (data) {
-						setTimeout(doAjax, interval);
 					}
 				});
 			

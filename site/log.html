@@ -44,13 +44,14 @@
 							<div class="form-group form-inline">
 								<label for="verbose"></label>
 								<select class="form-control" id="verbose" name="p0">
-									<option value="0">Verbose Level 0</option>
-									<option value="1">Verbose Level 1</option>
-									<option value="2">Verbose Level 2</option>
-									<option value="3">Verbose Level 3</option>
-									<option value="4">Verbose Level 4</option>
+									<option id="0" value="0">Verbose Level 0</option>
+									<option id="1" value="1">Verbose Level 1</option>
+									<option id="2" value="2">Verbose Level 2</option>
+									<option id="3" value="3">Verbose Level 3</option>
+									<option id="4" value="4">Verbose Level 4</option>
 								</select>
 							<button type="submit" class="btn btn-primary">Submit</button>
+						<a onClick="toggleAuto();"><button type="button" id="refreshButton" class="btn btn-danger btn-sm"><i class="fa fa-refresh"></i> <span class="auto-text">DISABLE AUTO REFRESH</span></button></a>														
 						</form></div>
 						
 			<div st="1" class="container" id="log" style="background-color: #000; color: #00FF00; height: 500px; overflow-y: scroll;">
@@ -76,7 +77,21 @@
 		
 		<script>
 		
-
+var autoRefresh = true;
+setTimeout(doAjax, 1000);
+		
+function toggleAuto() {
+            if (autoRefresh == true) {
+                autoRefresh = false;
+                $(".auto-text").text("ENABLE AUTO REFRESH");
+                $("#refreshButton").removeClass("btn btn-danger btn-sm").addClass("btn btn-success btn-sm");               				
+            } else {
+                autoRefresh = true;
+				setTimeout(doAjax, 1000);
+                $(".auto-text").text("DISABLE AUTO REFRESH");
+                $("#refreshButton").removeClass("btn btn-success btn-sm").addClass("btn btn-danger btn-sm");               								
+            }
+}
 		
 			var position = $('#log').scrollTop(); 
 			$('#log').scroll(function() {
@@ -124,18 +139,20 @@
 						
 					},
 					complete: function (data) {
-						setTimeout(doAjax, interval);
 					}
 				});
 
 
 				
 			
-			var p0 = getUrlParameter('p0');
-			if (p0) { }	else { p0 = 1; }
+			var p0 = getUrlParameter('p0');	
+			var ch = getUrlParameter('ch');	
 
+			if (ch == null && p0 == null) { p0 = 1; }
+
+document.getElementById(p0).selected=true;
 				
-			var interval = 1000;
+			//var interval = 1000;
 			
 			function doAjax() {
 				$.ajax({
@@ -143,7 +160,8 @@
 					url: '/',
 					data: {
 						'cmd': 'lgR',
-						'p0': p0
+						'p0' : p0,
+						'ch' : ch
 					},
 					dataType: 'json',
 					success: function(data) {
@@ -193,7 +211,8 @@
 						
 					},
 					complete: function (data) {
-						setTimeout(doAjax, interval);
+						//setTimeout(doAjax, interval);
+						if (autoRefresh == true) { setTimeout(doAjax, 1000); }
 					}
 				});
 			}

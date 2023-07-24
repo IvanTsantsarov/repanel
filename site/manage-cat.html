@@ -3,14 +3,6 @@
 		<?inc-head.html?>
 		
 
-<script type="text/javascript" src="https://cdn.datatables.net/r/bs-3.3.5/jqc-1.11.3,dt-1.10.8/datatables.min.js"></script>
-<style type="text/css">
-.pull-left{float:left!important;}
-.pull-right{float:right!important;}
-.dataTables_info{display: block;  font-weight: bold;}
-</style>
-
-
 	</head>
 	
 	<body>
@@ -52,23 +44,21 @@
 					<div class="col-md-8">
 					</div>
 					<div class="col-md-4 text-right">
-						<a href='/cat.html' title="add"><button><i class='fa fa-plus' aria-hidden='true'></i></button></a>
+						<a href='/cat.html' title="Add Group"><button><i class='fa fa-plus' aria-hidden='true'></i></button></a>
 					</div>
 				</div>
 				<br />
 				
-					<div id="msg" style="display: none;" class="alert alert-success" role="alert">
-                                Your request has been submitted successfully.
-                                    </div>
+					<div id="msg" style="display: none;" class="alert alert-success" role="alert"></div>
 				
 				<div class="row">
 					<div class="col-md-12">
 						<table id="datatable" class="table table-striped table-bordered" style="width:100%">
 							<thead>
 								<tr>
-									<th>ID</th>
-									<th>Name</th>
-									<th>Actions</th>
+									<th style="width:10%;">ID</th>
+									<th style="width:90%;">Name</th>
+									<th style="width:10%;">Actions</th>
 								</tr>
 							</thead>
 								
@@ -100,13 +90,19 @@
 			};
 			
 			var done = getUrlParameter('done');			
+			var action = getUrlParameter('action');			
 			if (!done) {
             $('#msg').hide();
 			} else { 
             $('#msg').show();
+			$('#msg').html('<strong>Success!</strong> Your group '+action+' successfully!');
 			}
 			
-
+			var cmd = getUrlParameter('cmd');			
+			if (cmd == 'grDel') { 
+			$('#msg').show();
+			$('#msg').html('<strong>Success!</strong> Your group deleted successfully!');
+            }
 
 		
 			//var interval = 1000;
@@ -126,7 +122,6 @@
 						$('#mem').text(data.header.mem);
 						$('#cpu').text(data.header.cpu);
 						
-
 						var groupsData = data.groups;
 						
 						var result = "";
@@ -136,7 +131,7 @@
 							result += "<tr id='data"+row.id+"' class='data' data-info='info"+row.id+"'>";
 							result += "<td id='id"+row.id+"'>"+row.id+"</td>";
 							result += "<td id='name"+row.name+"'><a href='cat.html?p0="+row.id+"' class='settings'>"+row.name+"</a></td>";
-							result += "<td id='del"+row.id+"' style='width: 30px;'><a class='del' href='cmd=grDel&p0="+row.id+"' title='Delete'><button><i style='color: #FF0000;' class='fa fa-trash' aria-hidden='true'></i></button></a></td>";
+							result += "<td id='del"+row.id+"'><a class='del' onClick='return confirm_delete()' href='?cmd=grDel&p0="+row.id+"' title='Delete'><button><i style='color: #FF0000;' class='fa fa-trash' aria-hidden='true'></i></button></a></td>";
 							result += "</tr>";
 						}
 						
@@ -158,8 +153,17 @@
                        "sInfo": "Groups: _TOTAL_",
 					   "sInfoEmpty": "Groups: 0"
                           },
-						"dom": '<"pull-left"f><"pull-right"l>tip'
-
+						"dom": '<"pull-left"f><"pull-right"l>tip',
+						"columnDefs": [
+			           {
+                        "targets": '_all',
+				        "className": "text-center",
+                        "createdCell": function (td, cellData, rowData, row, col) {
+                        $(td).css('padding', '2px')
+					    $(td).css('font-size', '15px')
+                      }
+                      }
+                      ],
 	                   });
 					   
 					   $('div.dataTables_filter input').css('width', 300);
@@ -199,26 +203,10 @@
 			
 			
 			
-			$(document).ready(function(){
-				doAjax();
-				
-				$('body').on('click', 'a.del', function(e) {
-					e.preventDefault();
-					var conf = confirm("Are you sure you want to delete this group?");
-					if (conf==true) {
-						$.ajax({
-							type: 'POST',
-							url: '/',
-							data: JSON.parse('{"' + $(this).attr('href').replace(/&/g, '","').replace(/=/g,'":"') + '"}', function(key, value) { return key===""?value:decodeURIComponent(value) }),
-							dataType: 'json'
-						});
-					
-						$(this).parent().parent().hide();
-					}
-				});
-				});
 			
-
+function confirm_delete() {
+  return confirm('Are you sure you want to delete this group?');
+}		
 		</script>
 	
 		

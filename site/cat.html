@@ -71,7 +71,34 @@
 		
 				<?inc-footer.html?>
 
-								<script>
+			<script>
+															
+								
+			var getUrlParameter = function getUrlParameter(sParam) {
+				var sPageURL = window.location.search.substring(1),
+					sURLVariables = sPageURL.split('&'),
+					sParameterName,
+					i;
+			
+				for (i = 0; i < sURLVariables.length; i++) {
+					sParameterName = sURLVariables[i].split('=');
+			
+					if (sParameterName[0] === sParam) {
+						return sParameterName[1] === undefined ? true : decodeURIComponent(sParameterName[1]);
+					}
+				}
+			};
+			
+			var p0 = getUrlParameter('p0');			
+			if (!p0) {
+			$('#groupId').val('-1');
+			var action = 'added';
+			} else { 
+			$('#groupId').val(p0);
+			var action = 'edited';
+			}
+			
+			
 							$(document).ready(function(){
 								$("#form").validate({
 								rules: {
@@ -92,7 +119,7 @@
                                            cache: false,             
                                            processData: false,
                                            success: function(data) {
-					                       setTimeout(function(){window.location.href='/manage-cat.html?done'}, 0);
+					                       setTimeout(function(){window.location.href='/manage-cat.html?done&action='+action}, 0);
 
                                            }
                                         });
@@ -104,31 +131,6 @@
 										}
 								});
 							});
-						</script>
-		
-		<script>
-			var getUrlParameter = function getUrlParameter(sParam) {
-				var sPageURL = window.location.search.substring(1),
-					sURLVariables = sPageURL.split('&'),
-					sParameterName,
-					i;
-			
-				for (i = 0; i < sURLVariables.length; i++) {
-					sParameterName = sURLVariables[i].split('=');
-			
-					if (sParameterName[0] === sParam) {
-						return sParameterName[1] === undefined ? true : decodeURIComponent(sParameterName[1]);
-					}
-				}
-			};
-			
-			var p0 = getUrlParameter('p0');			
-			if (!p0) {
-			$('#groupId').val('-1');
-			} else { 
-			$('#groupId').val(p0);
-			}
-			
 			
 						
 			$.ajax({

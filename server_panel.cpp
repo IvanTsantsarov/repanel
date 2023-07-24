@@ -22,7 +22,7 @@
 ServerPanel::ServerPanel(QObject* parent)
     : ServerHttp (parent)
 {
-    mSite = new SitePanel( SITE_DIR, IS_SEND_COMPRESSED_CONTENT );
+    mSite = new SitePanel( IS_SEND_COMPRESSED_CONTENT );
 }
 
 ServerPanel::~ServerPanel()
@@ -57,8 +57,8 @@ UserHttp *ServerPanel::createNewUser(const SessionHttp& _session)
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-SitePanel::SitePanel(const QString &dir, bool isSendCompressed) :
-    SiteHttp(dir, isSendCompressed)
+SitePanel::SitePanel(bool isSendCompressed) :
+    SiteHttp(isSendCompressed)
 {
     mCompress = new Compress;
 }
@@ -75,9 +75,9 @@ bool SitePanel::init(bool useCompressed)
 
 #ifdef QT_DEBUG
     // make compression of the site
-    gLog.info( 1, STR1("Inflating \"%1\"", siteDir()) );
-    if( mCompress->inflateInFile( siteDir(), "../repanel/res/site.comp", true) ){
-        gLog.info( 1, "Inflated in \"../repanel/res/site.comp\"");
+    gLog.info( 1, STR1("Inflating \"%1\"", SITE_DIR) );
+    if( mCompress->inflateInFile( SITE_DIR, SITE_FILE, true) ){
+        gLog.info( 1, STR1("Inflated in %1", SITE_FILE) );
         gLog.info( 1, "Now you must build again to include compressed site into the resources" );
     } else {
         gLog.warning( 0, "Error inflating - maybe directory is missing. Will use site from the resources...");
@@ -99,7 +99,7 @@ bool SitePanel::init(bool useCompressed)
     if( mIsUseCompessed ) {
         gLog.info(0, "* Using compressed site:" SITE_FILE );
     } else {
-        gLog.info(0, STR1("* Using site from directory: %1", siteDir()) );
+        gLog.info(0, STR1("* Using site from directory: %1", SITE_DIR) );
     }
 
 

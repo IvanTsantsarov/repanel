@@ -288,16 +288,12 @@ public slots:
 class SiteHttp : public QObject
 {
 private:
-    QString mDir;
     bool includeFile(QByteArray &text, const QString& srcPath, int &level);
-
-
     QMap<QString, QByteArray> mFatCompessed;
     bool mIsSendCompressed = false;
 
 public:
-    SiteHttp(const QString& _dir, bool isSendCompressed);
-    QString siteDir(){ return  mDir; }
+    SiteHttp(bool isSendCompressed);
 
     virtual QByteArray readFile(const QString& path, bool *isOk = nullptr);
 
