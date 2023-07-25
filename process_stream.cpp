@@ -7,8 +7,6 @@
 #include "process_stream.h"
 
 
-#define MAX_STDERR_ROWS 3
-
 QRegularExpression ProcessStream::mInputInfoRegExp("Stream #[0-9]:[0-9]");
 
 ProcessStream::ProcessStream(const QString &terminalCmd, Channel *channel) :
@@ -19,9 +17,9 @@ ProcessStream::ProcessStream(const QString &terminalCmd, Channel *channel) :
     setBinaryStdout(true);
 
     mTimeToKill = gStreamConfig.UInt("timeToKill");
-
     mBufferingStreamTimeout = gStreamConfig.Int("bufferingStreamTimeout");
     mNoStreamTimeout = gStreamConfig.Int("noStreamTimeout");
+    mMaxStderrRows = gStreamConfig.UInt("maxStderrRows");
 
     connect( &mCheckStreamingTimer, SIGNAL(timeout()), this, SLOT(onCheckStream()) );
 
@@ -62,7 +60,7 @@ void ProcessStream::onErrout(const QString &data)
     // gLog.debug(0, data); // trash
 
     mStderr.append(data);
-    if( mStderr.count() > MAX_STDERR_ROWS ) {
+    if( mStderr.count() > mMaxStderrRows ) {
         mStderr.removeFirst();
     }
 

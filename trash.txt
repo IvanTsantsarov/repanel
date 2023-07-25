@@ -1177,3 +1177,33 @@ foreach( Channel* ch, mChannels) {
         break;
     }
 }
+
+
+
+char perm[13] = {'-'};
+perm[12] = 0;
+
+int index = 0;
+if( fi.permission(QFileDevice::ReadOwner) )  perm[index] = 'r';
+index++;
+if( fi.permission(QFileDevice::WriteOwner) ) perm[index] = 'w';
+index++;
+if( fi.permission(QFileDevice::ExeOwner) )   perm[index] = 'e';
+index++;
+if( fi.permission(QFileDevice::ReadUser) )  perm[index] = 'r';
+index++;
+if( fi.permission(QFileDevice::WriteUser) ) perm[index] = 'w';
+index++;
+if( fi.permission(QFileDevice::ExeUser) )   perm[index] = 'e';
+index++;
+if( fi.permission(QFileDevice::ReadGroup) )  perm[index] = 'r';
+index++;
+if( fi.permission(QFileDevice::WriteGroup) ) perm[index] = 'w';
+index++;
+if( fi.permission(QFileDevice::ExeGroup) )   perm[index] = 'e';
+index++;
+if( fi.permission(QFileDevice::ReadOther) )  perm[index] = 'r';
+index++;
+if( fi.permission(QFileDevice::WriteOther) ) perm[index] = 'w';
+index++;
+if( fi.permission(QFileDevice::ExeOther) )   perm[index] = 'e';

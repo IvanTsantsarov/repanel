@@ -136,10 +136,7 @@ void Manager::init()
         gLog.warning(0, QString("Panel HTTP server disabled from %1").arg(PANEL_CONFIG_NAME) );
     }
 
-    if( gPanelConfig.Bool("showHead")) {
-        gLog.showHeader(true);
-    }
-
+    gLog.showHeader(gPanelConfig.Bool("showHead"));
 
     gLog.cleanLogs();
 

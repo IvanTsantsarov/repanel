@@ -603,7 +603,28 @@ void Manager::onCommand(QString str)
                                                  : STR2("%1.%2", fi.baseName(), fi.suffix());
 
             if( fi.isDir() ) {
-                gLog.print( STR1("directory                  [%1]", name ), Logger::Color::FG_BLUE_BR );
+                QFileDevice::Permissions all = fi.permissions();
+                uint16_t flag = QFileDevice::ReadOwner;
+
+                char perm[12];
+                char symbol = 'r';
+                int index = 0;
+                while( flag ) {
+                    perm[index++] = all & flag ? symbol : '-';
+
+                    if( 'r' == symbol ){ symbol = 'w'; }
+                    else
+                    if( 'w' == symbol ){ symbol = 'e'; }
+                    else {symbol = 'r';}
+
+                    flag >>= 1;
+
+                    if( (index % 3) == 0) {
+                        flag >>= 1;
+                    }
+                }
+
+                gLog.print( STR2("            %1   [%2]", perm, name ), Logger::Color::FG_BLUE_BR );
             }else {
 
                 gLog.print( Tools::ebibytesString(fi.size()), Logger::Color::FG_BLUE_BR, Logger::Color::BG_DEFAULT, false );

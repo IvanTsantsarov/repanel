@@ -28,6 +28,7 @@ class ProcessStream : public Process
     qint64 mBufferingStreamTimeout = -1;
     qint64 mNoStreamTimeout = -1;
     uint mTimeToKill = 0;
+    int mMaxStderrRows = 0;
 
     QString mInputBufferInfo;
     bool mIsInputBufferInfo = false;
