@@ -22,7 +22,7 @@ public:
     SitePanel(bool isSendCompressed);
     ~SitePanel();
 
-    bool init(bool useCompressed);
+    bool init();
 
     QByteArray readFile(const QString& path, bool* isOk = nullptr);
     bool dumpFAT(const QString& destDir);

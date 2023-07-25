@@ -16,6 +16,7 @@
 #include "system_info.h"
 #include "tools.h"
 #include "server_panel.h"
+#include "compress.h"
 
 #define TERM_ARGS_COUNT 5
 
@@ -35,6 +36,7 @@ const QString Manager::gCommandsText =
                          "   {$}client [id]{@}: Prints client info for specified id\n"
                          "   {$}clients [channelId]{@}: Prints all clients from specified channel with an id.\n"
                          "   {$}cls{@}: Clear screen\n"
+                         "   {$}comp{@}: Generate compress file from the site directory to be ready for the new build.\n"
                          "   {$}conf <1..4>[reset]{@}: Prints config: 1-channels, 2-groups, 3-panel, 4-streams.\n"
                          "                              Reset will overwrite current config with the default one.\n"
         // #ifdef QT_DEBUG
@@ -591,17 +593,24 @@ void Manager::onCommand(QString str)
                                                            QDir::DirsFirst | sort );
 
 
+        QString border = Tools::multiply( u8"\u2500", 37 );
+        gLog.print(border, Logger::Color::FG_YELLOW_BR );
+        gLog.print(("Size      Mod(h:m d.m.y)   Name"), Logger::Color::FG_YELLOW_BR );
+        gLog.print(border, Logger::Color::FG_YELLOW_BR );
 
         foreach( const QFileInfo& fi, list) {
             QString name = fi.suffix().isEmpty() ? fi.baseName()
                                                  : STR2("%1.%2", fi.baseName(), fi.suffix());
 
             if( fi.isDir() ) {
-                gLog.print( STR1("directory [%1]", name ), Logger::Color::FG_BLUE_BR );
+                gLog.print( STR1("directory                  [%1]", name ), Logger::Color::FG_BLUE_BR );
             }else {
 
                 gLog.print( Tools::ebibytesString(fi.size()), Logger::Color::FG_BLUE_BR, Logger::Color::BG_DEFAULT, false );
                 gLog.setLinePos(11);
+
+                gLog.print(fi.lastModified().toString("hh:mm dd.MM.yy"), Logger::Color::FG_WHITE_BR, Logger::Color::BG_DEFAULT, false);
+                gLog.setLinePos(28);
 
                 if( fi.isExecutable() ) {
                     gLog.print( name, Logger::Color::FG_GREEN_BR );
@@ -618,6 +627,7 @@ void Manager::onCommand(QString str)
             }
         }
 
+        gLog.print(border, Logger::Color::FG_YELLOW_BR );
         gLog.print( STR1("Found %1 items in the directory.", list.size()), Logger::Color::FG_WHITE );
     }
     MANAGER_COMMAND_ELSEIF(log)
@@ -819,6 +829,28 @@ void Manager::onCommand(QString str)
         }
 
         gLog.answer( STR1("Created %1 bin files.", index) );
+
+    }
+    MANAGER_COMMAND_ELSEIF(comp)
+    {
+        Compress c;
+
+        QDir dir(SITE_DIR);
+        if( !dir.exists() ) {
+            gLog.answer("Site directory doesn't exists.");
+            return;
+        }
+
+        QFile f(SITE_FILE);
+        QString action = f.exists() ? "Overwriting" : "Creating";
+
+        gLog.answer( STR3("%1 %2 => %4", action, SITE_DIR, SITE_FILE) );
+
+        if( c.inflateInFile( SITE_DIR, SITE_FILE, true) ){
+            gLog.answer("Compession file created and loaded.");
+        }else {
+            gLog.error(3, "Compession file creation error.");
+        }
 
     }
     MANAGER_COMMAND_ELSE

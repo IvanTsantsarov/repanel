@@ -43,6 +43,7 @@ QByteArray Compress::inflate(const QString &dirPath, bool isReducePath, int leve
 
     clearFat();
 
+    // Read directory (load fat)
     if( isReducePath ) {
         originalPath = QDir::current().path();
         QDir::setCurrent(dirPath);
@@ -51,15 +52,15 @@ QByteArray Compress::inflate(const QString &dirPath, bool isReducePath, int leve
         readResult = chunkReadDir(dirPath);
     }
 
-    if( isReducePath ) {
-        QDir::setCurrent(originalPath);
-    }
-
-
     if( !readResult) {
         return QByteArray();
     }
 
+    if( isReducePath ) {
+        QDir::setCurrent(originalPath);
+    }
+
+    // Read files
     QByteArray header;
     QList<QString> keys = mFat.keys();
     foreach (QString fileName, keys) {
@@ -96,6 +97,10 @@ bool Compress::inflateInFile(const QString &dirPath, const QString &destPath, bo
     }
 
     QByteArray data = inflate(dirPath, isReducePath, level);
+    if( data.isEmpty() ) {
+        return false;
+    }
+
     return Tools::fileWrite(destPath, data);
 }
 

@@ -33,12 +33,7 @@ ServerPanel::~ServerPanel()
 
 bool ServerPanel::init()
 {
-    QDir dir(SITE_DIR);
-    if( dir.exists()) {
-        return mSite->init(false);
-    } else {
-        return mSite->init(true);
-    }
+    return mSite->init();
 }
 
 bool ServerPanel::listen(Manager* _manager)
@@ -69,10 +64,8 @@ SitePanel::~SitePanel()
     mCompress = nullptr;
 }
 
-bool SitePanel::init(bool useCompressed)
+bool SitePanel::init()
 {
-    mIsUseCompessed = useCompressed;
-
 #ifdef QT_DEBUG
     // make compression of the site
     gLog.info( 1, STR1("Inflating \"%1\"", SITE_DIR) );
@@ -91,18 +84,22 @@ bool SitePanel::init(bool useCompressed)
     if( !QFile::exists(SITE_FILE) ) {
         // read compressed files from resources
         if( !mCompress->deflate(":/res/site.comp", true) ) {
-            gLog.error( 0, "*** Error deflating \":/res/site.comp\"!" );
+            gLog.error( 0, "*** Error deflating comp file from resources!" );
             return false;
+        }else {
+            gLog.info(0, "* Using compressed site from resources." );
         }
     }
 #endif
+
+    QDir dirSite(SITE_DIR);
+    mIsUseCompessed = !dirSite.exists();
+
     if( mIsUseCompessed ) {
-        gLog.info(0, "* Using compressed site:" SITE_FILE );
+        gLog.info(0, "* Using compressed file:" SITE_FILE );
     } else {
         gLog.info(0, STR1("* Using site from directory: %1", SITE_DIR) );
     }
-
-
 
     return true;
 }
