@@ -21,8 +21,13 @@ void SystemInfo::init(const QString &interfaceName, int refreshMsec)
     mInterface = interfaceName;
     mNetworkDir = QString("%1/%2/statistics/").arg(SYSINFO_NETWORK_STAT_DIR).arg(mInterface);
 
+
     connect( &mTimer, SIGNAL(timeout()), this, SLOT(onUpdate()) );
     mTimer.start(refreshMsec);
+
+    gOS.runShellCmd("lspci -mm", 300, &mStringPCIs);
+    gOS.runShellCmd("lscpu --json", 300, &mStringCPUs);
+    QTimer::singleShot(2000, this, SLOT(onUpdateOnce()));
 }
 
 void SystemInfo::onUpdate()
@@ -39,6 +44,48 @@ void SystemInfo::onUpdate()
     updateChannels();
 
     mLastTime = now;
+}
+
+void SystemInfo::onUpdateOnce()
+{
+    if( !mStringPCIs.isEmpty()) {
+        // update PCI
+        QStringList rows = mStringPCIs.split('\n');
+        mDevicesPCI.reserve(rows.count());
+
+        QChar quotes = '\"';
+
+        foreach( QString row, rows) {
+            DeviceInfo info;
+            int start = row.indexOf(quotes) + 1;
+            int end = row.indexOf(quotes, start);
+            info.mType = row.mid(start, end - start);
+            start = row.indexOf(quotes, end + 1) + 1;
+            end = row.indexOf(quotes, start);
+            info.mVendor = row.mid(start, end - start);
+            start = row.indexOf(quotes, end + 1) + 1;
+            end = row.indexOf(quotes, start);
+            info.mModel = row.mid(start, end - start);
+            mDevicesPCI.append(info);
+        }
+    } else {
+        gLog.error(0, "lspci not working. Is it installed?");
+    }
+
+    if( !mStringCPUs.isEmpty()) {
+        QJsonDocument doc = Tools::jsonFromString(mStringCPUs);
+        QJsonObject json = doc.object();
+        QJsonArray arr = json["lscpu"].toArray();
+
+        for( auto i = 0; i < arr.count(); i ++) {
+            QJsonObject row = arr[i].toObject();
+            if( "Model name:" == row["field"].toString() ) {
+                mCPUs.append(row["data"].toString());
+            }
+        }
+    }else {
+        gLog.error(0, "lscpu not working. Is it installed?");
+    }
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
@@ -88,6 +135,40 @@ QString SystemInfo::stringMem()
             .arg(Tools::ebibytesString(mMemAll));
 }
 
+QStringList SystemInfo::listVGAs()
+{
+    QStringList result;
+    DevicesList ls = devicesPCI("VGA");
+    foreach( DeviceInfo info, ls) {
+        result.append(info.mModel);
+    }
+
+    return result;
+}
+
+QStringList SystemInfo::listNetint()
+{
+    return QStringList();
+}
+
+QStringList SystemInfo::listCPUs()
+{
+    return mCPUs;
+}
+
+SystemInfo::DevicesList SystemInfo::devicesPCI(const QString &type)
+{
+    DevicesList ls;
+
+    foreach(DeviceInfo info, mDevicesPCI) {
+        if( info.mType.indexOf(type) >= 0 ) {
+            ls.append(info);
+        }
+    }
+
+    return ls;
+}
+
 void SystemInfo::updateCpuMem()
 {
     mCpuPerc = gOS.cpuUsage(&mCpuBusy);
@@ -96,7 +177,6 @@ void SystemInfo::updateCpuMem()
     mMemFree = OS::memFree();
     mMemUsed = mMemAll - mMemFree;
     mMemUsedPerc = OS::memUsedPerc();
-
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////

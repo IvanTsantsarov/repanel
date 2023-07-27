@@ -36,6 +36,7 @@ public:
     static QString json2str(const QJsonArray& jarr, bool isCompact = true);
     static QByteArray json2utf8(const QJsonObject& json, bool isCompact = true);
     static QByteArray json2utf8(const QJsonArray& jarr, bool isCompact = true);
+    static QJsonDocument jsonFromString(const QString& str, bool isCompact = true);
 
     static float rnd(float min, float max);
 

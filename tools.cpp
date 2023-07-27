@@ -162,6 +162,11 @@ QByteArray Tools::json2utf8(const QJsonArray &jarr, bool isCompact)
     return doc.toJson(isCompact ? QJsonDocument::Compact : QJsonDocument::Indented);
 }
 
+QJsonDocument Tools::jsonFromString(const QString &str, bool isCompact)
+{
+    return QJsonDocument::fromJson(str.toUtf8());
+}
+
 float Tools::rnd(float min, float max)
 {
     return min + (max - min) * static_cast<float>(rand()) / static_cast<float>(RAND_MAX);

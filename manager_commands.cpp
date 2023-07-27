@@ -39,6 +39,7 @@ const QString Manager::gCommandsText =
                          "   {$}comp{@}: Generate compress file from the site directory to be ready for the new build.\n"
                          "   {$}conf <1..4>[reset]{@}: Prints config: 1-channels, 2-groups, 3-panel, 4-streams.\n"
                          "                              Reset will overwrite current config with the default one.\n"
+                         "   {$}cpu{@}: List available CPUs\n"
         // #ifdef QT_DEBUG
                          "   {$}deflate [dir]{@}: Unpack compressed web code into specified directory or in\n"
                          "                             'site' directory if not specified.\n"
@@ -77,6 +78,7 @@ const QString Manager::gCommandsText =
                          "   {$}userlogin [name] [pass]{@}: Test user login with specified name and password.\n"
                          "   {$}users{@}: Print web users info.\n"
                          "   {$}verb [0..3]{@}: Set verbose level.\n"
+                         "   {$}vga{@}: List available VGAs.\n"
                          "   {$}who{@}: Prints current user name.\n";
 
 void Manager::printHelp()
@@ -451,6 +453,7 @@ void Manager::onCommand(QString str)
     MANAGER_COMMAND_ELSEIF(head) {
         if( argStr[0].isEmpty() ) {
             gLog.showHeader(!gLog.isHeader());
+            gLog.answer( STR1("Header is %1.", gLog.isHeader() ? "on" : "off"));
             return;
         }
 
@@ -769,6 +772,8 @@ void Manager::onCommand(QString str)
     //////////////////////////////////////////////////////////////////////////
     // Command for disection of the resources in the executable file
     // disect /home/ijh/repanel_momo/repanel_momo 5d900 bdd12
+    // but first get 5d900 and bdd12 (offset and lenght) with "elfread -s"
+    // rodata segment
     //////////////////////////////////////////////////////////////////////////
     MANAGER_COMMAND_ELSEIF(disect)
     {
@@ -792,7 +797,6 @@ void Manager::onCommand(QString str)
         }
 
 */
-
         bool isOk = false;
 
         uint32_t offset = offsetStr.toInt(&isOk, 16);
@@ -873,6 +877,18 @@ void Manager::onCommand(QString str)
             gLog.error(3, "Compession file creation error.");
         }
 
+    }
+    MANAGER_COMMAND_ELSEIF(vga)
+    {
+        QStringList ls = mSystemInfo->listVGAs();
+        gLog.answer(ls.join("\n"));
+        gLog.answer(STR1("%1 VGAs found.", ls.count()));
+    }
+    MANAGER_COMMAND_ELSEIF(cpu)
+    {
+        QStringList ls = mSystemInfo->listCPUs();
+        gLog.answer(ls.join("\n"));
+        gLog.answer(STR1("%1 CPUs found.", ls.count()));
     }
     MANAGER_COMMAND_ELSE
         gLog.answer( QString("Unknown command: %1").arg(cmd) );
