@@ -8,13 +8,22 @@
 
 class ProcessShell;
 
+struct ProcessContext {
+    QString mOut, mErr;
+    bool mIsStarted = false;
+    bool mIsFinished = false;
+    QProcess::ExitStatus mExitStatus;
+
+    bool isDone(){ return mIsStarted && mIsFinished; }
+    bool isCrashed(){ return mExitStatus == QProcess::CrashExit;}
+};
+
 class OS : public QObject
 {
     Q_OBJECT
 
     QString mSuPass;
     QProcess mShellCmd;
-
 
 
     // for cpu
@@ -46,7 +55,7 @@ public:
 
 	void init();
 	void setSuPassword(const QString& pass){ mSuPass = pass; }
-    bool runShellCmd(const QString& cmd, int delayMsec = 300, QString* out = nullptr);
+    bool runShellCmd(const QString& cmd, int delayMsec = 300, ProcessContext* context = nullptr );
     QProcess *runProcess(QString cmd, bool isDetached);
 
     void chmod(QString path, QString mode, bool isRoot = false);
@@ -77,13 +86,14 @@ public:
 class ProcessShell : public QProcess
 {
     Q_OBJECT
-
-    QString mShellCmd;
-    QString mOutInternal;
-    QString *mOut = nullptr;
 public:
+    ProcessShell(const QString& cmd, int delayMsec, ProcessContext* context);
 
-    ProcessShell(const QString& cmd, int delayMsec, QString* out);
+private:
+    QString mShellCmd;
+    QString mOutInternal, mErrInternal;
+    ProcessContext *mContext = nullptr;
+
 private slots:
 
     void onReadyReadStdout();

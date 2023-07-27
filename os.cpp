@@ -199,27 +199,38 @@ QString OS::getEnvVar(const QString &name)
 
 }
 
-bool OS::runShellCmd(const QString &cmd, int delayMsec, QString *out)
+bool OS::runShellCmd(const QString &cmd, int delayMsec, ProcessContext *context)
 {
-    new ProcessShell(cmd, delayMsec, out);
+    new ProcessShell(cmd, delayMsec, context);
     return true;
 }
 
-ProcessShell::ProcessShell(const QString &cmd, int delayMsec, QString *out) :
-    QProcess (), mShellCmd(cmd), mOut(out)
+ProcessShell::ProcessShell(const QString &cmd, int delayMsec, ProcessContext *context) :
+    QProcess (), mShellCmd(cmd), mContext(context)
 {
     connect( this, SIGNAL(readyReadStandardOutput()), this, SLOT(onReadyReadStdout()) );
     connect( this, SIGNAL(readyReadStandardError()), this, SLOT(onReadyReadError()) );
 
     connect(this, static_cast<void(QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),
-            [=](int , QProcess::ExitStatus ){
+            [=](int , QProcess::ExitStatus status){
 
-        if( mOut) {
-            mOut->append(mOutInternal);
+        if( mContext ) {
+             mContext->mIsFinished = true;
+             mContext->mOut.append(mOutInternal);
+             mContext->mErr.append(mErrInternal);
+             mContext->mExitStatus = status;
         }
 
         this->deleteLater();
     });
+
+    connect(this, (&QProcess::started), [=](){
+
+        if( mContext ) {
+             mContext->mIsStarted = true;
+        }
+    });
+
 
     if( delayMsec ) {
         QTimer::singleShot( delayMsec, this, SLOT(onShellCmd()) );
@@ -237,25 +248,22 @@ void ProcessShell::onShellCmd()
 
 void ProcessShell::onReadyReadStdout()
 {
-    QByteArray strOut = readAllStandardOutput();
-
-    QString str;
-    QTextStream ts(&str);
-
-    QString strUtf8 = QString::fromUtf8(strOut);
+    QByteArray ba = readAllStandardOutput();
+    QString strUtf8 = QString::fromUtf8(ba);
     mOutInternal.append(strUtf8);
     // gLog.info(2, str);
 }
 
 void ProcessShell::onReadyReadError()
 {
-    QByteArray strErr = readAllStandardError();
+    QByteArray ba = readAllStandardError();
+    QString strUtf8 = QString::fromUtf8(ba);
+    mErrInternal.append(strUtf8);
 
     QString str;
     QTextStream ts(&str);
-    ts << "\nstderr:" << QString::fromUtf8(strErr);
+    ts << "\nstderr:" << strUtf8;
     gLog.info(2, str);
-
 }
 
 

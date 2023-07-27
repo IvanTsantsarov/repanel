@@ -25,8 +25,11 @@ void SystemInfo::init(const QString &interfaceName, int refreshMsec)
     connect( &mTimer, SIGNAL(timeout()), this, SLOT(onUpdate()) );
     mTimer.start(refreshMsec);
 
-    gOS.runShellCmd("lspci -mm", 300, &mStringPCIs);
-    gOS.runShellCmd("lscpu --json", 300, &mStringCPUs);
+    gOS.runShellCmd("init_rsrc", 100, &mShellContexts[init_rsrc]); // init Netint hardware
+    gOS.runShellCmd("lspci -mm", 300, &mShellContexts[lspci]);
+    gOS.runShellCmd("lscpu --json", 400, &mShellContexts[lscpu]);
+    gOS.runShellCmd("ni_rsrc_list", 1000, &mShellContexts[ni_rsrc_list]);
+
     QTimer::singleShot(2000, this, SLOT(onUpdateOnce()));
 }
 
@@ -44,13 +47,50 @@ void SystemInfo::onUpdate()
     updateChannels();
 
     mLastTime = now;
-}
 
-void SystemInfo::onUpdateOnce()
-{
-    if( !mStringPCIs.isEmpty()) {
-        // update PCI
-        QStringList rows = mStringPCIs.split('\n');
+
+
+    if( !mIsInitNetint && mShellContexts[init_rsrc].isDone() ) {
+        // get available Netint hardware
+        mIsInitNetint = true;
+    }
+
+
+    if( !mIsInitNetintList && mShellContexts[ni_rsrc_list].isDone() ) {
+
+        const QString& str = mShellContexts[ni_rsrc_list].mErr;
+
+        int index = str.indexOf("Device #");
+
+        if( 0 > index) {
+            gLog.error(0, "Netint Device# not found");
+        }
+
+        while( index >= 0) {
+            index = str.indexOf("Model number:", index);
+            if(index < 0) {
+                gLog.error(0, "Netint model number not found");
+                break;
+            }
+            index += 13;
+            int end = str.indexOf('\n', index);
+            if(end < 0) {
+                gLog.error(0, "Netint line no end");
+                break;
+            }
+
+            QString model = str.mid(index, end - index).trimmed();
+            mNetints.append(model);
+            index = str.indexOf("Device #", index);
+        }
+
+        mIsInitNetintList = true;
+    }
+
+
+    // update PCI
+    if( !mIsInitPci && mShellContexts[lspci].isDone() ) {
+        QStringList rows = mShellContexts[lspci].mOut.split('\n');
         mDevicesPCI.reserve(rows.count());
 
         QChar quotes = '\"';
@@ -68,12 +108,12 @@ void SystemInfo::onUpdateOnce()
             info.mModel = row.mid(start, end - start);
             mDevicesPCI.append(info);
         }
-    } else {
-        gLog.error(0, "lspci not working. Is it installed?");
+
+        mIsInitPci = true;
     }
 
-    if( !mStringCPUs.isEmpty()) {
-        QJsonDocument doc = Tools::jsonFromString(mStringCPUs);
+    if( !mIsInitCpu && mShellContexts[lscpu].isDone() ) {
+        QJsonDocument doc = Tools::jsonFromString(mShellContexts[lscpu].mOut);
         QJsonObject json = doc.object();
         QJsonArray arr = json["lscpu"].toArray();
 
@@ -83,8 +123,24 @@ void SystemInfo::onUpdateOnce()
                 mCPUs.append(row["data"].toString());
             }
         }
-    }else {
-        gLog.error(0, "lscpu not working. Is it installed?");
+
+        mIsInitCpu = true;
+    }
+
+}
+
+void SystemInfo::onUpdateOnce()
+{
+    if( !mShellContexts[init_rsrc].isDone() ) {
+        gLog.info(0, "Netint maybe card not installed.");
+    }
+
+    if( !mShellContexts[lspci].isDone() ) {
+        gLog.error(0, "lspci not working after a big interval. Is it installed?");
+    }
+
+    if( !mShellContexts[lscpu].isDone() ) {
+        gLog.error(0, "lscpu not working after a big interval. Is it installed?");
     }
 }
 
@@ -148,7 +204,7 @@ QStringList SystemInfo::listVGAs()
 
 QStringList SystemInfo::listNetint()
 {
-    return QStringList();
+    return mNetints;
 }
 
 QStringList SystemInfo::listCPUs()

@@ -60,6 +60,7 @@ const QString Manager::gCommandsText =
                          "   {$}head [c|m|r|g|b|w|*]{@}: Show/hide the header if 2nd parameter is empty.\n"
                          "                               2nd parameter is the color of the head's background.\n"
                          "                               \"*\" randomizes the color.\n"
+                         "   {$}hw{@}: List available hardware (cpu + vga + mem + netint commands)"
                          "   {$}help{@}: Print this help.\n"
                          "   {$}kick [clientId]{@}: Disconnect client with specified id.\n"
 
@@ -69,6 +70,8 @@ const QString Manager::gCommandsText =
                          "                                d-Data, c-Time, v-Verbose, l-Line number, t - Type and * - a;;.\n"
                          "                                Last parameter is filter verbose level. Zero will show all messages.\n"
                          "   {$}ls [n|s|t|d]{@}: List current directory. Sort by Name (n), Size (s), Type (t), Date (d). \n"
+                         "   {$}mem{@}: Show memory info.\n"
+                         "   {$}netint{@}: List Netint devices.\n"
                          "   {$}pwd{@}: Print current directory.\n"
                          "   {$}r{@}: Repeat last command\n"
                          "   {$}restart [all]{@}: Restart this server. If 'all' specified - restart the machine.\n"
@@ -889,6 +892,35 @@ void Manager::onCommand(QString str)
         QStringList ls = mSystemInfo->listCPUs();
         gLog.answer(ls.join("\n"));
         gLog.answer(STR1("%1 CPUs found.", ls.count()));
+    }
+    MANAGER_COMMAND_ELSEIF(netint)
+    {
+        QStringList ls = mSystemInfo->listNetint();
+        gLog.answer(ls.join("\n"));
+        gLog.answer(STR1("%1 Netint cards found.", ls.count()));
+    }
+    MANAGER_COMMAND_ELSEIF(mem)
+    {
+        gLog.answer( STR1("%1", Tools::ebibytesString(gOS.memAll())) );
+    }
+    MANAGER_COMMAND_ELSEIF(hw)
+    {
+        gLog.answer("CPU:");
+        QStringList ls1 = mSystemInfo->listCPUs();
+        gLog.answer(ls1.join("\n"));
+        gLog.answer(STR1("%1 CPUs found.", ls1.count()));
+
+        gLog.answer( STR1("Memory: %1", Tools::ebibytesString(gOS.memAll())) );
+
+        gLog.answer("VGA:");
+        QStringList ls2 = mSystemInfo->listVGAs();
+        gLog.answer(ls2.join("\n"));
+        gLog.answer(STR1("%1 VGAs found.", ls2.count()));
+
+        gLog.answer("Netint:");
+        QStringList ls3 = mSystemInfo->listNetint();
+        gLog.answer(ls3.join("\n"));
+        gLog.answer(STR1("%1 Netint cards found.", ls3.count()));
     }
     MANAGER_COMMAND_ELSE
         gLog.answer( QString("Unknown command: %1").arg(cmd) );

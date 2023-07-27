@@ -5,6 +5,8 @@
 #include <QTimer>
 #include <QDateTime>
 
+#include "os.h"
+
 class ChannelManager;
 
 
@@ -20,14 +22,26 @@ public:
         QString mModel;
     };
 
-    QStringList mCPUs;
-
     typedef QList<DeviceInfo> DevicesList;
 
 private:
-    QString mStringPCIs;
+    enum {
+      init_rsrc = 0,
+      lspci,
+      lscpu,
+      ni_rsrc_list,
+      ShellContextsCount
+    } ProcessContextsId;
+
+    ProcessContext mShellContexts[ShellContextsCount];
+
     DevicesList mDevicesPCI;
-    QString mStringCPUs;
+    QStringList mNetints, mCPUs;
+
+    bool mIsInitNetint = false;
+    bool mIsInitNetintList = false;
+    bool mIsInitCpu = false;
+    bool mIsInitPci = false;
 
     // Network
     QString mInterface;
