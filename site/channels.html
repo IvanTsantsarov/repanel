@@ -1,288 +1,273 @@
 
-		<?inc-head.html?>
+<?inc-head.html?>
 
-	</head>
+</head>
+
+<body>
 	
-	<body>
-		
-		<section class="container-fluid header">
-			<div class="container">
-				<div class="row">
-					<div class="col-md-12">
-						
-					</div>
+	<section class="container-fluid header">
+		<div class="container">
+			<div class="row">
+				<div class="col-md-12">
+					
 				</div>
 			</div>
-		</section>
-		
-		<?inc-nav.html?>
-		
-		<section class="container-fluid status">
-			<div class="container">
-				<div class="row text-center">
-					<div class="col-md-3">
-						<b>Uptime:</b> <span id="tm">-</span>
-					</div>
-					<div class="col-md-3">
-						<b>TX/RX:</b> <span id="net">-</span>
-					</div>
-					<div class="col-md-3">
-						<b>Used MEM:</b> <span id="mem">-</span>
-					</div>
-					<div class="col-md-3">
-						<b>CPU:</b> <span id="cpu">-</span>
-					</div>
+		</div>
+	</section>
+	
+	<?inc-nav.html?>
+	
+	<section class="container-fluid status">
+		<div class="container">
+			<div class="row text-center">
+				<div class="col-md-3">
+					<b>Uptime:</b> <span id="tm">-</span>
+				</div>
+				<div class="col-md-3">
+					<b>TX/RX:</b> <span id="net">-</span>
+				</div>
+				<div class="col-md-3">
+					<b>Used MEM:</b> <span id="mem">-</span>
+				</div>
+				<div class="col-md-3">
+					<b>CPU:</b> <span id="cpu">-</span>
 				</div>
 			</div>
-		</section>
-		
-		<section class="container-fluid content">
-			<div class="container">
-				<div class="row">
-					<div class="col-md-12">
-					</div>
+		</div>
+	</section>
+	
+	<section class="container-fluid content">
+		<div class="container">
+			<div class="row">
+				<div class="col-md-12">
 				</div>
-				<br />
-				
-				<div class="row">
-					<div class="col-md-8 col-md-offset-2">
-						<form id="form" action="/channels.html">
+			</div>
+			<br />
+			
+			<div class="row">
+				<div class="col-md-8 col-md-offset-2">
+					<form id="form" action="/channels.html">
+					
+						<input type="hidden" name="cmd" value="chS" />
 						
-							<input type="hidden" name="cmd" value="chS" />
-							
-							<input type="hidden" id="channelId" name="p0" value="" />
-							<div class="form-group">
-								<label for="channelName">Channel Name:*</label>
-								<input type="text" class="form-control" id="channelName" name="name" value="" />
-							</div>
-							<div class="form-group">
-								<label for="channelSource">Channel Input:*</label>
-								<input type="text" class="form-control" id="channelSource" name="src" value="" />
-							</div>
-							<div class="form-group">
-								<label for="backupSource">Backup Input:</label>
-								<input type="text" class="form-control" id="backupSource" name="srcBk" value="" />
-							</div>
-							<div class="form-group">
-								<label for="groups">Groups:</label>
-								<select class="form-control" id="groups" name="gr">
-									<option value="-1">NONE</option>
+						<input type="hidden" id="channelId" name="p0" value="" />
+						<div class="form-group">
+							<label for="channelName">Channel Name:*</label>
+							<input type="text" class="form-control" id="channelName" name="name" value="" />
+						</div>
+						<div class="form-group">
+							<label for="channelSource">Channel Input:*</label>
+							<input type="text" class="form-control" id="channelSource" name="src" value="" />
+						</div>
+						<div class="form-group">
+							<label for="backupSource">Backup Input:</label>
+							<input type="text" class="form-control" id="backupSource" name="srcBk" value="" />
+						</div>
+						<div class="form-group">
+							<label for="groups">Groups:</label>
+							<select class="form-control" id="groups" name="gr">
+								<option value="-1">NONE</option>
+							</select>
+						</div>
+						<div class="form-group">
+							<label for="profile">Profile:</label>
+							<select class="selectpicker show-tick form-control" data-actions-box="true" data-live-search="true" title="Select a profile..." id="profile" name="pro">
+								<optgroup label="RESTREAM">
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -c copy -f mpegts -" data-content="COPY <span class='label label-default' style='font-size:10px;background-color:#27AE60;color:#FFFFFF;'>Restream</span>">COPY</option>
+								</optgroup>									
+								<optgroup label="CPU">
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 3M -minrate 3M -maxrate 3M -bufsize 5M -strict -2 -vf scale=1920x1080 -c:a copy -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#A24917;color:#FFFFFF;'>COPY_ADUIO</span> <span class='label label-default' style='font-size:10px;background-color:#BB8FCE;color:#FFFFFF;'>1080P</span> <span class='label label-danger' style='font-size:10px;'>NO_Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>3MB</span>">COPY_ADUIO|3M</option>
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 3M -minrate 3M -maxrate 3M -bufsize 5M -strict -2 -vf pp=fd -vf scale=1920x1080 -c:a copy -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#A24917;color:#FFFFFF;'>COPY_ADUIO</span> <span class='label label-default' style='font-size:10px;background-color:#BB8FCE;color:#FFFFFF;'>1080P</span> <span class='label label-success' style='font-size:10px;'>Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>3MB</span>">COPY_ADUIO|3M</option>									
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 3M -minrate 3M -maxrate 3M -bufsize 5M -strict -2 -vf scale=1920x1080 -c:a aac -ar 44100 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#7817A2;color:#FFFFFF;'>AAC</span> <span class='label label-default' style='font-size:10px;background-color:#BB8FCE;color:#FFFFFF;'>1080P</span> <span class='label label-danger' style='font-size:10px;'>NO_Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>3MB</span>">AAC|3M</option>									
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 3M -minrate 3M -maxrate 3M -bufsize 5M -strict -2 -vf pp=fd -vf scale=1920x1080 -c:a aac -ar 44100 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#7817A2;color:#FFFFFF;'>AAC</span> <span class='label label-default' style='font-size:10px;background-color:#BB8FCE;color:#FFFFFF;'>1080P</span> <span class='label label-success' style='font-size:10px;'>Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>3MB</span>">ACC|3M</option>	
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -x264opts force-cfr -shortest -profile:v baseline -preset:v superfast -g 25 -b:v 2.5M -minrate 2.5M -maxrate 2.5M -bufsize 5M -strict -2 -filter_complex [0:s:0]scale=width=2048:height=1080[sub];[v:0][sub]overlay[z];[z]scale=1920:1080[y] -map [y] -map 0:a:0 -c:a copy -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#A24917;color:#FFFFFF;'>COPY_ADUIO</span> <span class='label label-default' style='font-size:10px;background-color:#BB8FCE;color:#FFFFFF;'>1080P</span> <span class='label label-info' style='font-size:10px;'>SUB</span> <span class='label label-danger' style='font-size:10px;'>NO_Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>3MB</span>">SUB|COPY_ADUIO|3M</option>	
+								<option data-divider="true"></option>									
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 2.5M -minrate 2.5M -maxrate 2.5M -bufsize 5M -strict -2 -vf scale=1280:720 -c:a copy -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#A24917;color:#FFFFFF;'>COPY_ADUIO</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-danger' style='font-size:10px;'>NO_Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2.5MB</span>">COPY_ADUIO|2.5M</option>
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 2.5M -minrate 2.5M -maxrate 2.5M -bufsize 5M -strict -2 -vf pp=fd -vf scale=1280:720 -c:a copy -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#A24917;color:#FFFFFF;'>COPY_ADUIO</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-success' style='font-size:10px;'>Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2.5MB</span>">COPY_ADUIO|2.5M</option>									
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 2.5M -minrate 2.5M -maxrate 2.5M -bufsize 5M -strict -2 -vf scale=1280:720 -c:a aac -ar 44100 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#7817A2;color:#FFFFFF;'>AAC</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-danger' style='font-size:10px;'>NO_Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2.5MB</span>">AAC|2.5M</option>									
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 2.5M -minrate 2.5M -maxrate 2.5M -bufsize 5M -strict -2 -vf pp=fd -vf scale=1280:720 -c:a aac -ar 44100 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#7817A2;color:#FFFFFF;'>AAC</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-success' style='font-size:10px;'>Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2.5MB</span>">ACC|2.5M</option>		
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -x264opts force-cfr -shortest -profile:v baseline -preset:v superfast -g 25 -b:v 2.5M -minrate 2.5M -maxrate 2.5M -bufsize 5M -strict -2 -filter_complex [0:s:0]scale=width=1920:height=1080[sub];[v:0][sub]overlay[z];[z]scale=1280:720[y] -map [y] -map 0:a:0 -c:a copy -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#A24917;color:#FFFFFF;'>COPY_ADUIO</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-info' style='font-size:10px;'>SUB</span> <span class='label label-danger' style='font-size:10px;'>NO_Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2.5MB</span>">SUB|COPY_ADUIO|2.5M</option>	
+								<option value='-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 2.5M -minrate 2.5M -maxrate 2.5M -bufsize 5M -strict -2 -filter_complex "drawtext=fontfile=free-sans.ttf:fontsize=25:x=15:y=15:fontcolor=white:text=REPANEL,scale=1280:720,pp=fd" -c:a copy -f mpegts -' data-content="<span class='label label-default' style='font-size:10px;background-color:#A24917;color:#FFFFFF;'>COPY_ADUIO</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-primary' style='font-size:10px;'>COPY_RIGHTS</span> <span class='label label-success' style='font-size:10px;'>Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2.5MB</span>">COPY_RIGHTS|COPY_ADUIO|2.5M</option>									
+								<option data-divider="true"></option>									
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 1.5M -minrate 1.5M -maxrate 1.5M -bufsize 3M -strict -2 -vf scale=720:576 -c:a copy -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#A24917;color:#FFFFFF;'>COPY_ADUIO</span> <span class='label label-default' style='font-size:10px;background-color:#73C6B6;color:#FFFFFF;'>576P</span> <span class='label label-danger' style='font-size:10px;'>NO_Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>1.5MB</span>">COPY ADUIO|1M</option>
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 1.5M -minrate 1.5M -maxrate 1.5M -bufsize 3M -strict -2 -vf pp=fd -vf scale=720:576 -c:a copy -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#A24917;color:#FFFFFF;'>COPY_ADUIO</span> <span class='label label-default' style='font-size:10px;background-color:#73C6B6;color:#FFFFFF;'>576P</span> <span class='label label-success' style='font-size:10px;'>Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>1.5MB</span>">COPY_ADUIO|1M</option>									
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 1.5M -minrate 1.5M -maxrate 1.5M -bufsize 3M -strict -2 -vf scale=720:576 -c:a aac -ar 44100 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#7817A2;color:#FFFFFF;'>AAC</span> <span class='label label-default' style='font-size:10px;background-color:#73C6B6;color:#FFFFFF;'>576P</span> <span class='label label-danger' style='font-size:10px;'>NO_Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>1.5MB</span>">ACC|1M</option>									
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 1.5M -minrate 1.5M -maxrate 1.5M -bufsize 3M -strict -2 -vf pp=fd -vf scale=720:576 -c:a aac -ar 44100 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#7817A2;color:#FFFFFF;'>AAC</span> <span class='label label-default' style='font-size:10px;background-color:#73C6B6;color:#FFFFFF;'>576P</span> <span class='label label-success' style='font-size:10px;'>Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>1.5MB</span>">ACC|1M</option>
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -x264opts force-cfr -shortest -profile:v baseline -preset:v superfast -g 25 -b:v 2M -minrate 2M -maxrate 2M -bufsize 5M -strict -2 -filter_complex [0:s:0]scale=width=1280:height=720[sub];[v:0][sub]overlay[z];[z]scale=720:576[y] -map [y] -map 0:a:0 -c:a copy -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#A24917;color:#FFFFFF;'>COPY_ADUIO</span> <span class='label label-default' style='font-size:10px;background-color:#73C6B6;color:#FFFFFF;'>576P</span> <span class='label label-info' style='font-size:10px;'>SUB</span> <span class='label label-danger' style='font-size:10px;'>NO_Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>1.5MB</span>">SUB|COPY ADUIO|1M</option>                                    
+								</optgroup>
+								<optgroup label="GPU">                                  
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1920x1080 -c:v h264_cuvid -i {src} -map 0:v -r 25 -c:v hevc_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -aspect 16:9 -b:v 3M -minrate 3M -maxrate 3M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#BB8FCE;color:#FFFFFF;'>1080P</span> <span class='label label-danger' style='font-size:10px;'>H265</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>3MB</span>">LIBFDK_ACC|3M</option>
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1920x1080 -c:v h264_cuvid -i {src} -filter_complex [0:v]hwdownload,format=nv12[base];[0:s:0]scale=2048:1080[subtitle];[base][subtitle]overlay[v];[v]hwupload_cuda[v] -map [v] -map 0:v -r 25 -c:v hevc_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -b:v 3M -minrate 3M -maxrate 3M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#BB8FCE;color:#FFFFFF;'>1080P</span> <span class='label label-danger' style='font-size:10px;'>H265</span> <span class='label label-info' style='font-size:10px;'>SUB</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>3MB</span>">SUB|LIBFDK_ACC|3M</option>
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1920x1080 -c:v h264_cuvid -i {src} -map 0:v -r 25 -c:v h264_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -aspect 16:9 -b:v 3M -minrate 3M -maxrate 3M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#BB8FCE;color:#FFFFFF;'>1080P</span> <span class='label label-success' style='font-size:10px;'>H264</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>3MB</span>">LIBFDK_ACC|3M</option>
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1920x1080 -c:v h264_cuvid -i {src} -filter_complex [0:v]hwdownload,format=nv12[base];[0:s:0]scale=2048:1080[subtitle];[base][subtitle]overlay[v];[v]hwupload_cuda[v] -map [v] -map 0:v -r 25 -c:v h264_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -b:v 3M -minrate 3M -maxrate 3M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#BB8FCE;color:#FFFFFF;'>1080P</span> <span class='label label-success' style='font-size:10px;'>H264</span> <span class='label label-info' style='font-size:10px;'>SUB</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>3MB</span>">SUB|LIBFDK_ACC|3M</option>																		
+								<option data-divider="true"></option>									                                 
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1280x720 -c:v h264_cuvid -i {src} -map 0:v -r 25 -c:v hevc_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -aspect 16:9 -b:v 2M -minrate 2M -maxrate 2M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-danger' style='font-size:10px;'>H265</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2MB</span>">LIBFDK_ACC|2M</option>
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1280x720 -c:v h264_cuvid -i {src} -filter_complex [0:v]hwdownload,format=nv12[base];[0:s:0]scale=1280:720[subtitle];[base][subtitle]overlay[v];[v]hwupload_cuda[v] -map [v] -map 0:v -r 25 -c:v hevc_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -b:v 2M -minrate 2M -maxrate 2M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-danger' style='font-size:10px;'>H265</span> <span class='label label-info' style='font-size:10px;'>SUB</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2MB</span>">SUB|LIBFDK_ACC|2M</option>																											
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1280x720 -c:v h264_cuvid -i {src} -filter_complex [0:v]hwdownload,format=nv12[base];[0:s:0]scale=1280:720[subtitle];[base][subtitle]overlay,drawtext=fontfile=free-sans.ttf:fontsize=25:x=15:y=15:fontcolor=white:text=REPANEL[v];[v]hwupload_cuda[v] -map [v] -map 0:v -r 25 -c:v hevc_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -b:v 2M -minrate 2M -maxrate 2M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-danger' style='font-size:10px;'>H265</span> <span class='label label-primary' style='font-size:10px;'>COPY_RIGHTS</span> <span class='label label-info' style='font-size:10px;'>SUB</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2MB</span>">COPY_RIGHTS|SUB|LIBFDK_ACC|2M</option>
+								<option value='-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1280x720 -c:v h264_cuvid -i {src} -filter_complex "[0:v]hwdownload,format=nv12[base];[base]drawtext=fontfile=free-sans.ttf:fontsize=12:x=5:y=5:fontcolor=white:text=REPANEL[marked]" -map [marked] -map 0:v -r 25 -c:v hevc_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -b:v 2M -minrate 2M -maxrate 2M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -' data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-danger' style='font-size:10px;'>H265</span> <span class='label label-primary' style='font-size:10px;'>COPY_RIGHTS</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2MB</span>">COPY_RIGHTS|LIBFDK_ACC|2M</option>																																				
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1280x720 -c:v h264_cuvid -i {src} -map 0:v -r 25 -c:v h264_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -aspect 16:9 -b:v 2M -minrate 2M -maxrate 2M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-success' style='font-size:10px;'>H264</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2MB</span>">LIBFDK_ACC|2M</option>
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1280x720 -c:v h264_cuvid -i {src} -filter_complex [0:v]hwdownload,format=nv12[base];[0:s:0]scale=1280:720[subtitle];[base][subtitle]overlay[v];[v]hwupload_cuda[v] -map [v] -map 0:v -r 25 -c:v h264_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -b:v 2M -minrate 2M -maxrate 2M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-success' style='font-size:10px;'>H264</span> <span class='label label-info' style='font-size:10px;'>SUB</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2MB</span>">SUB|LIBFDK_ACC|2M</option>	
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1280x720 -c:v h264_cuvid -i {src} -filter_complex [0:v]hwdownload,format=nv12[base];[0:s:0]scale=1280:720[subtitle];[base][subtitle]overlay,drawtext=fontfile=free-sans.ttf:fontsize=25:x=15:y=15:fontcolor=white:text=REPANEL[v];[v]hwupload_cuda[v] -map [v] -map 0:v -r 25 -c:v h264_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -b:v 2M -minrate 2M -maxrate 2M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-success' style='font-size:10px;'>H264</span> <span class='label label-primary' style='font-size:10px;'>COPY_RIGHTS</span> <span class='label label-info' style='font-size:10px;'>SUB</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2MB</span>">COPY_RIGHTS|SUB|LIBFDK_ACC|2M</option>																											
+								<option value='-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1280x720 -c:v h264_cuvid -i {src} -filter_complex "[0:v]hwdownload,format=nv12[base];[base]drawtext=fontfile=free-sans.ttf:fontsize=12:x=5:y=5:fontcolor=white:text=REPANEL[marked]" -map [marked] -map 0:v -r 25 -c:v h264_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -b:v 2M -minrate 2M -maxrate 2M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -' data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-success' style='font-size:10px;'>H264</span> <span class='label label-primary' style='font-size:10px;'>COPY_RIGHTS</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2MB</span>">COPY_RIGHTS|LIBFDK_ACC|2M</option>																											
+								<option data-divider="true"></option>																		
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 720x576 -c:v h264_cuvid -i {src} -map 0:v -r 25 -c:v hevc_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -aspect 16:9 -b:v 1M -minrate 1M -maxrate 1M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#73C6B6;color:#FFFFFF;'>576P</span> <span class='label label-danger' style='font-size:10px;'>H265</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>1MB</span>">LIBFDK_ACC|1M</option>
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 720x576 -c:v h264_cuvid -i {src} -map 0:v -r 25 -c:v h264_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -aspect 16:9 -b:v 1M -minrate 1M -maxrate 1M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#73C6B6;color:#FFFFFF;'>576P</span> <span class='label label-success' style='font-size:10px;'>H264</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>1MB</span>">LIBFDK_ACC|1M</option>	
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 720x576 -c:v mpeg2_cuvid -i {src} -map 0:v -r 25 -c:v hevc_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -aspect 16:9 -b:v 1M -minrate 1M -maxrate 1M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#73C6B6;color:#FFFFFF;'>576P</span> <span class='label label-default' style='font-size:10px;'>MPEG2</span> <span class='label label-danger' style='font-size:10px;'>H265</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>1MB</span>">LIBFDK_ACC|1M</option>
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 720x576 -c:v mpeg2_cuvid -i {src} -map 0:v -r 25 -c:v h264_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -aspect 16:9 -b:v 1M -minrate 1M -maxrate 1M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#73C6B6;color:#FFFFFF;'>576P</span> <span class='label label-default' style='font-size:10px;'>MPEG2</span> <span class='label label-success' style='font-size:10px;'>H264</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>1MB</span>">LIBFDK_ACC|1M</option>																											
+								</optgroup>	
+																	
+								<optgroup label="NETINT">
+								<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -c:v h264_ni_quadra_enc -f mpegts -" data-content="Encode <span class='label label-default' style='font-size:10px;background-color:#42d4f5;color:#FFFFFF;'>Encode</span>">ENCODE 1080</option>
+								</optgroup>
+
 								</select>
-							</div>
-							<div class="form-group">
-								<label for="presets">Presets:</label>
-								<select class="selectpicker show-tick form-control" data-actions-box="true" data-live-search="true" title="Select a preset..." id="presets" name="pro">
-									
-									<optgroup label="RESTREAM">
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -c copy -f mpegts -" data-content="COPY <span class='label label-default' style='font-size:10px;background-color:#27AE60;color:#FFFFFF;'>Restream</span>">COPY</option>
-									</optgroup>									
-									<optgroup label="CPU">
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 3M -minrate 3M -maxrate 3M -bufsize 5M -strict -2 -vf scale=1920x1080 -c:a copy -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#A24917;color:#FFFFFF;'>COPY_ADUIO</span> <span class='label label-default' style='font-size:10px;background-color:#BB8FCE;color:#FFFFFF;'>1080P</span> <span class='label label-danger' style='font-size:10px;'>NO_Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>3MB</span>">COPY_ADUIO|3M</option>
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 3M -minrate 3M -maxrate 3M -bufsize 5M -strict -2 -vf pp=fd -vf scale=1920x1080 -c:a copy -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#A24917;color:#FFFFFF;'>COPY_ADUIO</span> <span class='label label-default' style='font-size:10px;background-color:#BB8FCE;color:#FFFFFF;'>1080P</span> <span class='label label-success' style='font-size:10px;'>Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>3MB</span>">COPY_ADUIO|3M</option>									
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 3M -minrate 3M -maxrate 3M -bufsize 5M -strict -2 -vf scale=1920x1080 -c:a aac -ar 44100 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#7817A2;color:#FFFFFF;'>AAC</span> <span class='label label-default' style='font-size:10px;background-color:#BB8FCE;color:#FFFFFF;'>1080P</span> <span class='label label-danger' style='font-size:10px;'>NO_Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>3MB</span>">AAC|3M</option>									
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 3M -minrate 3M -maxrate 3M -bufsize 5M -strict -2 -vf pp=fd -vf scale=1920x1080 -c:a aac -ar 44100 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#7817A2;color:#FFFFFF;'>AAC</span> <span class='label label-default' style='font-size:10px;background-color:#BB8FCE;color:#FFFFFF;'>1080P</span> <span class='label label-success' style='font-size:10px;'>Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>3MB</span>">ACC|3M</option>	
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -x264opts force-cfr -shortest -profile:v baseline -preset:v superfast -g 25 -b:v 2.5M -minrate 2.5M -maxrate 2.5M -bufsize 5M -strict -2 -filter_complex [0:s:0]scale=width=2048:height=1080[sub];[v:0][sub]overlay[z];[z]scale=1920:1080[y] -map [y] -map 0:a:0 -c:a copy -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#A24917;color:#FFFFFF;'>COPY_ADUIO</span> <span class='label label-default' style='font-size:10px;background-color:#BB8FCE;color:#FFFFFF;'>1080P</span> <span class='label label-info' style='font-size:10px;'>SUB</span> <span class='label label-danger' style='font-size:10px;'>NO_Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>3MB</span>">SUB|COPY_ADUIO|3M</option>	
-										<option data-divider="true"></option>									
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 2.5M -minrate 2.5M -maxrate 2.5M -bufsize 5M -strict -2 -vf scale=1280:720 -c:a copy -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#A24917;color:#FFFFFF;'>COPY_ADUIO</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-danger' style='font-size:10px;'>NO_Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2.5MB</span>">COPY_ADUIO|2.5M</option>
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 2.5M -minrate 2.5M -maxrate 2.5M -bufsize 5M -strict -2 -vf pp=fd -vf scale=1280:720 -c:a copy -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#A24917;color:#FFFFFF;'>COPY_ADUIO</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-success' style='font-size:10px;'>Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2.5MB</span>">COPY_ADUIO|2.5M</option>									
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 2.5M -minrate 2.5M -maxrate 2.5M -bufsize 5M -strict -2 -vf scale=1280:720 -c:a aac -ar 44100 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#7817A2;color:#FFFFFF;'>AAC</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-danger' style='font-size:10px;'>NO_Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2.5MB</span>">AAC|2.5M</option>									
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 2.5M -minrate 2.5M -maxrate 2.5M -bufsize 5M -strict -2 -vf pp=fd -vf scale=1280:720 -c:a aac -ar 44100 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#7817A2;color:#FFFFFF;'>AAC</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-success' style='font-size:10px;'>Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2.5MB</span>">ACC|2.5M</option>		
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -x264opts force-cfr -shortest -profile:v baseline -preset:v superfast -g 25 -b:v 2.5M -minrate 2.5M -maxrate 2.5M -bufsize 5M -strict -2 -filter_complex [0:s:0]scale=width=1920:height=1080[sub];[v:0][sub]overlay[z];[z]scale=1280:720[y] -map [y] -map 0:a:0 -c:a copy -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#A24917;color:#FFFFFF;'>COPY_ADUIO</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-info' style='font-size:10px;'>SUB</span> <span class='label label-danger' style='font-size:10px;'>NO_Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2.5MB</span>">SUB|COPY_ADUIO|2.5M</option>	
-										<option value='-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 2.5M -minrate 2.5M -maxrate 2.5M -bufsize 5M -strict -2 -filter_complex "drawtext=fontfile=free-sans.ttf:fontsize=25:x=15:y=15:fontcolor=white:text=REPANEL,scale=1280:720,pp=fd" -c:a copy -f mpegts -' data-content="<span class='label label-default' style='font-size:10px;background-color:#A24917;color:#FFFFFF;'>COPY_ADUIO</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-primary' style='font-size:10px;'>COPY_RIGHTS</span> <span class='label label-success' style='font-size:10px;'>Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2.5MB</span>">COPY_RIGHTS|COPY_ADUIO|2.5M</option>									
-										<option data-divider="true"></option>									
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 1.5M -minrate 1.5M -maxrate 1.5M -bufsize 3M -strict -2 -vf scale=720:576 -c:a copy -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#A24917;color:#FFFFFF;'>COPY_ADUIO</span> <span class='label label-default' style='font-size:10px;background-color:#73C6B6;color:#FFFFFF;'>576P</span> <span class='label label-danger' style='font-size:10px;'>NO_Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>1.5MB</span>">COPY ADUIO|1M</option>
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 1.5M -minrate 1.5M -maxrate 1.5M -bufsize 3M -strict -2 -vf pp=fd -vf scale=720:576 -c:a copy -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#A24917;color:#FFFFFF;'>COPY_ADUIO</span> <span class='label label-default' style='font-size:10px;background-color:#73C6B6;color:#FFFFFF;'>576P</span> <span class='label label-success' style='font-size:10px;'>Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>1.5MB</span>">COPY_ADUIO|1M</option>									
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 1.5M -minrate 1.5M -maxrate 1.5M -bufsize 3M -strict -2 -vf scale=720:576 -c:a aac -ar 44100 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#7817A2;color:#FFFFFF;'>AAC</span> <span class='label label-default' style='font-size:10px;background-color:#73C6B6;color:#FFFFFF;'>576P</span> <span class='label label-danger' style='font-size:10px;'>NO_Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>1.5MB</span>">ACC|1M</option>									
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -profile:v baseline -preset:v superfast -g 25 -aspect 16:9 -b:v 1.5M -minrate 1.5M -maxrate 1.5M -bufsize 3M -strict -2 -vf pp=fd -vf scale=720:576 -c:a aac -ar 44100 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#7817A2;color:#FFFFFF;'>AAC</span> <span class='label label-default' style='font-size:10px;background-color:#73C6B6;color:#FFFFFF;'>576P</span> <span class='label label-success' style='font-size:10px;'>Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>1.5MB</span>">ACC|1M</option>
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -r 25 -c:v libx264 -x264opts force-cfr -shortest -profile:v baseline -preset:v superfast -g 25 -b:v 2M -minrate 2M -maxrate 2M -bufsize 5M -strict -2 -filter_complex [0:s:0]scale=width=1280:height=720[sub];[v:0][sub]overlay[z];[z]scale=720:576[y] -map [y] -map 0:a:0 -c:a copy -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#A24917;color:#FFFFFF;'>COPY_ADUIO</span> <span class='label label-default' style='font-size:10px;background-color:#73C6B6;color:#FFFFFF;'>576P</span> <span class='label label-info' style='font-size:10px;'>SUB</span> <span class='label label-danger' style='font-size:10px;'>NO_Deinterlace</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>1.5MB</span>">SUB|COPY ADUIO|1M</option>                                    
-									</optgroup>
-									<optgroup label="GPU">                                  
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1920x1080 -c:v h264_cuvid -i {src} -map 0:v -r 25 -c:v hevc_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -aspect 16:9 -b:v 3M -minrate 3M -maxrate 3M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#BB8FCE;color:#FFFFFF;'>1080P</span> <span class='label label-danger' style='font-size:10px;'>H265</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>3MB</span>">LIBFDK_ACC|3M</option>
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1920x1080 -c:v h264_cuvid -i {src} -filter_complex [0:v]hwdownload,format=nv12[base];[0:s:0]scale=2048:1080[subtitle];[base][subtitle]overlay[v];[v]hwupload_cuda[v] -map [v] -map 0:v -r 25 -c:v hevc_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -b:v 3M -minrate 3M -maxrate 3M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#BB8FCE;color:#FFFFFF;'>1080P</span> <span class='label label-danger' style='font-size:10px;'>H265</span> <span class='label label-info' style='font-size:10px;'>SUB</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>3MB</span>">SUB|LIBFDK_ACC|3M</option>
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1920x1080 -c:v h264_cuvid -i {src} -map 0:v -r 25 -c:v h264_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -aspect 16:9 -b:v 3M -minrate 3M -maxrate 3M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#BB8FCE;color:#FFFFFF;'>1080P</span> <span class='label label-success' style='font-size:10px;'>H264</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>3MB</span>">LIBFDK_ACC|3M</option>
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1920x1080 -c:v h264_cuvid -i {src} -filter_complex [0:v]hwdownload,format=nv12[base];[0:s:0]scale=2048:1080[subtitle];[base][subtitle]overlay[v];[v]hwupload_cuda[v] -map [v] -map 0:v -r 25 -c:v h264_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -b:v 3M -minrate 3M -maxrate 3M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#BB8FCE;color:#FFFFFF;'>1080P</span> <span class='label label-success' style='font-size:10px;'>H264</span> <span class='label label-info' style='font-size:10px;'>SUB</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>3MB</span>">SUB|LIBFDK_ACC|3M</option>																		
-										<option data-divider="true"></option>									                                 
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1280x720 -c:v h264_cuvid -i {src} -map 0:v -r 25 -c:v hevc_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -aspect 16:9 -b:v 2M -minrate 2M -maxrate 2M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-danger' style='font-size:10px;'>H265</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2MB</span>">LIBFDK_ACC|2M</option>
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1280x720 -c:v h264_cuvid -i {src} -filter_complex [0:v]hwdownload,format=nv12[base];[0:s:0]scale=1280:720[subtitle];[base][subtitle]overlay[v];[v]hwupload_cuda[v] -map [v] -map 0:v -r 25 -c:v hevc_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -b:v 2M -minrate 2M -maxrate 2M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-danger' style='font-size:10px;'>H265</span> <span class='label label-info' style='font-size:10px;'>SUB</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2MB</span>">SUB|LIBFDK_ACC|2M</option>																											
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1280x720 -c:v h264_cuvid -i {src} -filter_complex [0:v]hwdownload,format=nv12[base];[0:s:0]scale=1280:720[subtitle];[base][subtitle]overlay,drawtext=fontfile=free-sans.ttf:fontsize=25:x=15:y=15:fontcolor=white:text=REPANEL[v];[v]hwupload_cuda[v] -map [v] -map 0:v -r 25 -c:v hevc_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -b:v 2M -minrate 2M -maxrate 2M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-danger' style='font-size:10px;'>H265</span> <span class='label label-primary' style='font-size:10px;'>COPY_RIGHTS</span> <span class='label label-info' style='font-size:10px;'>SUB</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2MB</span>">COPY_RIGHTS|SUB|LIBFDK_ACC|2M</option>
-										<option value='-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1280x720 -c:v h264_cuvid -i {src} -filter_complex "[0:v]hwdownload,format=nv12[base];[base]drawtext=fontfile=free-sans.ttf:fontsize=12:x=5:y=5:fontcolor=white:text=REPANEL[marked]" -map [marked] -map 0:v -r 25 -c:v hevc_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -b:v 2M -minrate 2M -maxrate 2M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -' data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-danger' style='font-size:10px;'>H265</span> <span class='label label-primary' style='font-size:10px;'>COPY_RIGHTS</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2MB</span>">COPY_RIGHTS|LIBFDK_ACC|2M</option>																																				
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1280x720 -c:v h264_cuvid -i {src} -map 0:v -r 25 -c:v h264_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -aspect 16:9 -b:v 2M -minrate 2M -maxrate 2M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-success' style='font-size:10px;'>H264</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2MB</span>">LIBFDK_ACC|2M</option>
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1280x720 -c:v h264_cuvid -i {src} -filter_complex [0:v]hwdownload,format=nv12[base];[0:s:0]scale=1280:720[subtitle];[base][subtitle]overlay[v];[v]hwupload_cuda[v] -map [v] -map 0:v -r 25 -c:v h264_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -b:v 2M -minrate 2M -maxrate 2M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-success' style='font-size:10px;'>H264</span> <span class='label label-info' style='font-size:10px;'>SUB</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2MB</span>">SUB|LIBFDK_ACC|2M</option>	
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1280x720 -c:v h264_cuvid -i {src} -filter_complex [0:v]hwdownload,format=nv12[base];[0:s:0]scale=1280:720[subtitle];[base][subtitle]overlay,drawtext=fontfile=free-sans.ttf:fontsize=25:x=15:y=15:fontcolor=white:text=REPANEL[v];[v]hwupload_cuda[v] -map [v] -map 0:v -r 25 -c:v h264_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -b:v 2M -minrate 2M -maxrate 2M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-success' style='font-size:10px;'>H264</span> <span class='label label-primary' style='font-size:10px;'>COPY_RIGHTS</span> <span class='label label-info' style='font-size:10px;'>SUB</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2MB</span>">COPY_RIGHTS|SUB|LIBFDK_ACC|2M</option>																											
-										<option value='-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 1280x720 -c:v h264_cuvid -i {src} -filter_complex "[0:v]hwdownload,format=nv12[base];[base]drawtext=fontfile=free-sans.ttf:fontsize=12:x=5:y=5:fontcolor=white:text=REPANEL[marked]" -map [marked] -map 0:v -r 25 -c:v h264_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -b:v 2M -minrate 2M -maxrate 2M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -' data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#85C1E9;color:#FFFFFF;'>720P</span> <span class='label label-success' style='font-size:10px;'>H264</span> <span class='label label-primary' style='font-size:10px;'>COPY_RIGHTS</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>2MB</span>">COPY_RIGHTS|LIBFDK_ACC|2M</option>																											
-										<option data-divider="true"></option>																		
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 720x576 -c:v h264_cuvid -i {src} -map 0:v -r 25 -c:v hevc_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -aspect 16:9 -b:v 1M -minrate 1M -maxrate 1M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#73C6B6;color:#FFFFFF;'>576P</span> <span class='label label-danger' style='font-size:10px;'>H265</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>1MB</span>">LIBFDK_ACC|1M</option>
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 720x576 -c:v h264_cuvid -i {src} -map 0:v -r 25 -c:v h264_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -aspect 16:9 -b:v 1M -minrate 1M -maxrate 1M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#73C6B6;color:#FFFFFF;'>576P</span> <span class='label label-success' style='font-size:10px;'>H264</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>1MB</span>">LIBFDK_ACC|1M</option>	
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 720x576 -c:v mpeg2_cuvid -i {src} -map 0:v -r 25 -c:v hevc_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -aspect 16:9 -b:v 1M -minrate 1M -maxrate 1M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#73C6B6;color:#FFFFFF;'>576P</span> <span class='label label-default' style='font-size:10px;'>MPEG2</span> <span class='label label-danger' style='font-size:10px;'>H265</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>1MB</span>">LIBFDK_ACC|1M</option>
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -hwaccel_device 0 -hwaccel cuvid -deint 2 -surfaces 25 -drop_second_field 1 -vsync 0 -resize 720x576 -c:v mpeg2_cuvid -i {src} -map 0:v -r 25 -c:v h264_nvenc -preset slow -profile:v main -rc vbr_hq -cq 1 -g 25 -aspect 16:9 -b:v 1M -minrate 1M -maxrate 1M -bufsize 1024k -map 0:a -dts_delta_threshold 1000 -strict -2 -isync -af aresample=async=1000 -c:a libfdk_aac -ac 2 -b:a 128k -f mpegts -" data-content="<span class='label label-default' style='font-size:10px;background-color:#EC7063;color:#FFFFFF;'>FDK-AAC</span> <span class='label label-default' style='font-size:10px;background-color:#73C6B6;color:#FFFFFF;'>576P</span> <span class='label label-default' style='font-size:10px;'>MPEG2</span> <span class='label label-success' style='font-size:10px;'>H264</span> <span class='label label-warning' style='font-size:10px;'>GPU0</span> <span class='label label-default' style='font-size:10px;background-color:#2C3E50;color:#FFFFFF;'>1MB</span>">LIBFDK_ACC|1M</option>																											
-									</optgroup>	
-																			
-									<optgroup label="NETINT">
-										<option value="-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -c:v h264_ni_quadra_enc -f mpegts -" data-content="Encode <span class='label label-default' style='font-size:10px;background-color:#42d4f5;color:#FFFFFF;'>Encode</span>">ENCODE 1080</option>
-									</optgroup>
-
-
-									</main>
-								</select>
-							</div>
-							<div class="form-group">
-								<label for="command">FFMPEG Command:*</label>
-								<textarea rows="5" class="form-control" name="args" id="command"></textarea>
-							</div>
-							<button type="submit" class="btn btn-primary center-block">Submit</button>
-						</form>
-						
-						<script>
-
-
-						
-							$(function(){
-							     $("#profile").on('change', function(){
-									$that = $(this);
-							        $('textarea').val(function(){
-							            return $that.val();
-									});
-							    });
-							});
-
-
-							/*
-							function processPresets(json) {
-
-								var alPresets = document.getElementById("presets");
-
-								for(var groupIndex = 0; groupIndex < json.groups.length; groupIndex++) {
-									
-									var group = json.groups[groupIndex];
-									var elGroup = document.createElement("optgoup");
-									elGroup.label = group.group;
-									elGroup.textContent = group.group;
-									alPresets.appendChild(elGroup);
-
-									$(".selectpicker").selectpicker
-
-									for( var optionIndex = 0; optionIndex < group.options.length; optionIndex ++) {
-										var groupOption = group.options[optionIndex];
-										var elOption = document.createElement("option");
-										elOption.value = json.cmd + groupOption.cmd;
-										elOption.textContent =  groupOption.option;
-										elGroup.appendChild( elOption );
-									}
-								}
-
-								$(".selectpicker").selectpicker('refresh');
-
-
-							}
-							*/
-
-							function processPresets(json) {
-
-								var elPicker = document.getElementById("presets")
-
-								for(var groupIndex = 0; groupIndex < json.groups.length; groupIndex++) {
-
-									var group = json.groups[groupIndex];
-
-									elPicker.append("<optgroup label=" + group.group + ">");
-
-									for( var optionIndex = 0; optionIndex < group.options.length; optionIndex ++) { 
-									
-									}
-
-									elPicker.append( "</optgroup>" );
-								}
-
-								// elPicker.selectpicker('refresh');
-
-							}
-
-
-
-
-							$(document).ready(function(){
-/*
-								fetch('./presets.json')
-    								.then((response) => response.json())
-    								.then((json) => processPresets(json))
-*/									
-
-								$("#form").validate({
-								rules: {
-										"name": "required",
-										"src": "required",
-										"gr": "required",
-										"args": "required"
-									},
-									messages: {
-										"name": "",
-										"src": "",
-										"gr": "",
-										"args": ""
-									},
-									submitHandler: function(form) {
-										//console.log($('#channelName').val());
-										//console.log(encodeURIComponent($('#channelName').val()));	
-													
-										$('#channelName').val(encodeURIComponent($('#channelName').val()));
-										$('#channelSource').val(encodeURIComponent($('#channelSource').val()));
-										$('#backupSource').val(encodeURIComponent($('#backupSource').val()));
-										$('#command').val(encodeURIComponent($('#command').val()));
-							
-										$.ajax({
-                                           url: "/", 
-                                           type: "POST",             
-                                           data: $('form').serialize(),
-                                           cache: false,             
-                                           processData: false,
-                                           success: function(data) {
-					                       setTimeout(function(){window.location.href='/'}, 0);
-
-                                           }
-                                        });
-                                       return false;
-										//form.submit();
-									}
+						</div>
+						<div class="form-group">
+							<label for="command">FFMPEG Command:*</label>
+							<textarea rows="5" class="form-control" name="args" id="command"></textarea>
+						</div>
+						<button type="submit" class="btn btn-primary center-block">Submit</button>
+					</form>
+					
+					<script>
+					
+						$(function(){
+							 $("#profile").on('change', function(){
+								$that = $(this);
+								$('textarea').val(function(){
+									return $that.val();
 								});
 							});
-						</script>
-					</div>
+						});
+
+
+
+
+
+						$(document).ready(function(){
+							$("#form").validate({
+							rules: {
+									"name": "required",
+									"src": "required",
+									"gr": "required",
+									"args": "required"
+								},
+								messages: {
+									"name": "",
+									"src": "",
+									"gr": "",
+									"args": ""
+								},
+								submitHandler: function(form) {
+									//console.log($('#channelName').val());
+									//console.log(encodeURIComponent($('#channelName').val()));	
+												
+									$('#channelName').val(encodeURIComponent($('#channelName').val()));
+									$('#channelSource').val(encodeURIComponent($('#channelSource').val()));
+									$('#backupSource').val(encodeURIComponent($('#backupSource').val()));
+									$('#command').val(encodeURIComponent($('#command').val()));
+						
+									$.ajax({
+									   url: "/", 
+									   type: "POST",             
+									   data: $('form').serialize(),
+									   cache: false,             
+									   processData: false,
+									   success: function(data) {
+									   setTimeout(function(){window.location.href='/'}, 0);
+
+									   }
+									});
+								   return false;
+									//form.submit();
+								}
+							});
+						});
+					</script>
 				</div>
 			</div>
-		</section>
-		
-			<?inc-footer.html?>
+		</div>
+	</section>
 	
+		<?inc-footer.html?>
+
+	
+	<script>
+		var getUrlParameter = function getUrlParameter(sParam) {
+			var sPageURL = window.location.search.substring(1),
+				sURLVariables = sPageURL.split('&'),
+				sParameterName,
+				i;
 		
-		<script>
-			var getUrlParameter = function getUrlParameter(sParam) {
-				var sPageURL = window.location.search.substring(1),
-					sURLVariables = sPageURL.split('&'),
-					sParameterName,
-					i;
-			
-				for (i = 0; i < sURLVariables.length; i++) {
-					sParameterName = sURLVariables[i].split('=');
-			
-					if (sParameterName[0] === sParam) {
-						return sParameterName[1] === undefined ? true : decodeURIComponent(sParameterName[1]);
-					}
+			for (i = 0; i < sURLVariables.length; i++) {
+				sParameterName = sURLVariables[i].split('=');
+		
+				if (sParameterName[0] === sParam) {
+					return sParameterName[1] === undefined ? true : decodeURIComponent(sParameterName[1]);
 				}
-			};
-			
-			var p0 = getUrlParameter('p0');		
-			if (!p0) {
-			$('#channelId').val('-1');
-			} else { 
-			$('#channelId').val(p0);
 			}
-						
+		};
+		
+		var p0 = getUrlParameter('p0');		
+		if (!p0) {
+		$('#channelId').val('-1');
+		} else { 
+		$('#channelId').val(p0);
+		}
+					
+		$.ajax({
+			type: 'POST',
+			url: '/',
+			data: {
+				'cmd': 'chG',
+				'p0': p0
+			},
+			dataType: 'json',
+			success: function(data) {
+				// console.log(data);
+				$('#tm').text(data.header.tm);
+				$('#net').text(data.header.net);
+				$('#mem').text(data.header.mem);
+				$('#cpu').text(data.header.cpu);
+				
+				var channelData = data.channel;
+				var groupsData = data.groups;
+				//console.log(channelData);
+				//console.log(groupsData);
+				
+				if (!channelData.args) {
+					channelData.args = '-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -c copy -f mpegts -';
+				}
+				
+				$("#channelName").val(channelData.name);
+				$("#channelSource").val(channelData.src);
+				$("#backupSource").val(channelData.srcBk);
+				$("#command").val(channelData.args);
+				
+				$('.selectpicker').selectpicker('val', channelData.args);
+				$('.selectpicker').selectpicker('refresh');
+				
+				$.each(groupsData, function (i, opt) {						
+					 $('#groups').append($('<option>', { 
+						value: opt.id,
+						text : opt.name
+					}));
+				});
+				$("#groups").val(channelData.gr);
+			},
+			complete: function (data) {
+				setTimeout(doAjax, interval);
+			}
+		});
+		
+		var interval = 1000;
+		
+		function doAjax() {
 			$.ajax({
 				type: 'POST',
 				url: '/',
 				data: {
-					'cmd': 'chG',
-					'p0': p0
+					'cmd': 'getH'
 				},
 				dataType: 'json',
 				success: function(data) {
@@ -292,61 +277,14 @@
 					$('#mem').text(data.header.mem);
 					$('#cpu').text(data.header.cpu);
 					
-					var channelData = data.channel;
-					var groupsData = data.groups;
-					//console.log(channelData);
-					//console.log(groupsData);
-					
-					if (!channelData.args) {
-						channelData.args = '-fflags +genpts -nostdin -hide_banner -loglevel info -i {src} -c copy -f mpegts -';
-					}
-					
-					$("#channelName").val(channelData.name);
-					$("#channelSource").val(channelData.src);
-					$("#backupSource").val(channelData.srcBk);
-					$("#command").val(channelData.args);
-					
-                    $('.selectpicker').selectpicker('val', channelData.args);
-                    $('.selectpicker').selectpicker('refresh');
-					
-					$.each(groupsData, function (i, opt) {						
-						 $('#groups').append($('<option>', { 
-							value: opt.id,
-							text : opt.name
-						}));
-					});
-					$("#groups").val(channelData.gr);
 				},
 				complete: function (data) {
 					setTimeout(doAjax, interval);
 				}
 			});
-			
-			var interval = 1000;
-			
-			function doAjax() {
-				$.ajax({
-					type: 'POST',
-					url: '/',
-					data: {
-						'cmd': 'getH'
-					},
-					dataType: 'json',
-					success: function(data) {
-						// console.log(data);
-						$('#tm').text(data.header.tm);
-						$('#net').text(data.header.net);
-						$('#mem').text(data.header.mem);
-						$('#cpu').text(data.header.cpu);
-						
-					},
-					complete: function (data) {
-						setTimeout(doAjax, interval);
-					}
-				});
-			}
-		</script>
-		
-	</body>
+		}
+	</script>
 	
+</body>
+
 </html>
