@@ -31,7 +31,6 @@ public:
     static bool fileExists(const QString& filePath);
     static QString fileReadAllUtf8(const QString& filePath, bool *isOk = nullptr);
 
-
     static QString json2str(const QJsonObject& json, bool isCompact = true);
     static QString json2str(const QJsonArray& jarr, bool isCompact = true);
     static QByteArray json2utf8(const QJsonObject& json, bool isCompact = true);
@@ -75,6 +74,7 @@ public:
     static QString multiply(const QString& str, int count);
     static QChar fromUtf8(const QString& str); // usage: Tools::fromUtf8(u8"\u250c")
 
+    static bool xmlToJson(const QString& inPath, const QString& outPath);
 
 signals:
 

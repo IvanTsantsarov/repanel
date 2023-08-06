@@ -132,7 +132,7 @@ void SystemInfo::onUpdate()
 void SystemInfo::onUpdateOnce()
 {
     if( !mShellContexts[init_rsrc].isDone() ) {
-        gLog.info(0, "Netint maybe card not installed.");
+        gLog.info(0, "NetInt hardware maybe not installed.");
     }
 
     if( !mShellContexts[lspci].isDone() ) {

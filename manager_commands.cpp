@@ -922,6 +922,11 @@ void Manager::onCommand(QString str)
         gLog.answer(ls3.join("\n"));
         gLog.answer(STR1("%1 Netint cards found.", ls3.count()));
     }
+    MANAGER_COMMAND_ELSEIF(test)
+    {
+        Tools::xmlToJson(SITE_DIR "/presets.xml", SITE_DIR "/presets.json");
+        gLog.answer("Presets json generated!");
+    }
     MANAGER_COMMAND_ELSE
         gLog.answer( QString("Unknown command: %1").arg(cmd) );
 

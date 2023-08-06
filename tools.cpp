@@ -5,6 +5,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QThread>
+#include <QDomDocument>
 
 #include "tools.h"
 #include "logger.h"
@@ -371,4 +372,36 @@ QString Tools::multiply(const QString &str, int count)
 QChar Tools::fromUtf8(const QString &str)
 {
     return str[1];
+}
+
+bool Tools::xmlToJson(const QString &inPath, const QString &outPath)
+{
+    bool isOk = false;
+    QString xml = Tools::fileReadAllUtf8(inPath, &isOk);
+    if( !isOk) {
+        gLog.answer( STR1("Error opening %1", inPath) );
+        return false;
+    }
+
+    QString errStr;
+    int errRow, errCol;
+    QDomDocument doc("mydocument");
+    if (!doc.setContent(xml, false, &errStr, &errCol, &errRow)) {
+        return false;
+    }
+
+    // print out the element names of all elements that are direct children
+    // of the outermost element.
+    QDomElement docElem = doc.documentElement();
+
+    QDomNode n = docElem.firstChild();
+    while(!n.isNull()) {
+        QDomElement e = n.toElement(); // try to convert the node to an element.
+        if(!e.isNull()) {
+            gLog.answer( e.tagName() + '|' + e.text() );
+        }
+        n = n.nextSibling();
+    }
+
+    return true;
 }
