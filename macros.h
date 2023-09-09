@@ -18,6 +18,7 @@
 #define ListBA QList<QByteArray>
 
 #define SITE_DIR "../../repanel/site"
-#define SITE_FILE "../../repanel/res/site.comp"
+#define SITE_FILE_NAME "site.comp"
+#define SITE_FILE "../../repanel/res/" SITE_FILE_NAME
 
 #endif // MACROS_H

@@ -69,9 +69,10 @@ bool SitePanel::init()
 #ifdef QT_DEBUG
     // make compression of the site
     gLog.info( 1, STR1("Inflating \"%1\"", SITE_DIR) );
+    gLog.answer(STR2("Creating %1 from %2...", SITE_DIR, SITE_FILE ) );
     if( mCompress->inflateInFile( SITE_DIR, SITE_FILE, true) ){
         gLog.info( 1, STR1("Inflated in %1", SITE_FILE) );
-        gLog.info( 1, "Now you must build again to include compressed site into the resources" );
+        gLog.answer( "Now you must build again to include compressed site into the resources" );
     } else {
         gLog.warning( 0, "Error inflating - maybe directory is missing. Will use site from the resources...");
         // read compressed files from resources
@@ -98,8 +99,11 @@ bool SitePanel::init()
     if( mIsUseCompessed ) {
         gLog.info(0, "* Using compressed file:" SITE_FILE );
     } else {
-        gLog.info(0, STR1("* Using site from directory: %1", SITE_DIR) );
+        gLog.info(0, "* Using site from directory: " SITE_DIR );
     }
+
+    QString version = QString::fromLatin1(  mCompress->file("version") );
+    gLog.info(0, STR1("Site version is %1", version));
 
     return true;
 }

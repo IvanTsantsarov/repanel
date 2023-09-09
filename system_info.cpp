@@ -29,6 +29,9 @@ void SystemInfo::init(const QString &interfaceName, int refreshMsec)
     gOS.runShellCmd("lspci -mm", 300, &mShellContexts[lspci]);
     gOS.runShellCmd("lscpu --json", 400, &mShellContexts[lscpu]);
     gOS.runShellCmd("ni_rsrc_list", 1000, &mShellContexts[ni_rsrc_list]);
+    // gOS.runShellCmd("echo 7812 | sudo -S ni_rsrc_list", 1000, &mShellContexts[ni_rsrc_list]);
+
+
 
     QTimer::singleShot(2000, this, SLOT(onUpdateOnce()));
 }
@@ -55,7 +58,6 @@ void SystemInfo::onUpdate()
         mIsInitNetint = true;
     }
 
-
     if( !mIsInitNetintList && mShellContexts[ni_rsrc_list].isDone() ) {
 
         const QString& str = mShellContexts[ni_rsrc_list].mErr;
@@ -63,7 +65,11 @@ void SystemInfo::onUpdate()
         int index = str.indexOf("Device #");
 
         if( 0 > index) {
-            gLog.error(0, "Netint Device# not found");
+            if( str.indexOf("CODERS_LCK_NAME: Permission denied") >= 0 ) {
+                gLog.error(0, "NetInt Device# permission denied! Try to run repanel as root.");
+            }else {
+                gLog.error(0, "NetInt Device# not found. Netint software may be not installed. Try in terminal 'ni_rsrc_list'.");
+            }
         }
 
         while( index >= 0) {
@@ -132,7 +138,7 @@ void SystemInfo::onUpdate()
 void SystemInfo::onUpdateOnce()
 {
     if( !mShellContexts[init_rsrc].isDone() ) {
-        gLog.info(0, "NetInt hardware maybe not installed.");
+        gLog.info(0, "NetInt hardware/software maybe not installed.");
     }
 
     if( !mShellContexts[lspci].isDone() ) {

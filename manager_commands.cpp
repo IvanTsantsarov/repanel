@@ -386,7 +386,7 @@ void Manager::onCommand(QString str)
             return;
         }
 
-        if( !mChannelManager->importM3u(data, isOverwrite) ) {
+        if( !mChannelManager->importM3u(data, -1, isOverwrite, false) ) {
             gLog.error( 0, STR1("Error importing %1", path) );
         }
     MANAGER_COMMAND_ELSEIF(export)
@@ -924,8 +924,6 @@ void Manager::onCommand(QString str)
     }
     MANAGER_COMMAND_ELSEIF(test)
     {
-        Tools::xmlToJson(SITE_DIR "/presets.xml", SITE_DIR "/presets.json");
-        gLog.answer("Presets json generated!");
     }
     MANAGER_COMMAND_ELSE
         gLog.answer( QString("Unknown command: %1").arg(cmd) );

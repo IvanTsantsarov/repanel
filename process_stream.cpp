@@ -183,7 +183,7 @@ void ProcessStream::onCheckStreamStart()
         return;
     }
 
-    gLog.error(1, QString("Channel stream %1 starting timeout.").arg(mChanel->id()));
+    gLog.error(1, QString("Channel stream %1 starting timeout of %2").arg(mChanel->id()).arg(mBufferingStreamTimeout));
     terminate(false);
 }
 

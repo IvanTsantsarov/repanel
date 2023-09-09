@@ -238,7 +238,17 @@
 						if (row.args.includes('h264_nvenc')) { gpu_code = "<span class='label label-warning' style='font-size:10px;color:#FFFFFF;'>H264</span>";} 
 						else if (row.args.includes('hevc_nvenc')){ gpu_code = "<span class='label label-danger' style='font-size:10px;color:#FFFFFF;'>H265</span>";} 
 						else if (row.args.includes('libx264 ')){ gpu_code = "<span class='label label-info' style='font-size:10px;color:#FFFFFF;'>CPU</span>";} 
-						else if (row.args.includes('-c copy') || row.args.includes('-c:v copy')){ gpu_code = "<span class='label label-success' style='font-size:10px;color:#FFFFFF;'>Restream</span>";} 
+						else if (row.args.includes('-c copy') || row.args.includes('-c:v copy')){ gpu_code = "<span class='label label-success' style='font-size:10px;color:#FFFFFF;'>Restream</span>";}
+						else  if (row.args.includes('ni_quadra')){  
+
+							gpu_code = "<span class='label label-info' style='font-size:10px;color:#FFFFFF;background-color:#000000;'>";
+
+							if (row.args.includes('ni_quadra_enc')) { 
+								if (row.args.includes('ni_quadra_dec')) { gpu_code += "Quadra Transcode</span>"; }
+								else { gpu_code += "Quadra Encode</span>"; }
+							}else  if (row.args.includes('ni_quadra_dec')) { gpu_code += "Quadra Decode</span>"; }
+						} 
+
 						
 						result += "<td style='text-align: center; padding: 1px; margin: 0;' id='pro"+row.id+"'><div style='margin-top: 3px; margin-right: 15px;'>"+gpu_code+" "+gpu_num+"</div></td>";
 						result += "<td style='text-align: center; padding: 1px; margin: 0;' id='cpu"+row.id+"'><div style='margin-top: 3px; margin-right: 15px;'>"+row.cpu+"</div></td>";
@@ -256,6 +266,7 @@
 						result += "</tr>";
 
 					}
+
 					
 					$('tbody.channelsData').html(result);
 

@@ -274,6 +274,7 @@ QJsonObject Channel::toJSon(JsonMode mode)
         json["src"] = mSource;
         json["srcBk"] = mSourceBack;
         json["gr"] = mGroup;
+        json["args"] = mCmd;
         break;
     }
 
@@ -381,6 +382,13 @@ void Channel::setStatus(Channel::Status s)
 void Channel::startDelayed(bool isMainStream)
 {
     mCurrentStream = isMainStream ? mStream : mStreamBk;
+
+    if( mCurrentStream == mStreamBk && mSourceBack.isEmpty() ) {
+//        gLog.debug(0, STR1("Back stream %1 will not start. Source is empty.", mId) );
+//        stop();
+//        return;
+    }
+
     mStatus = isMainStream ? Status::AboutToStart : Status::AboutToStartBk;
     int delay = mManager->calculateStartDelay(this);
     mCurrentStream->start(delay);
