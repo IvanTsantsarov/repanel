@@ -919,10 +919,6 @@ SessionHttp::SessionHttp(const QHostAddress &_addr,
     if( _uuid.isEmpty() ) {
         mUuid = QUuid::createUuid();
     } else {
-#ifdef QT_5
-    mUuid = _uuid;
-#else
     mUuid = QUuid::fromString(_uuid);
-#endif
     }
 }

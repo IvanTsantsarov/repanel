@@ -142,11 +142,7 @@ void ProcessStream::analyzeOutputBufferInfo()
 
 void ProcessStream::onStdoutBin(const QByteArray &data)
 {
-#ifdef QT_5
-    QMutexLocker locker(QMutex);
-#else
     QMutexLocker<QMutex> locker(QMutex);
-#endif
 
     if( Status::Stopped == mStatus ) {
         return;

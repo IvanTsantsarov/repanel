@@ -47,8 +47,8 @@ void ConsoleReader::run() {
 
     char combination[2] = {0};
 
-    ConsoleReader::Key k;
-    qRegisterMetaType("ConsoleReader::Key", &k );
+    //ConsoleReader::Key k;
+    //qRegisterMetaType("ConsoleReader::Key", &k );
 
     while(!mIsGoodbye)
     {

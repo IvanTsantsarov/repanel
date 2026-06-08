@@ -681,7 +681,7 @@ void Logger::popup(const QString &txt, QString title)
         }
     }
 
-    QStringList words = txt.split(QRegExp("\\s+"), QString::SkipEmptyParts);
+    QStringList words = txt.split(QRegularExpression("\\s+"), Qt::SkipEmptyParts);
     QStringList lines;
 
     QString line;
